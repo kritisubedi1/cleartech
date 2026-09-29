@@ -1,0 +1,38 @@
+{
+  "name": "cleartech",
+  "private": true,
+  "description": "ClearTech - rubric-graded technical interview coach (ENGI 9837 Capstone, MUN, Fall 2026)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22",
+    "npm": ">=11"
+  },
+  "scripts": {
+    "build": "npm run build -w @cleartech/shared && npm run build -w @cleartech/api && npm run build -w @cleartech/web",
+    "build:shared": "npm run build -w @cleartech/shared",
+    "dev:api": "npm run start:dev -w @cleartech/api",
+    "dev:web": "npm run dev -w @cleartech/web",
+    "db:up": "docker compose up -d db",
+    "db:migrate": "npm run db:migrate -w @cleartech/api",
+    "db:seed": "npm run db:seed -w @cleartech/api",
+    "db:studio": "npm run db:studio -w @cleartech/api",
+    "bank:validate": "node question-bank/validate.mjs",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "format": "prettier --write \"**/*.{ts,tsx,json,md,yml,yaml}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2",
+    "yaml": "^2.8.0"
+  },
+  "allowScripts": {
+    "prisma@7.10.0": true,
+    "@prisma/engines@7.10.0": true,
+    "esbuild@0.28.2": true
+  },
+  "packageManager": "npm@11.20.0"
+}

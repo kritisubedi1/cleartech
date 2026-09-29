@@ -1,0 +1,575 @@
+{
+  "project": "ClearTech",
+  "start": "2026-09-28",
+  "end": "2026-11-08",
+  "members": {
+    "kriti": {
+      "name": "Kriti Subedi",
+      "role": "Team lead - backend, AI grading, DevOps",
+      "github": ""
+    },
+    "swapnali": {
+      "name": "Swapnali Subhash Kudale",
+      "role": "Frontend & UX, pilot logistics",
+      "github": ""
+    },
+    "yixuan": {
+      "name": "Yixuan Liu",
+      "role": "Question bank, delivery metrics, data analysis",
+      "github": ""
+    }
+  },
+  "milestones": [
+    {
+      "id": "M0",
+      "title": "M0 - Setup & end-to-end POC",
+      "due": "2026-10-04",
+      "goal": "Every laptop runs the stack; one real answer goes record -> AssemblyAI -> Claude -> two-part report."
+    },
+    {
+      "id": "M1",
+      "title": "M1 - Question bank draft & hardened pipelines",
+      "due": "2026-10-11",
+      "goal": "28 draft questions written; transcription + grading robust with real APIs."
+    },
+    {
+      "id": "M2",
+      "title": "M2 - Rubrics locked & grading validated",
+      "due": "2026-10-18",
+      "goal": "All rubrics peer-reviewed and LOCKED; consistency + vocabulary checks done."
+    },
+    {
+      "id": "M3",
+      "title": "M3 - Pilot-ready (code freeze)",
+      "due": "2026-10-25",
+      "goal": "Dry run passed, v1.0.0-pilot tagged, participants scheduled."
+    },
+    {
+      "id": "M4",
+      "title": "M4 - Pilot & human grading",
+      "due": "2026-11-01",
+      "goal": "30-60 pilot answers collected and blind-graded by two humans."
+    },
+    {
+      "id": "M5",
+      "title": "M5 - Analysis, final report & demo",
+      "due": "2026-11-08",
+      "goal": "Agreement results, final report, presentation and demo delivered."
+    }
+  ],
+  "labels": [
+    {
+      "name": "setup",
+      "color": "6e7781"
+    },
+    {
+      "name": "backend",
+      "color": "1f6feb"
+    },
+    {
+      "name": "frontend",
+      "color": "8250df"
+    },
+    {
+      "name": "database",
+      "color": "0e8a16"
+    },
+    {
+      "name": "ai-grading",
+      "color": "d93f0b"
+    },
+    {
+      "name": "delivery-metrics",
+      "color": "b08800"
+    },
+    {
+      "name": "question-bank",
+      "color": "fbca04"
+    },
+    {
+      "name": "research",
+      "color": "c5def5"
+    },
+    {
+      "name": "ethics",
+      "color": "e99695"
+    },
+    {
+      "name": "testing",
+      "color": "5319e7"
+    },
+    {
+      "name": "devops",
+      "color": "0052cc"
+    },
+    {
+      "name": "docs",
+      "color": "bfdadc"
+    },
+    {
+      "name": "risk",
+      "color": "b60205"
+    },
+    {
+      "name": "bug",
+      "color": "d73a4a"
+    },
+    {
+      "name": "priority:high",
+      "color": "b60205"
+    }
+  ],
+  "tasks": [
+    {
+      "id": 1,
+      "m": "M0",
+      "owner": "kriti",
+      "labels": [
+        "setup",
+        "devops",
+        "priority:high"
+      ],
+      "title": "Create GitHub repo, push scaffold, protect main, invite team",
+      "body": "Run scripts/github-bootstrap.mjs. Protect `main`: require PR + 1 approval + green CI. Invite Swapnali and Yixuan as collaborators. Add supervisor as read-only if requested.",
+      "done": "Repo exists, CI green on main, both teammates can push branches."
+    },
+    {
+      "id": 2,
+      "m": "M0",
+      "owner": "all",
+      "labels": [
+        "setup"
+      ],
+      "title": "Local dev setup on every laptop",
+      "body": "Follow README Quick start: Node 22, npm 11, Docker Desktop. `npm install`, `npm run db:up`, `npm run db:migrate`, `npm run db:seed`, run api + web, record an answer with USE_FAKE_PROVIDERS=true.",
+      "done": "Each member posts a screenshot of the two-part report from their own machine."
+    },
+    {
+      "id": 3,
+      "m": "M0",
+      "owner": "kriti",
+      "labels": [
+        "database",
+        "priority:high"
+      ],
+      "title": "Create and commit the initial Prisma migration",
+      "body": "`npm run db:migrate -- --name init` inside apps/api. Commit prisma/migrations. From now on every schema change = new migration in the same PR.",
+      "done": "prisma/migrations/*_init committed; CI e2e runs `migrate deploy`."
+    },
+    {
+      "id": 4,
+      "m": "M0",
+      "owner": "kriti",
+      "labels": [
+        "setup",
+        "ai-grading"
+      ],
+      "title": "Get AssemblyAI + Anthropic API keys and set a budget",
+      "body": "Create team accounts, set spend limits, share keys privately (never in git or chat logs). Pin ANTHROPIC_MODEL. Estimate cost: ~60 pilot answers + ~300 test gradings.",
+      "done": "Keys in each member's .env; monthly cap configured on both dashboards."
+    },
+    {
+      "id": 5,
+      "m": "M0",
+      "owner": "kriti",
+      "labels": [
+        "backend",
+        "ai-grading",
+        "risk",
+        "priority:high"
+      ],
+      "title": "Week-1 real-provider POC (proposal risk mitigation)",
+      "body": "With USE_FAKE_PROVIDERS=false, record one real answer to dsa-detect-cycle-linked-list and get a real transcript + Claude grade. Note every framework blocker found.",
+      "done": "Demo to the team; blockers written up in docs/decisions or issues."
+    },
+    {
+      "id": 6,
+      "m": "M0",
+      "owner": "swapnali",
+      "labels": [
+        "frontend",
+        "risk"
+      ],
+      "title": "Verify audio recording across Chrome, Firefox, Safari",
+      "body": "MediaRecorder output differs per browser (webm/ogg/mp4). Confirm upload + AssemblyAI accept each. Decide which browsers the pilot supports.",
+      "done": "Browser support matrix in docs/pilot-protocol.md."
+    },
+    {
+      "id": 7,
+      "m": "M0",
+      "owner": "yixuan",
+      "labels": [
+        "question-bank",
+        "docs"
+      ],
+      "title": "Finalize rubric authoring guide & calibrate on 2 questions",
+      "body": "Review docs/rubric-guide.md, add examples. Each member writes 1 practice rubric and we compare as a team to agree on granularity (points per criterion, how strict).",
+      "done": "Guide merged; team agrees on the style."
+    },
+    {
+      "id": 8,
+      "m": "M0",
+      "owner": "kriti",
+      "labels": [
+        "ethics",
+        "research",
+        "priority:high"
+      ],
+      "title": "Confirm ICEHR review + TCPS 2 CORE with Dr. Wang",
+      "body": "Email supervisor this week: does the pilot need full ICEHR review or course-based approval? Timeline? Consent form template? No human data is collected until this is resolved.",
+      "done": "Written answer from supervisor saved in docs/ethics.md."
+    },
+    {
+      "id": 9,
+      "m": "M0",
+      "owner": "all",
+      "labels": [
+        "ethics"
+      ],
+      "title": "Complete TCPS 2 CORE certification (each member)",
+      "body": "Online course, ~3 hours. Upload certificate to the team drive.",
+      "done": "3 certificates collected."
+    },
+    {
+      "id": 10,
+      "m": "M0",
+      "owner": "swapnali",
+      "labels": [
+        "frontend",
+        "docs"
+      ],
+      "title": "Wireframes: session flow and two-section report",
+      "body": "Low-fi wireframes for home, question/recording, processing, report, grader screens. The report must make it impossible to read delivery as affecting correctness.",
+      "done": "Wireframes reviewed by the team."
+    },
+    {
+      "id": 11,
+      "m": "M1",
+      "owner": "yixuan",
+      "labels": [
+        "question-bank"
+      ],
+      "title": "Author 10 questions: DSA x5, Complexity x5",
+      "body": "YAML in question-bank/, status DRAFT, >=2 phrasings per criterion, keyTerms filled. `npm run bank:validate` must pass.",
+      "done": "10 files merged."
+    },
+    {
+      "id": 12,
+      "m": "M1",
+      "owner": "kriti",
+      "labels": [
+        "question-bank"
+      ],
+      "title": "Author 9 questions: Systems x7, DSA x2",
+      "body": "Same rules as the other authoring tasks.",
+      "done": "9 files merged."
+    },
+    {
+      "id": 13,
+      "m": "M1",
+      "owner": "swapnali",
+      "labels": [
+        "question-bank"
+      ],
+      "title": "Author 9 questions: OOD x7, Complexity x2",
+      "body": "Same rules as the other authoring tasks.",
+      "done": "9 files merged."
+    },
+    {
+      "id": 14,
+      "m": "M1",
+      "owner": "kriti",
+      "labels": [
+        "backend"
+      ],
+      "title": "Harden transcription: retries, timeouts, key-term boosting",
+      "body": "Handle AssemblyAI failures and timeouts, surface FAILED status with a useful message, add a re-run endpoint for failed answers. Check current AssemblyAI docs: word_boost vs keyterms_prompt for the chosen speech model.",
+      "done": "Unit tests with a mocked provider; failed answers can be retried."
+    },
+    {
+      "id": 15,
+      "m": "M1",
+      "owner": "kriti",
+      "labels": [
+        "ai-grading"
+      ],
+      "title": "Grader prompt v1 with the real model on sample answers",
+      "body": "Run 5 sample answers per track through ClaudeGrader. Log cost, latency, and any schema/parse failures. Iterate prompt; bump GRADER_PROMPT_VERSION on each change.",
+      "done": "Prompt v1 frozen; results table in docs/decisions."
+    },
+    {
+      "id": 16,
+      "m": "M1",
+      "owner": "yixuan",
+      "labels": [
+        "delivery-metrics"
+      ],
+      "title": "Validate delivery thresholds on 10 real recordings",
+      "body": "Record 10 answers with varied pace/fillers. Compare computed WPM, filler and pause counts to hand counts. Tune DELIVERY_THRESHOLDS; bump rulesVersion if changed.",
+      "done": "Accuracy table + final thresholds documented in docs/delivery-rules.md."
+    },
+    {
+      "id": 17,
+      "m": "M1",
+      "owner": "swapnali",
+      "labels": [
+        "frontend"
+      ],
+      "title": "Session UI polish: timer, re-record, progress, errors",
+      "body": "Countdown, re-record before submit, upload progress, clear processing states, mobile layout, session completion screen.",
+      "done": "Usable end to end without dev tools open."
+    },
+    {
+      "id": 18,
+      "m": "M1",
+      "owner": "swapnali",
+      "labels": [
+        "frontend",
+        "backend",
+        "ethics"
+      ],
+      "title": "Consent screen + store consent version",
+      "body": "Participant must accept the consent/info text before recording. Store consentGivenAt and consentVersion on User (fields exist). Text comes from the approved ethics documents.",
+      "done": "Cannot start a session without consent; consent stored."
+    },
+    {
+      "id": 19,
+      "m": "M2",
+      "owner": "all",
+      "labels": [
+        "question-bank",
+        "priority:high"
+      ],
+      "title": "Rubric peer review rotation, then LOCK",
+      "body": "Kriti reviews Swapnali's, Swapnali reviews Yixuan's, Yixuan reviews Kriti's. Use the checklist in docs/rubric-guide.md. After review set status: LOCKED + reviewer name.",
+      "done": "All 25-30 rubrics LOCKED; validator shows >=6 per track."
+    },
+    {
+      "id": 20,
+      "m": "M2",
+      "owner": "yixuan",
+      "labels": [
+        "research",
+        "risk"
+      ],
+      "title": "Technical-vocabulary transcription accuracy check",
+      "body": "Record each question's keyTerms spoken in context (2+ speakers incl. accented speech). Compute per-term recognition rate. Terms below threshold go into boosting and are reported as a limitation.",
+      "done": "Per-term accuracy table in docs/ and final report."
+    },
+    {
+      "id": 21,
+      "m": "M2",
+      "owner": "kriti",
+      "labels": [
+        "testing",
+        "ai-grading"
+      ],
+      "title": "Consistency test suite (ENGI 9839 category-partition)",
+      "body": "For each question write answer variants: fully correct, paraphrased-correct, partially correct, common misconception, fluent-but-wrong, hesitant-but-correct. Assert expected score ranges. Runs on demand against the real model (not in CI).",
+      "done": "Suite runs; mismatches fixed in rubric or prompt."
+    },
+    {
+      "id": 22,
+      "m": "M2",
+      "owner": "yixuan",
+      "labels": [
+        "ai-grading",
+        "research"
+      ],
+      "title": "Grader determinism check",
+      "body": "Grade the same 10 transcripts 5 times each. Report per-criterion variance. If unstable, tighten the prompt or use majority vote.",
+      "done": "Variance numbers documented."
+    },
+    {
+      "id": 23,
+      "m": "M2",
+      "owner": "swapnali",
+      "labels": [
+        "frontend"
+      ],
+      "title": "Report page final design + accessibility",
+      "body": "Two visually distinct sections, WCAG AA contrast, screen-reader labels, keyboard navigation, print-friendly.",
+      "done": "Accessibility checklist passed."
+    },
+    {
+      "id": 24,
+      "m": "M2",
+      "owner": "swapnali",
+      "labels": [
+        "frontend",
+        "research"
+      ],
+      "title": "Grader UI polish + term-audit form",
+      "body": "Blinded grading screen (no AI score shown), keyboard shortcuts, progress, term-audit input for missed technical terms.",
+      "done": "Both graders can grade 10 answers comfortably."
+    },
+    {
+      "id": 25,
+      "m": "M2",
+      "owner": "yixuan",
+      "labels": [
+        "research"
+      ],
+      "title": "Agreement analysis script on synthetic data",
+      "body": "analysis/agreement.py: quadratic-weighted Cohen's kappa per criterion, ICC(2,1) on totals, Spearman, mean absolute difference, Bland-Altman plot. Human-human AND AI-vs-each-human.",
+      "done": "Script produces tables/figures from the CSV export."
+    },
+    {
+      "id": 26,
+      "m": "M3",
+      "owner": "kriti",
+      "labels": [
+        "devops"
+      ],
+      "title": "Deploy full stack with Docker Compose on the pilot machine",
+      "body": "`docker compose --profile full up --build`, migrate, seed, smoke test from another laptop on the same network. Daily pg_dump backup.",
+      "done": "Pilot URL works from a participant laptop."
+    },
+    {
+      "id": 27,
+      "m": "M3",
+      "owner": "all",
+      "labels": [
+        "testing"
+      ],
+      "title": "Internal dry run (each member answers 4 questions)",
+      "body": "Full pilot protocol with real APIs. File every bug as an issue.",
+      "done": "No open priority:high bugs."
+    },
+    {
+      "id": 28,
+      "m": "M3",
+      "owner": "swapnali",
+      "labels": [
+        "research"
+      ],
+      "title": "Recruit & schedule 10-15 pilot participants",
+      "body": "Only after ethics confirmation. MUN CE/SE grad students. Assign opaque participant codes (P01..P15). Keep the code-to-name list offline and separate.",
+      "done": "Schedule with >=12 confirmed slots."
+    },
+    {
+      "id": 29,
+      "m": "M3",
+      "owner": "yixuan",
+      "labels": [
+        "research",
+        "docs"
+      ],
+      "title": "Pilot protocol document",
+      "body": "Script read to participants, device/mic setup, track assignment, what to do on failures, data handling. docs/pilot-protocol.md.",
+      "done": "Team reviewed and rehearsed it."
+    },
+    {
+      "id": 30,
+      "m": "M3",
+      "owner": "kriti",
+      "labels": [
+        "devops"
+      ],
+      "title": "Code freeze: ALLOW_UNLOCKED_RUBRICS=false, tag v1.0.0-pilot",
+      "body": "Only bug fixes after this. Record model name, prompt version, delivery rules version in the release notes.",
+      "done": "Tag pushed; release notes written."
+    },
+    {
+      "id": 31,
+      "m": "M4",
+      "owner": "all",
+      "labels": [
+        "research"
+      ],
+      "title": "Run pilot sessions (30-60 answers)",
+      "body": "Follow the protocol. One member facilitates, one watches the admin side for failures.",
+      "done": ">=30 COMPLETE answers."
+    },
+    {
+      "id": 32,
+      "m": "M4",
+      "owner": "all",
+      "labels": [
+        "research",
+        "priority:high"
+      ],
+      "title": "Blinded human grading (two graders per answer)",
+      "body": "Each answer graded by the two members who did NOT author that question (confirm grader choice with Dr. Wang). Never look at AI scores before finishing.",
+      "done": "Every pilot answer has 2 human grades."
+    },
+    {
+      "id": 33,
+      "m": "M4",
+      "owner": "yixuan",
+      "labels": [
+        "research"
+      ],
+      "title": "Term audit on all pilot transcripts",
+      "body": "Use the term-audit form to mark technical terms the transcript got wrong.",
+      "done": "Audit saved for every answer."
+    },
+    {
+      "id": 34,
+      "m": "M4",
+      "owner": "kriti",
+      "labels": [
+        "devops"
+      ],
+      "title": "Pilot operations: monitor, re-run failures, daily export",
+      "body": "Watch logs, re-run failed answers, export CSVs daily to the secure team drive (not git).",
+      "done": "Zero lost answers."
+    },
+    {
+      "id": 35,
+      "m": "M5",
+      "owner": "yixuan",
+      "labels": [
+        "research"
+      ],
+      "title": "Run agreement analysis on pilot data",
+      "body": "Answer the research question: human-human agreement vs AI-human agreement, per criterion and per track. Include limitations (sample size, accented speech).",
+      "done": "Results tables + figures in the report."
+    },
+    {
+      "id": 36,
+      "m": "M5",
+      "owner": "kriti",
+      "labels": [
+        "docs"
+      ],
+      "title": "Final report: architecture, design decisions, testing",
+      "body": "Architecture diagram, pipeline independence argument, schema, test strategy, consistency results.",
+      "done": "Sections drafted and reviewed."
+    },
+    {
+      "id": 37,
+      "m": "M5",
+      "owner": "swapnali",
+      "labels": [
+        "docs"
+      ],
+      "title": "Final report: UI, pilot method, limitations",
+      "body": "UI design rationale, pilot procedure, participant experience, limitations and future work.",
+      "done": "Sections drafted and reviewed."
+    },
+    {
+      "id": 38,
+      "m": "M5",
+      "owner": "all",
+      "labels": [
+        "docs"
+      ],
+      "title": "Final presentation + live demo rehearsal",
+      "body": "Slides, 2 rehearsals, recorded backup demo video in case of network failure.",
+      "done": "Rehearsed twice; backup video ready."
+    },
+    {
+      "id": 39,
+      "m": "M5",
+      "owner": "kriti",
+      "labels": [
+        "devops",
+        "ethics"
+      ],
+      "title": "Release v1.0.0 + data retention per ethics plan",
+      "body": "Final README, tag v1.0.0, delete/retain participant data exactly as the ethics approval says.",
+      "done": "Tag pushed; data handling confirmed to supervisor."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+# Copy this file to question-bank/<track>/<slug>.yaml
+# Rules (enforced by `npm run bank:validate`):
+#  - slug must equal the file name and be unique
+#  - every criterion needs >= 2 acceptablePhrasings
+#  - sum(criteria.points) must equal rubric.maxScore
+#  - Editing a LOCKED rubric? Don't. Add a new entry under `rubrics` with version+1.
+slug: track-short-name
+track: DSA            # DSA | COMPLEXITY | OOD | SYSTEMS
+title: Short title shown to the candidate
+difficulty: 2         # 1 easy, 2 medium, 3 hard
+timeLimitSec: 180
+prompt: >
+  The question exactly as it is read to the candidate.
+keyTerms: [term one, term two]   # used for the transcription-accuracy check
+author: Your Name
+rubrics:
+  - version: 1
+    status: DRAFT     # DRAFT | IN_REVIEW | LOCKED | RETIRED
+    reviewer: null    # name of the teammate who peer-reviewed it
+    maxScore: 4
+    referenceAnswer: >
+      A model answer for graders. Never shown to candidates.
+    criteria:
+      - key: criterion-key
+        description: What the candidate must say/show to earn these points
+        points: 2
+        acceptablePhrasings:
+          - first valid way to say it
+          - second valid way to say it
+        commonMisconceptions:
+          - something that sounds right but should not earn the point

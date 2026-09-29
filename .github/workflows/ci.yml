@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  question-bank:
+    name: Validate question bank
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i -g npm@11
+      - run: npm ci --ignore-scripts
+      - run: npm run bank:validate
+
+  build-test:
+    name: Lint, typecheck, unit tests, build
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      ADMIN_TOKEN: ci-admin-token
+      USE_FAKE_PROVIDERS: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm i -g npm@11
+      - run: npm ci
+      - run: npm run build:shared
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    name: API end-to-end (Postgres, fake providers)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: ci, POSTGRES_PASSWORD: ci, POSTGRES_DB: ci }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci?schema=public
+      ADMIN_TOKEN: ci-admin-token
+      USE_FAKE_PROVIDERS: 'true'
+      ALLOW_UNLOCKED_RUBRICS: 'true'
+      AUDIO_STORAGE_DIR: /tmp/audio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm i -g npm@11
+      - run: npm ci
+      - run: npm run build:shared
+      - name: Apply schema
+        working-directory: apps/api
+        run: |
+          npx prisma generate
+          if [ -d prisma/migrations ]; then npx prisma migrate deploy; else npx prisma db push; fi
+      - run: npm run db:seed
+      - run: npm run test:e2e -w @cleartech/api

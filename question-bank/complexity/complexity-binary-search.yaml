@@ -1,0 +1,45 @@
+slug: complexity-binary-search
+track: COMPLEXITY
+title: Why is binary search logarithmic?
+difficulty: 1
+timeLimitSec: 150
+prompt: >
+  What is the time complexity of binary search on a sorted array, and why?
+  What precondition must hold for it to work?
+keyTerms: [binary search, sorted, logarithmic, O(log n), halve, midpoint]
+author: ClearTech team
+rubrics:
+  - version: 1
+    status: IN_REVIEW
+    reviewer: null
+    maxScore: 3
+    referenceAnswer: >
+      O(log n). Each comparison with the middle element discards half of the remaining
+      search space, so after k steps n/2^k elements remain; this reaches 1 when
+      k = log2(n). The array must be sorted (or the predicate monotonic).
+    criteria:
+      - key: states-log-n
+        description: States the complexity is O(log n)
+        points: 1
+        acceptablePhrasings:
+          - O(log n)
+          - logarithmic time
+          - log base two of n comparisons
+        commonMisconceptions:
+          - O(n / 2)
+      - key: halving-argument
+        description: Justifies it by the search space halving each step
+        points: 1
+        acceptablePhrasings:
+          - each step cuts the remaining elements in half
+          - we discard half the array every comparison, so n over 2 to the k
+        commonMisconceptions:
+          - saying it is faster than linear search with no mechanism
+      - key: precondition
+        description: Identifies that the input must be sorted
+        points: 1
+        acceptablePhrasings:
+          - the array has to be sorted
+          - the data must be in order / monotonic
+        commonMisconceptions:
+          - the array must have unique elements (not required)

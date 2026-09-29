@@ -1,0 +1,15 @@
+name: New question / rubric
+description: Propose or track a question-bank entry
+labels: [question-bank]
+body:
+  - type: dropdown
+    id: track
+    attributes: { label: Track, options: [DSA, COMPLEXITY, OOD, SYSTEMS] }
+    validations: { required: true }
+  - type: input
+    id: slug
+    attributes: { label: Slug, placeholder: dsa-two-sum }
+    validations: { required: true }
+  - type: input
+    id: reviewer
+    attributes: { label: Peer reviewer }

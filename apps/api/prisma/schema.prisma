@@ -1,0 +1,345 @@
+// =====================================================================
+// ClearTech database schema (PostgreSQL + Prisma)
+//
+// Design rules (see docs/database.md):
+//  1. Content grading and delivery metrics live in SEPARATE tables that
+//     never reference each other. No column anywhere blends the two.
+//  2. Rubrics are immutable once LOCKED. Every grade pins the exact rubric
+//     version it was graded against, so pilot results are reproducible.
+//  3. Participants are identified by an opaque participantCode only.
+//     No names or emails of pilot participants are stored (ICEHR / TCPS 2).
+//  4. AI grades and human grades use the same criterion structure so that
+//     agreement (Cohen's kappa / ICC) can be computed per criterion.
+// =====================================================================
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------
+
+enum Track {
+  DSA
+  COMPLEXITY
+  OOD
+  SYSTEMS
+}
+
+enum UserRole {
+  PARTICIPANT
+  GRADER
+  ADMIN
+}
+
+enum RubricStatus {
+  DRAFT     // being written
+  IN_REVIEW // waiting on peer review
+  LOCKED    // reviewed + frozen; only LOCKED rubrics are used for grading
+  RETIRED   // superseded by a newer version
+}
+
+enum SessionStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
+enum AnswerStatus {
+  UPLOADED
+  TRANSCRIBING
+  TRANSCRIBED
+  SCORING
+  COMPLETE
+  FAILED
+}
+
+// ---------------------------------------------------------------------
+// People
+// ---------------------------------------------------------------------
+
+model User {
+  id              String    @id @default(cuid())
+  role            UserRole  @default(PARTICIPANT)
+  /// Opaque pilot ID, e.g. "P07". Never a name or MUN ID.
+  participantCode String?   @unique
+  /// Only for team members (graders/admins). NULL for participants.
+  email           String?   @unique
+  displayName     String?
+  consentGivenAt  DateTime?
+  consentVersion  String?
+  createdAt       DateTime  @default(now())
+
+  sessions     InterviewSession[]
+  humanGrades  HumanGrade[]
+  rubricReviews Rubric[] @relation("RubricReviewer")
+
+  @@map("users")
+}
+
+// ---------------------------------------------------------------------
+// Question bank (source of truth is question-bank/*.yaml in git;
+// the seed script upserts it here)
+// ---------------------------------------------------------------------
+
+model Question {
+  id           String   @id @default(cuid())
+  /// Stable human-readable key from the YAML file, e.g. "dsa-reverse-linked-list"
+  slug         String   @unique
+  track        Track
+  title        String
+  prompt       String
+  /// 1 = easy, 2 = medium, 3 = hard
+  difficulty   Int      @default(2)
+  timeLimitSec Int      @default(180)
+  /// Domain terms used for the transcription-accuracy check (e.g. "hash map", "O(n log n)")
+  keyTerms     String[]
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  rubrics Rubric[]
+  answers Answer[]
+
+  @@index([track, isActive])
+  @@map("questions")
+}
+
+model Rubric {
+  id           String       @id @default(cuid())
+  questionId   String
+  version      Int
+  status       RubricStatus @default(DRAFT)
+  maxScore     Int
+  /// Model answer for graders; NOT shown to candidates
+  referenceAnswer String
+  /// sha256 of the YAML block, detects silent edits to a LOCKED rubric
+  contentHash  String
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime     @default(now())
+
+  question   Question          @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  reviewedBy User?             @relation("RubricReviewer", fields: [reviewedById], references: [id])
+  criteria   RubricCriterion[]
+  answers    Answer[]
+  contentGrades ContentGrade[]
+  humanGrades   HumanGrade[]
+
+  @@unique([questionId, version])
+  @@index([questionId, status])
+  @@map("rubrics")
+}
+
+model RubricCriterion {
+  id          String @id @default(cuid())
+  rubricId    String
+  /// Stable key within a rubric, e.g. "identifies-two-pointers"
+  key         String
+  description String
+  points      Int
+  sortOrder   Int
+  /// >= 2 valid phrasings required (proposal: avoid single-phrasing false negatives)
+  acceptablePhrasings  String[]
+  /// Answers that sound right but should NOT earn the point
+  commonMisconceptions String[]
+
+  rubric         Rubric                 @relation(fields: [rubricId], references: [id], onDelete: Cascade)
+  aiScores       ContentCriterionScore[]
+  humanScores    HumanCriterionScore[]
+
+  @@unique([rubricId, key])
+  @@map("rubric_criteria")
+}
+
+// ---------------------------------------------------------------------
+// Interview flow
+// ---------------------------------------------------------------------
+
+model InterviewSession {
+  id          String        @id @default(cuid())
+  userId      String
+  track       Track
+  status      SessionStatus @default(IN_PROGRESS)
+  startedAt   DateTime      @default(now())
+  completedAt DateTime?
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers Answer[]
+
+  @@index([userId, startedAt])
+  @@map("interview_sessions")
+}
+
+model Answer {
+  id         String       @id @default(cuid())
+  sessionId  String
+  questionId String
+  /// Pinned at answer time: the LOCKED rubric version that will be used
+  rubricId   String
+  status     AnswerStatus @default(UPLOADED)
+  /// Relative path in AUDIO_STORAGE_DIR; set to NULL once audio is deleted
+  audioPath  String?
+  audioMimeType String?
+  durationMs Int?
+  errorMessage String?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  session  InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  question Question         @relation(fields: [questionId], references: [id])
+  rubric   Rubric           @relation(fields: [rubricId], references: [id])
+
+  transcript      Transcript?
+  contentGrade    ContentGrade?
+  deliveryMetrics DeliveryMetrics?
+  humanGrades     HumanGrade[]
+  termAudit       TranscriptTermAudit?
+
+  @@index([sessionId])
+  @@index([status])
+  @@map("answers")
+}
+
+model Transcript {
+  id            String   @id @default(cuid())
+  answerId      String   @unique
+  provider      String   @default("assemblyai")
+  providerJobId String?
+  text          String
+  /// Word-level timestamps: [{ text, start, end, confidence }] (ms)
+  words         Json
+  confidence    Float?
+  languageCode  String   @default("en")
+  createdAt     DateTime @default(now())
+
+  answer Answer @relation(fields: [answerId], references: [id], onDelete: Cascade)
+
+  @@map("transcripts")
+}
+
+/// Risk mitigation from the proposal: accuracy on technical vocabulary
+/// is checked BEFORE trusting a grade built on the transcript.
+model TranscriptTermAudit {
+  id            String   @id @default(cuid())
+  answerId      String   @unique
+  expectedTerms String[]
+  /// Terms a human confirmed were spoken but the transcript got wrong
+  missedTerms   String[]
+  notes         String?
+  auditedById   String?
+  createdAt     DateTime @default(now())
+
+  answer Answer @relation(fields: [answerId], references: [id], onDelete: Cascade)
+
+  @@map("transcript_term_audits")
+}
+
+// ---------------------------------------------------------------------
+// PIPELINE 1: Content correctness (AI, rubric-scoped)
+// ---------------------------------------------------------------------
+
+model ContentGrade {
+  id            String   @id @default(cuid())
+  answerId      String   @unique
+  rubricId      String
+  model         String   // e.g. "claude-sonnet-5" (pinned for reproducibility)
+  promptVersion String   // e.g. "v1"
+  totalScore    Float
+  maxScore      Int
+  rawResponse   Json
+  latencyMs     Int
+  createdAt     DateTime @default(now())
+
+  answer Answer                  @relation(fields: [answerId], references: [id], onDelete: Cascade)
+  rubric Rubric                  @relation(fields: [rubricId], references: [id])
+  scores ContentCriterionScore[]
+
+  @@map("content_grades")
+}
+
+model ContentCriterionScore {
+  id             String  @id @default(cuid())
+  contentGradeId String
+  criterionId    String
+  pointsAwarded  Float
+  justification  String
+  /// Verbatim span from the transcript that supports the score
+  evidenceQuote  String?
+
+  contentGrade ContentGrade    @relation(fields: [contentGradeId], references: [id], onDelete: Cascade)
+  criterion    RubricCriterion @relation(fields: [criterionId], references: [id])
+
+  @@unique([contentGradeId, criterionId])
+  @@map("content_criterion_scores")
+}
+
+// ---------------------------------------------------------------------
+// PIPELINE 2: Delivery metrics (deterministic, observations only)
+// Deliberately has NO relation to ContentGrade.
+// ---------------------------------------------------------------------
+
+model DeliveryMetrics {
+  id               String   @id @default(cuid())
+  answerId         String   @unique
+  rulesVersion     String   // bump when thresholds/filler list change
+  wordCount        Int
+  speakingTimeMs   Int
+  wordsPerMinute   Float
+  fillerCount      Int
+  fillerPerMinute  Float
+  pauseCount       Int
+  longPauseCount   Int
+  meanPauseMs      Float
+  /// Human-readable observations shown in the report
+  observations     String[]
+  createdAt        DateTime @default(now())
+
+  answer Answer @relation(fields: [answerId], references: [id], onDelete: Cascade)
+
+  @@map("delivery_metrics")
+}
+
+// ---------------------------------------------------------------------
+// Human grading (for the research question: AI vs human agreement)
+// ---------------------------------------------------------------------
+
+model HumanGrade {
+  id         String   @id @default(cuid())
+  answerId   String
+  graderId   String
+  rubricId   String
+  totalScore Float
+  /// Graders must not see the AI score while grading
+  blinded    Boolean  @default(true)
+  notes      String?
+  createdAt  DateTime @default(now())
+
+  answer Answer                @relation(fields: [answerId], references: [id], onDelete: Cascade)
+  grader User                  @relation(fields: [graderId], references: [id])
+  rubric Rubric                @relation(fields: [rubricId], references: [id])
+  scores HumanCriterionScore[]
+
+  @@unique([answerId, graderId])
+  @@map("human_grades")
+}
+
+model HumanCriterionScore {
+  id           String @id @default(cuid())
+  humanGradeId String
+  criterionId  String
+  pointsAwarded Float
+  comment      String?
+
+  humanGrade HumanGrade      @relation(fields: [humanGradeId], references: [id], onDelete: Cascade)
+  criterion  RubricCriterion @relation(fields: [criterionId], references: [id])
+
+  @@unique([humanGradeId, criterionId])
+  @@map("human_criterion_scores")
+}

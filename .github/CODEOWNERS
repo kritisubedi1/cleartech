@@ -1,0 +1,6 @@
+# Replace the placeholders with GitHub usernames. Owners are auto-requested for review.
+*                          @KRITI_GITHUB
+/apps/web/                 @SWAPNALI_GITHUB
+/apps/api/src/delivery/    @YIXUAN_GITHUB
+/question-bank/            @KRITI_GITHUB @SWAPNALI_GITHUB @YIXUAN_GITHUB
+/analysis/                 @YIXUAN_GITHUB

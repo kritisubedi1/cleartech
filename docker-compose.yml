@@ -1,0 +1,41 @@
+# Local dev:   docker compose up -d db          (then run api/web with npm)
+# Full stack:  docker compose up --build        (pilot environment = dev environment)
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-cleartech}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cleartech_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-cleartech}
+    ports: ['5432:5432']
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-cleartech}']
+      interval: 5s
+      retries: 10
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    profiles: [full]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-cleartech}:${POSTGRES_PASSWORD:-cleartech_dev}@db:5432/${POSTGRES_DB:-cleartech}?schema=public
+      AUDIO_STORAGE_DIR: /data/audio
+    ports: ['3000:3000']
+    volumes: [audio:/data/audio]
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args: { VITE_API_URL: '${VITE_API_URL:-http://localhost:3000}' }
+    profiles: [full]
+    ports: ['5173:80']
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  audio:

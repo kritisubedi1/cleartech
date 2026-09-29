@@ -1,0 +1,21 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.tsbuildinfo
+apps/api/src/generated/
+# Participant data must NEVER be committed (ICEHR / TCPS 2)
+uploads/
+storage/
+analysis/data/*
+!analysis/data/.gitkeep
+analysis/.venv/
+__pycache__/
+analysis/out/

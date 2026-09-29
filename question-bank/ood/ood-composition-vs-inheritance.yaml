@@ -1,0 +1,47 @@
+slug: ood-composition-vs-inheritance
+track: OOD
+title: Composition vs inheritance
+difficulty: 2
+timeLimitSec: 180
+prompt: >
+  Explain the difference between composition and inheritance, and describe a situation
+  where you would prefer composition.
+keyTerms: [composition, inheritance, is-a, has-a, coupling, subclass, delegation]
+author: ClearTech team
+rubrics:
+  - version: 1
+    status: IN_REVIEW
+    reviewer: null
+    maxScore: 4
+    referenceAnswer: >
+      Inheritance models an is-a relationship where a subclass reuses and extends a parent
+      class; composition models a has-a relationship where an object holds other objects
+      and delegates to them. Composition is preferred when behaviour needs to vary or be
+      swapped at runtime, or to avoid tight coupling and fragile base classes, e.g. a Car
+      that has an Engine interface rather than ElectricCar/GasCar subclass explosions.
+    criteria:
+      - key: defines-both
+        description: Correctly distinguishes is-a (inheritance) from has-a (composition)
+        points: 2
+        acceptablePhrasings:
+          - inheritance is an is-a relationship, composition is a has-a relationship
+          - with inheritance a subclass extends a parent; with composition a class contains other objects and delegates to them
+        commonMisconceptions:
+          - treating composition as the same thing as implementing an interface
+      - key: tradeoff
+        description: Names a concrete drawback of inheritance or benefit of composition
+        points: 1
+        acceptablePhrasings:
+          - inheritance creates tight coupling / fragile base class
+          - composition lets you swap behaviour at runtime
+          - avoids a class explosion of subclasses
+        commonMisconceptions:
+          - composition is always faster
+      - key: example
+        description: Gives a sensible example where composition is preferable
+        points: 1
+        acceptablePhrasings:
+          - a car has an engine that can be swapped
+          - strategy pattern, injecting a payment method or logger
+        commonMisconceptions:
+          - an example that is actually a clear is-a relationship

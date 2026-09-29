@@ -1,0 +1,47 @@
+slug: systems-process-vs-thread
+track: SYSTEMS
+title: Processes vs threads
+difficulty: 1
+timeLimitSec: 150
+prompt: >
+  What is the difference between a process and a thread? When might you choose
+  multiple threads over multiple processes?
+keyTerms: [process, thread, address space, memory, context switch, isolation, shared memory]
+author: ClearTech team
+rubrics:
+  - version: 1
+    status: IN_REVIEW
+    reviewer: null
+    maxScore: 4
+    referenceAnswer: >
+      A process is an independent program in execution with its own address space and
+      resources; threads are units of execution within a process that share its memory
+      and resources but have their own stack and registers. Threads are cheaper to create
+      and switch between and communicate through shared memory, so they suit tasks that
+      share lots of data; processes give isolation, so a crash in one does not take down
+      the others.
+    criteria:
+      - key: memory-model
+        description: Processes have separate address spaces; threads share the process's memory
+        points: 2
+        acceptablePhrasings:
+          - each process has its own memory space, threads in a process share memory
+          - threads share the heap and globals but each has its own stack
+        commonMisconceptions:
+          - threads share the stack
+      - key: cost
+        description: Threads are lighter-weight (creation / context switching)
+        points: 1
+        acceptablePhrasings:
+          - threads are cheaper to create and switch between
+          - context switching between threads is faster than between processes
+        commonMisconceptions:
+          - threads always run in parallel on separate cores
+      - key: when-to-use
+        description: Gives a sensible reason to choose threads (shared data) or processes (isolation)
+        points: 1
+        acceptablePhrasings:
+          - use threads when tasks need to share a lot of data
+          - use processes when you want isolation so one crash does not kill the others
+        commonMisconceptions:
+          - threads are always better

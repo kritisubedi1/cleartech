@@ -1,0 +1,157 @@
+"""
+Research question: when technical correctness is graded independently of delivery,
+how closely does rubric-based AI grading agree with human grading?
+
+Input: the long-format CSV from GET /admin/export/criterion-scores.csv
+       columns: answer_id, participant, question_slug, track, rubric_version,
+                criterion_key, max_points, rater, points      (rater = "ai" or a grader id)
+
+Usage:
+  python agreement.py data/criterion-scores.csv          # real pilot data
+  python agreement.py --demo                             # synthetic data, to test the pipeline
+
+Outputs (to analysis/out/): summary.csv, per_track.csv, per_criterion.csv, bland_altman_*.png
+"""
+from __future__ import annotations
+
+import argparse
+import itertools
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy.stats import spearmanr
+from sklearn.metrics import cohen_kappa_score
+
+OUT = Path(__file__).parent / "out"
+
+
+def icc_2_1(scores: np.ndarray) -> float:
+    """ICC(2,1): two-way random effects, absolute agreement, single rater (Shrout & Fleiss 1979).
+    scores: n_subjects x k_raters"""
+    n, k = scores.shape
+    if n < 2:
+        return float("nan")
+    grand = scores.mean()
+    ss_rows = k * ((scores.mean(axis=1) - grand) ** 2).sum()
+    ss_cols = n * ((scores.mean(axis=0) - grand) ** 2).sum()
+    ss_total = ((scores - grand) ** 2).sum()
+    ss_err = ss_total - ss_rows - ss_cols
+    msr, msc = ss_rows / (n - 1), ss_cols / (k - 1)
+    mse = ss_err / ((n - 1) * (k - 1))
+    denom = msr + (k - 1) * mse + k * (msc - mse) / n
+    return float((msr - mse) / denom) if denom else float("nan")
+
+
+def weighted_kappa(a: pd.Series, b: pd.Series) -> float:
+    # scores can be in 0.5 steps -> map to integer categories
+    a2, b2 = (a * 2).round().astype(int), (b * 2).round().astype(int)
+    if a2.nunique() == 1 and b2.nunique() == 1:
+        return 1.0 if (a2 == b2).all() else float("nan")
+    return float(cohen_kappa_score(a2, b2, weights="quadratic"))
+
+
+def pair_stats(totals: pd.DataFrame, crit: pd.DataFrame, r1: str, r2: str) -> dict:
+    t = totals[[r1, r2]].dropna()
+    c = crit[[r1, r2]].dropna()
+    return {
+        "pair": f"{r1} vs {r2}",
+        "n_answers": len(t),
+        "icc_2_1_total": icc_2_1(t.to_numpy()),
+        "spearman_total": float(spearmanr(t[r1], t[r2]).statistic) if len(t) > 2 else float("nan"),
+        "mean_abs_diff_total": float((t[r1] - t[r2]).abs().mean()),
+        "exact_match_criterion": float((c[r1] == c[r2]).mean()),
+        "weighted_kappa_criterion": weighted_kappa(c[r1], c[r2]),
+    }
+
+
+def bland_altman(totals: pd.DataFrame, r1: str, r2: str) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    t = totals[[r1, r2]].dropna()
+    mean, diff = t.mean(axis=1), t[r1] - t[r2]
+    md, sd = diff.mean(), diff.std()
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.scatter(mean, diff, alpha=0.7)
+    for y, style in [(md, "-"), (md + 1.96 * sd, "--"), (md - 1.96 * sd, "--")]:
+        ax.axhline(y, linestyle=style, color="gray")
+    ax.set_xlabel("Mean of total scores")
+    ax.set_ylabel(f"{r1} - {r2}")
+    ax.set_title(f"Bland-Altman: {r1} vs {r2}")
+    fig.tight_layout()
+    fig.savefig(OUT / f"bland_altman_{r1}_vs_{r2}.png".replace(" ", "_"), dpi=150)
+    plt.close(fig)
+
+
+def analyse(df: pd.DataFrame) -> None:
+    OUT.mkdir(exist_ok=True)
+    raters = sorted(df.rater.unique(), key=lambda r: (r != "ai", r))
+    humans = [r for r in raters if r != "ai"]
+    if len(humans) < 2:
+        print("WARNING: fewer than 2 human raters - human-human agreement cannot be computed.")
+
+    crit = df.pivot_table(index=["answer_id", "criterion_key"], columns="rater", values="points")
+    totals = df.groupby(["answer_id", "rater"]).points.sum().unstack()
+    tracks = df.drop_duplicates("answer_id").set_index("answer_id").track
+
+    pairs = list(itertools.combinations(humans, 2)) + [("ai", h) for h in humans]
+    summary = pd.DataFrame([pair_stats(totals, crit, a, b) for a, b in pairs])
+    summary.to_csv(OUT / "summary.csv", index=False)
+    print("\n=== Overall agreement ===")
+    print(summary.round(3).to_string(index=False))
+
+    rows = []
+    for track, ids in tracks.groupby(tracks).groups.items():
+        tt = totals.loc[totals.index.intersection(ids)]
+        cc = crit.loc[crit.index.get_level_values(0).isin(ids)]
+        for a, b in pairs:
+            rows.append({"track": track, **pair_stats(tt, cc, a, b)})
+    per_track = pd.DataFrame(rows)
+    per_track.to_csv(OUT / "per_track.csv", index=False)
+    print("\n=== Per track ===")
+    print(per_track[["track", "pair", "n_answers", "icc_2_1_total", "weighted_kappa_criterion"]].round(3).to_string(index=False))
+
+    per_crit = (
+        crit.reset_index()
+        .assign(question=lambda d: d.answer_id.map(df.drop_duplicates("answer_id").set_index("answer_id").question_slug))
+        .groupby(["question", "criterion_key"])
+        .apply(lambda g: pd.Series({f"match_{a}_vs_{b}": (g[a] == g[b]).mean() for a, b in pairs if a in g and b in g}),
+               include_groups=False)
+    )
+    per_crit.to_csv(OUT / "per_criterion.csv")
+
+    for a, b in pairs:
+        bland_altman(totals, a, b)
+    print(f"\nWrote results to {OUT}/")
+
+
+def synthetic(n_answers: int = 45, seed: int = 7) -> pd.DataFrame:
+    """Two humans who mostly agree, and an AI that agrees slightly less."""
+    rng = np.random.default_rng(seed)
+    rows = []
+    tracks = ["DSA", "COMPLEXITY", "OOD", "SYSTEMS"]
+    for i in range(n_answers):
+        track = tracks[i % 4]
+        for c, maxp in [("c1", 2), ("c2", 1), ("c3", 1)]:
+            truth = rng.choice(np.arange(0, maxp + 0.5, 0.5))
+            for rater, noise in [("grader_a", 0.25), ("grader_b", 0.25), ("ai", 0.4)]:
+                p = np.clip(np.round((truth + rng.normal(0, noise)) * 2) / 2, 0, maxp)
+                rows.append(dict(answer_id=f"a{i}", participant=f"P{i % 15:02d}", question_slug=f"{track.lower()}-q{i % 7}",
+                                 track=track, rubric_version=1, criterion_key=c, max_points=maxp, rater=rater, points=p))
+    return pd.DataFrame(rows)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("csv", nargs="?")
+    ap.add_argument("--demo", action="store_true")
+    args = ap.parse_args()
+    if args.demo:
+        analyse(synthetic())
+    elif args.csv:
+        analyse(pd.read_csv(args.csv))
+    else:
+        ap.error("pass a CSV path or --demo")

@@ -1,0 +1,47 @@
+slug: dsa-detect-cycle-linked-list
+track: DSA
+title: Detect a cycle in a linked list
+difficulty: 2
+timeLimitSec: 180
+prompt: >
+  Given the head of a singly linked list, explain how you would determine whether
+  the list contains a cycle. Describe your approach and its time and space complexity.
+keyTerms: [linked list, cycle, two pointers, fast pointer, slow pointer, hash set, Floyd]
+author: ClearTech team
+rubrics:
+  - version: 1
+    status: IN_REVIEW
+    reviewer: null
+    maxScore: 4
+    referenceAnswer: >
+      Use Floyd's tortoise-and-hare: a slow pointer moves one node per step and a fast
+      pointer moves two. If the fast pointer reaches null there is no cycle; if the two
+      pointers ever point to the same node there is a cycle. O(n) time, O(1) space.
+      An alternative is storing visited nodes in a hash set: O(n) time, O(n) space.
+    criteria:
+      - key: valid-approach
+        description: Proposes a correct approach (two pointers at different speeds, or a visited-node set)
+        points: 2
+        acceptablePhrasings:
+          - slow and fast pointer, fast moves two steps, slow moves one
+          - Floyd's cycle detection / tortoise and hare
+          - store each visited node in a hash set and check if we see a node again
+        commonMisconceptions:
+          - checking for repeated node VALUES rather than repeated node references
+      - key: termination-condition
+        description: States when the algorithm concludes cycle vs no cycle
+        points: 1
+        acceptablePhrasings:
+          - if fast reaches null (or fast.next is null) there is no cycle
+          - if the pointers meet / point to the same node there is a cycle
+        commonMisconceptions:
+          - stopping after a fixed number of iterations
+      - key: complexity
+        description: Correct time and space complexity for the chosen approach
+        points: 1
+        acceptablePhrasings:
+          - linear time and constant space for two pointers
+          - O(n) time, O(1) extra space
+          - O(n) time and O(n) space for the hash set version
+        commonMisconceptions:
+          - claiming O(1) space for the hash set approach
