@@ -249,3 +249,4 @@ Our main priorities are:
 6. Complete the pilot, analysis, report, and final demonstration.
 
 The team may adjust the implementation plan based on testing results and supervisor feedback.
+All changes to main should be submitted through a pull request and pass the required project checks before merging.
