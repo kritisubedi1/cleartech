@@ -1,6 +1,8 @@
-# Replace the placeholders with GitHub usernames. Owners are auto-requested for review.
-*                          @KRITI_GITHUB
-/apps/web/                 @SWAPNALI_GITHUB
-/apps/api/src/delivery/    @YIXUAN_GITHUB
-/question-bank/            @KRITI_GITHUB @SWAPNALI_GITHUB @YIXUAN_GITHUB
-/analysis/                 @YIXUAN_GITHUB
+# Reviewers are requested automatically for changes in these folders
+*                                @kritisubedi1
+/apps/web/                       @kritisubedi1
+/apps/api/src/transcription/     @Yixuan-Liu1
+/apps/api/src/delivery/          @Yixuan-Liu1
+/apps/api/src/content-grading/   @swapnalik-commits
+/question-bank/                  @swapnalik-commits @Yixuan-Liu1 @kritisubedi1
+/analysis/                       @swapnalik-commits
