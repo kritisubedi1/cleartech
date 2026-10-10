@@ -8,6 +8,10 @@
 
 ## Checklist
 
+Check the Definition of Done in `docs/team-playbook.md`.
+
+- [ ] Linked the issue (`Closes #...`)
+
 - [ ] I reviewed the files included in this PR
 - [ ] Relevant tests/checks pass
 - [ ] Database change? The related Prisma migration is included

@@ -134,6 +134,35 @@ npm run bank:validate
 
 Not every change requires every command, but important application changes should be tested before merging.
 
+## Definition of Done
+
+We only move a task to **Done** when:
+
+- [ ] It does what the issue asked for
+- [ ] It's in a PR that links the issue (`Closes #...`)
+- [ ] Someone else on the team reviewed and approved it
+- [ ] CI is green (lint, typecheck, tests, build)
+- [ ] We added tests for new logic where it makes sense
+- [ ] Docs are updated if something changed (README, `docs/api.md`, etc.)
+- [ ] DB changes include the migration
+- [ ] Rubric changes followed `docs/rubric-guide.md`
+- [ ] Grading and delivery are still kept separate
+- [ ] No secrets, audio or participant data got committed
+- [ ] It's merged into `main`
+
+For tasks that aren't code (reports, ethics, meetings), it's done when the result is written down and
+linked in the issue, like a doc, meeting notes or Dr. Wang's reply.
+
+### Board columns
+
+| Column | What it means |
+|---|---|
+| Backlog | Not started yet |
+| Ready | Ready to pick up, nothing blocking it |
+| In progress | Someone's working on it (assign yourself) |
+| In review | PR is open and waiting for review |
+| Done | Meets everything above |
+
 ## Question and Rubric Workflow
 
 Questions are stored in the `question-bank` directory.
