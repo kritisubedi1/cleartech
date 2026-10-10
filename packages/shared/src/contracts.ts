@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { ANSWER_STATUSES, TRACKS } from './enums.js';
 
+// ---------- Health ----------
+export const HealthResponseSchema = z.object({ status: z.literal('ok') });
+export type HealthResponse = z.infer<typeof HealthResponseSchema>;
+
 // ---------- Questions ----------
 export const QuestionSummarySchema = z.object({
   id: z.string(),
@@ -12,6 +16,12 @@ export const QuestionSummarySchema = z.object({
   timeLimitSec: z.number().int().positive(),
 });
 export type QuestionSummary = z.infer<typeof QuestionSummarySchema>;
+
+// GET /questions
+export const QuestionListQuerySchema = z.object({
+  track: z.enum(TRACKS).optional(),
+});
+export type QuestionListQuery = z.infer<typeof QuestionListQuerySchema>;
 
 // ---------- Sessions ----------
 export const StartSessionRequestSchema = z.object({
@@ -27,10 +37,40 @@ export const SessionResponseSchema = z.object({
 });
 export type SessionResponse = z.infer<typeof SessionResponseSchema>;
 
+export const SESSION_STATUSES = ['IN_PROGRESS', 'COMPLETED', 'ABANDONED'] as const;
+export type SessionStatus = (typeof SESSION_STATUSES)[number];
+
+// GET /sessions/:id
+export const SessionDetailResponseSchema = z.object({
+  sessionId: z.string(),
+  track: z.enum(TRACKS),
+  status: z.enum(SESSION_STATUSES),
+  startedAt: z.string(),
+  completedAt: z.string().nullable(),
+  answers: z.array(
+    z.object({
+      answerId: z.string(),
+      questionId: z.string(),
+      status: z.enum(ANSWER_STATUSES),
+      createdAt: z.string(),
+    }),
+  ),
+});
+export type SessionDetailResponse = z.infer<typeof SessionDetailResponseSchema>;
+
+// POST /sessions/:id/complete
+export const CompleteSessionResponseSchema = z.object({
+  sessionId: z.string(),
+  status: z.enum(SESSION_STATUSES),
+  completedAt: z.string().nullable(),
+});
+export type CompleteSessionResponse = z.infer<typeof CompleteSessionResponseSchema>;
+
 // ---------- Answers ----------
 export const AnswerStatusResponseSchema = z.object({
   answerId: z.string(),
   status: z.enum(ANSWER_STATUSES),
+  // set only when FAILED, generic message
   error: z.string().nullable(),
 });
 export type AnswerStatusResponse = z.infer<typeof AnswerStatusResponseSchema>;
@@ -92,9 +132,59 @@ export const HumanGradeRequestSchema = z.object({
 });
 export type HumanGradeRequest = z.infer<typeof HumanGradeRequestSchema>;
 
+export const HumanGradeResponseSchema = z.object({ id: z.string(), totalScore: z.number() });
+export type HumanGradeResponse = z.infer<typeof HumanGradeResponseSchema>;
+
+export const GraderSummarySchema = z.object({
+  id: z.string(),
+  displayName: z.string().nullable(),
+  email: z.string().nullable(),
+  role: z.enum(['GRADER', 'ADMIN']),
+});
+export type GraderSummary = z.infer<typeof GraderSummarySchema>;
+
+// GET /admin/grading-queue
+export const GradingQueueQuerySchema = z.object({ graderId: z.string().min(1) });
+export type GradingQueueQuery = z.infer<typeof GradingQueueQuerySchema>;
+
+// blinded: no AI score, no other grader's score
+export const GradingQueueItemSchema = z.object({
+  id: z.string(),
+  question: z.object({
+    slug: z.string(),
+    title: z.string(),
+    prompt: z.string(),
+    track: z.enum(TRACKS),
+  }),
+  transcript: z.object({ text: z.string() }).nullable(),
+  rubric: z.object({
+    version: z.number().int(),
+    maxScore: z.number(),
+    referenceAnswer: z.string(),
+    criteria: z.array(
+      z.object({
+        key: z.string(),
+        description: z.string(),
+        points: z.number(),
+        acceptablePhrasings: z.array(z.string()),
+        commonMisconceptions: z.array(z.string()),
+      }),
+    ),
+  }),
+});
+export type GradingQueueItem = z.infer<typeof GradingQueueItemSchema>;
+
 export const TermAuditRequestSchema = z.object({
   missedTerms: z.array(z.string()),
   notes: z.string().max(2000).optional(),
   auditedById: z.string().optional(),
 });
 export type TermAuditRequest = z.infer<typeof TermAuditRequestSchema>;
+
+export const TermAuditResponseSchema = z.object({
+  answerId: z.string(),
+  expectedTerms: z.array(z.string()),
+  missedTerms: z.array(z.string()),
+  notes: z.string().nullable(),
+});
+export type TermAuditResponse = z.infer<typeof TermAuditResponseSchema>;

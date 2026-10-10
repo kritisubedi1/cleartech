@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { AnswerStatus, QuestionSummary } from '@cleartech/shared';
-import { api } from '../lib/api.ts';
+import { api, errorMessage } from '../lib/api.ts';
 import { useRecorder } from '../lib/useRecorder.ts';
 
 const STATUS_TEXT: Record<AnswerStatus, string> = {
@@ -27,7 +27,7 @@ export function QuestionRecorder({ sessionId, q, index }: { sessionId: string; q
         setStatus(s.status);
         if (s.error) setError(s.error);
       } catch (e) {
-        setError(String(e));
+        setError(errorMessage(e));
       }
     }, 1500);
     return () => window.clearInterval(id);
@@ -41,7 +41,7 @@ export function QuestionRecorder({ sessionId, q, index }: { sessionId: string; q
       setAnswerId(r.answerId);
       setStatus(r.status);
     } catch (e) {
-      setError(String(e));
+      setError(errorMessage(e));
     }
   }
 

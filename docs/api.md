@@ -1,0 +1,138 @@
+# ClearTech API Contract
+
+This is the agreed contract between the web app and the API. The request and response types live in
+`packages/shared` (`contracts.ts`, `errors.ts`) and are imported by **both** apps, so a change to a type
+here must be made there first.
+
+- Base URL (local): `http://localhost:3000`
+- Bodies are JSON unless stated otherwise. Dates are ISO 8601 strings in UTC.
+- Every request body and query string is validated against its schema in `packages/shared`.
+- Admin (evaluator and export) endpoints need `Authorization: Bearer <ADMIN_TOKEN>`.
+
+## Status codes we use
+
+| Status | Meaning in ClearTech |
+|---|---|
+| `200` / `201` | Success (`201` for every `POST`) |
+| `400` | **Validation:** the request is malformed or a field is invalid |
+| `401` | **Not logged in:** missing or wrong credentials |
+| `403` | **Not owner:** logged in, but the record belongs to someone else (used once login lands in CT-06/CT-07) |
+| `404` | The record or route does not exist |
+| `409` | **Not ready / wrong state:** e.g. report requested before processing finished, or upload to an ended session |
+| `413` | Upload too large |
+| `415` | Upload is not an audio file |
+| `500` | Unexpected server error |
+
+## Error format
+
+Every error response, from every endpoint, has the same shape:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_FAILED",
+    "message": "Some fields are missing or invalid",
+    "details": [{ "path": "participantCode", "message": "Too small: expected string to have >=3 characters" }],
+    "requestId": "3f1c2a9e-6c1b-4f3a-9f0e-2b7d4c1a8e55"
+  }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `code` | Stable value from `ERROR_CODES`. The web app branches on this, never on `message`. |
+| `message` | Plain-language sentence for people. Wording may change. |
+| `details` | Optional. One entry per invalid field, with a dotted `path` (e.g. `scores.0.pointsAwarded`). |
+| `requestId` | Same value as the `X-Request-Id` response header and the API log line. Send it in a bug report. |
+
+A client may send its own `X-Request-Id` (letters, digits, `-`, `_`, up to 64 characters) to correlate its logs;
+otherwise the API generates one. Error responses never contain stack traces, database errors or messages from
+AssemblyAI or Anthropic. Those go to the API log only, under the same `requestId`.
+
+### Error codes
+
+| Code | Status | When |
+|---|---|---|
+| `BAD_REQUEST` | 400 | Malformed request with no more specific code |
+| `VALIDATION_FAILED` | 400 | Body or query failed schema validation; see `details` |
+| `AUDIO_REQUIRED` | 400 | Answer upload had no `audio` file |
+| `RUBRIC_MISMATCH` | 400 | Human grade does not score exactly the answer's rubric criteria; see `details` |
+| `UNAUTHORIZED` | 401 | Not logged in: missing or wrong credentials (admin token today) |
+| `FORBIDDEN` | 403 | Not owner: logged in but not allowed to access this record |
+| `NOT_FOUND` | 404 | Session, answer or other record does not exist |
+| `CONFLICT` | 409 | Request clashes with current state (generic) |
+| `SESSION_NOT_IN_PROGRESS` | 409 | Uploading to a session that has ended |
+| `NO_USABLE_RUBRIC` | 409 | The question has no approved rubric |
+| `REPORT_NOT_READY` | 409 | Report requested before the answer finished processing. Keep polling the status endpoint. |
+| `PAYLOAD_TOO_LARGE` | 413 | Audio file over 25 MB |
+| `UNSUPPORTED_AUDIO_TYPE` | 415 | Uploaded file is not audio |
+| `RATE_LIMITED` | 429 | Too many requests (reserved) |
+| `INTERNAL_ERROR` | 500 | Unexpected server error |
+
+In the web app, every failed call throws `ApiRequestError` (`apps/web/src/lib/api.ts`) with `status`, `code`,
+`message`, `requestId` and `details`. A network failure uses the extra code `NETWORK_ERROR` with status `0`.
+
+## Endpoints
+
+Type names below (`SessionResponse`, `AnswerReport`, …) are the zod schemas in `packages/shared/src/contracts.ts`.
+
+### Health
+
+| Method | Path | Response | Errors |
+|---|---|---|---|
+| GET | `/health` | `HealthResponse` `{ status: "ok" }` (checks the database too) | `INTERNAL_ERROR` if the database is down |
+
+### Auth
+
+Not built yet. Participants currently identify themselves with an opaque `participantCode` when starting a
+session, and evaluators use the admin token. Passwordless MUN email login is planned in **CT-06** and the
+separation of login identity from research data in **CT-07**; their endpoints will be added here, using the
+`401` and `403` codes above.
+
+### Questions
+
+| Method | Path | Request | Response | Errors |
+|---|---|---|---|---|
+| GET | `/questions?track=DSA` | `QuestionListQuery`: `track` optional, one of `DSA`, `COMPLEXITY`, `OOD`, `SYSTEMS` | `QuestionSummary[]` (never includes rubrics or reference answers) | `VALIDATION_FAILED` for an unknown track |
+
+### Sessions
+
+| Method | Path | Request | Response | Errors |
+|---|---|---|---|---|
+| POST | `/sessions` | `StartSessionRequest` `{ participantCode, track }` | `201` `SessionResponse` `{ sessionId, track, questions[] }` | `VALIDATION_FAILED` |
+| GET | `/sessions/:id` | — | `SessionDetailResponse` `{ sessionId, track, status, startedAt, completedAt, answers[] }` | `NOT_FOUND` |
+| POST | `/sessions/:id/complete` | — | `201` `CompleteSessionResponse` `{ sessionId, status, completedAt }`. Safe to call twice. | `NOT_FOUND` |
+
+### Answers
+
+| Method | Path | Request | Response | Errors |
+|---|---|---|---|---|
+| POST | `/sessions/:sessionId/questions/:questionId/answers` | `multipart/form-data`, field `audio` (webm, ogg, wav, mp3, m4a; max 25 MB) | `201` `AnswerStatusResponse` `{ answerId, status, error }` | `AUDIO_REQUIRED`, `UNSUPPORTED_AUDIO_TYPE`, `PAYLOAD_TOO_LARGE`, `NOT_FOUND`, `SESSION_NOT_IN_PROGRESS`, `NO_USABLE_RUBRIC` |
+| GET | `/answers/:id/status` | — | `AnswerStatusResponse`. `status` moves `UPLOADED → TRANSCRIBING → TRANSCRIBED → SCORING → COMPLETE`, or `FAILED`. When `FAILED`, `error` is a fixed plain-language message ("We could not process this recording…"); the technical cause stays in the database and log. | `NOT_FOUND` |
+| GET | `/answers/:id/report` | — | `AnswerReport` with two independent sections, `content` and `delivery` | `NOT_FOUND`, `REPORT_NOT_READY` |
+
+Upload returns as soon as the file is stored; processing continues in the background. Poll
+`/answers/:id/status` about once a second until `COMPLETE` or `FAILED`, then fetch the report.
+
+### Evaluator (blinded human grading; admin token required)
+
+| Method | Path | Request | Response | Errors |
+|---|---|---|---|---|
+| GET | `/admin/graders` | — | `GraderSummary[]` | `UNAUTHORIZED` |
+| GET | `/admin/grading-queue?graderId=…` | `GradingQueueQuery`: `graderId` required | `GradingQueueItem[]`: completed answers this grader has not graded. Transcript and rubric only; never the AI score or another grader's score. | `UNAUTHORIZED`, `VALIDATION_FAILED` |
+| POST | `/admin/answers/:id/human-grades` | `HumanGradeRequest` | `201` `HumanGradeResponse` `{ id, totalScore }` | `UNAUTHORIZED`, `VALIDATION_FAILED`, `NOT_FOUND`, `RUBRIC_MISMATCH`, `CONFLICT` (this grader already graded the answer), `BAD_REQUEST` (unknown `graderId`) |
+| POST | `/admin/answers/:id/term-audit` | `TermAuditRequest` | `201` `TermAuditResponse` (creates or replaces the audit) | `UNAUTHORIZED`, `VALIDATION_FAILED`, `NOT_FOUND` |
+
+### Exports (research data; admin token required)
+
+| Method | Path | Response | Errors |
+|---|---|---|---|
+| GET | `/admin/export/criterion-scores.csv` | `text/csv`, one row per answer × criterion × rater (`ai` or grader id). Columns: `answer_id, participant, question_slug, track, rubric_version, criterion_key, max_points, rater, points` | `UNAUTHORIZED` |
+| GET | `/admin/export/delivery.csv` | `text/csv`, one row per answer. Columns: `answer_id, question_slug, track, rules_version, wpm, filler_count, filler_per_min, pause_count, long_pause_count, mean_pause_ms, speaking_time_ms` | `UNAUTHORIZED` |
+
+## Changing the contract
+
+1. Change the schema in `packages/shared` first, then run `npm run build:shared`.
+2. Update the API and the web app in the same pull request.
+3. Add a new error code to `ERROR_CODES` rather than reusing one with a different meaning.
+4. Update this document.

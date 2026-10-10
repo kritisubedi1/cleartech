@@ -1,5 +1,12 @@
-import { Body, Controller, Get, NotFoundException, Param, Post } from '@nestjs/common';
-import { StartSessionRequestSchema, type SessionResponse, type StartSessionRequest } from '@cleartech/shared';
+import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import {
+  StartSessionRequestSchema,
+  type CompleteSessionResponse,
+  type SessionDetailResponse,
+  type SessionResponse,
+  type StartSessionRequest,
+} from '@cleartech/shared';
+import { ApiException } from '../common/api-exception.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { usableRubricWhere } from '../questions/rubric-selection.js';
@@ -35,21 +42,38 @@ export class SessionsController {
   }
 
   @Get(':id')
-  async get(@Param('id') id: string) {
+  async get(@Param('id') id: string): Promise<SessionDetailResponse> {
     const s = await this.prisma.interviewSession.findUnique({
       where: { id },
-      include: { answers: { select: { id: true, questionId: true, status: true, createdAt: true } } },
+      include: {
+        answers: { select: { id: true, questionId: true, status: true, createdAt: true }, orderBy: { createdAt: 'asc' } },
+      },
     });
-    if (!s) throw new NotFoundException();
-    return s;
+    if (!s) throw new ApiException(404, 'NOT_FOUND', 'Session not found');
+    return {
+      sessionId: s.id,
+      track: s.track,
+      status: s.status,
+      startedAt: s.startedAt.toISOString(),
+      completedAt: s.completedAt?.toISOString() ?? null,
+      answers: s.answers.map((a) => ({
+        answerId: a.id, questionId: a.questionId, status: a.status, createdAt: a.createdAt.toISOString(),
+      })),
+    };
   }
 
+  // safe to call twice
   @Post(':id/complete')
-  async complete(@Param('id') id: string) {
-    return this.prisma.interviewSession.update({
-      where: { id },
-      data: { status: 'COMPLETED', completedAt: new Date() },
-      select: { id: true, status: true, completedAt: true },
-    });
+  async complete(@Param('id') id: string): Promise<CompleteSessionResponse> {
+    const s = await this.prisma.interviewSession.findUnique({ where: { id } });
+    if (!s) throw new ApiException(404, 'NOT_FOUND', 'Session not found');
+    const done =
+      s.status === 'IN_PROGRESS'
+        ? await this.prisma.interviewSession.update({
+            where: { id },
+            data: { status: 'COMPLETED', completedAt: new Date() },
+          })
+        : s;
+    return { sessionId: done.id, status: done.status, completedAt: done.completedAt?.toISOString() ?? null };
   }
 }
