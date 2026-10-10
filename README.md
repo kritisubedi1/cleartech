@@ -92,9 +92,9 @@ The question bank is still being developed and will be expanded as the project p
 
 Before running the project, install:
 
-- Node.js 22
-- npm
-- Docker Desktop
+- Node.js 22.22 or newer (check with `node -v`)
+- npm 11 (check with `npm -v`). If you have npm 10, update it with `npm i -g npm@11`, because npm 10 fails to install this project.
+- Docker Desktop. Make sure it is open and running before `npm run db:up`.
 - Git
 
 ### 1. Install Dependencies
@@ -137,7 +137,15 @@ npm run db:seed
 
 This loads the current development questions and other required database data.
 
-### 6. Start the Backend
+### 6. Build the Shared Package
+
+```bash
+npm run build:shared
+```
+
+This builds the shared types used by both the backend and the frontend. Run it again if you change anything in `packages/shared`.
+
+### 7. Start the Backend
 
 ```bash
 npm run dev:api
@@ -155,7 +163,7 @@ You can check the API health endpoint at:
 http://localhost:3000/health
 ```
 
-### 7. Start the Frontend
+### 8. Start the Frontend
 
 Open another terminal and run:
 
