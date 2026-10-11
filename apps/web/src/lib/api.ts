@@ -4,6 +4,8 @@ import {
   type AnswerReport,
   type AnswerStatusResponse,
   type AuthSessionResponse,
+  CONSENT_VERSION,
+  type ProfileResponse,
   type CompleteSessionResponse,
   type ErrorCode,
   type ErrorDetail,
@@ -98,6 +100,10 @@ export const api = {
     http<AuthSessionResponse>('/auth/verify-code', json({ email, code })),
   me: () => http<AuthSessionResponse>('/auth/me'),
   logout: () => http<{ ok: true }>('/auth/logout', { method: 'POST' }),
+
+  // ---- participant ----
+  profile: () => http<ProfileResponse>('/me'),
+  acceptConsent: () => http<ProfileResponse>('/me/consent', json({ version: CONSENT_VERSION })),
 
   questions: (track?: Track) =>
     http<QuestionSummary[]>(`/questions${track ? `?track=${encodeURIComponent(track)}` : ''}`),

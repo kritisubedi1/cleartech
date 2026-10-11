@@ -18,10 +18,39 @@ export function fakeAuthPrisma() {
   const codes: Row[] = [];
   const accounts: Row[] = [];
   const sessions: Row[] = [];
+  const users: Row[] = [];
   return {
     codes,
     accounts,
     sessions,
+    users,
+    user: {
+      findMany: async ({ where }: Row) =>
+        users.filter((u) => u.participantCode?.startsWith(where.participantCode.startsWith)),
+      create: async ({ data }: Row) => {
+        if (users.some((u) => u.participantCode === data.participantCode))
+          throw Object.assign(new Error('unique'), { code: 'P2002' });
+        const r = {
+          id: id(),
+          consentVersion: null,
+          consentGivenAt: null,
+          createdAt: new Date(),
+          ...data,
+        };
+        users.push(r);
+        return r;
+      },
+      findUniqueOrThrow: async ({ where }: Row) => {
+        const u = users.find((x) => x.id === where.id);
+        if (!u) throw Object.assign(new Error('not found'), { code: 'P2025' });
+        return u;
+      },
+      update: async ({ where, data }: Row) =>
+        Object.assign(
+          users.find((x) => x.id === where.id)!,
+          data,
+        ),
+    },
     loginCode: {
       count: async ({ where }: Row) => codes.filter((r) => matches(r, where)).length,
       create: async ({ data }: Row) => {
@@ -53,10 +82,15 @@ export function fakeAuthPrisma() {
       upsert: async ({ where, create, update }: Row) => {
         const found = accounts.find((a) => a.emailHash === where.emailHash);
         if (found) return Object.assign(found, update);
-        const r = { id: id(), createdAt: new Date(), ...create };
+        const r = { id: id(), userId: null, createdAt: new Date(), ...create };
         accounts.push(r);
         return r;
       },
+      update: async ({ where, data }: Row) =>
+        Object.assign(
+          accounts.find((a) => a.id === where.id)!,
+          data,
+        ),
     },
     authSession: {
       create: async ({ data }: Row) => {
@@ -64,8 +98,12 @@ export function fakeAuthPrisma() {
         sessions.push(r);
         return r;
       },
-      findUnique: async ({ where }: Row) =>
-        sessions.find((s) => s.tokenHash === where.tokenHash) ?? null,
+      findUnique: async ({ where }: Row) => {
+        const s = sessions.find((x) => x.tokenHash === where.tokenHash);
+        if (!s) return null;
+        const account = accounts.find((a) => a.id === s.accountId) ?? { userId: null };
+        return { ...s, account: { userId: account.userId } };
+      },
       deleteMany: async ({ where }: Row) => {
         const before = sessions.length;
         for (let i = sessions.length - 1; i >= 0; i--)

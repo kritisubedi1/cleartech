@@ -24,8 +24,8 @@ export const QuestionListQuerySchema = z.object({
 export type QuestionListQuery = z.infer<typeof QuestionListQuerySchema>;
 
 // ---------- Sessions ----------
+// participant comes from the login now, not the request
 export const StartSessionRequestSchema = z.object({
-  participantCode: z.string().min(3).max(32),
   track: z.enum(TRACKS),
 });
 export type StartSessionRequest = z.infer<typeof StartSessionRequestSchema>;

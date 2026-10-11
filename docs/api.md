@@ -18,7 +18,7 @@ here must be made there first.
 | `200` / `201` | Success (`201` for every `POST`) |
 | `400` | **Validation:** the request is malformed or a field is invalid |
 | `401` | **Not logged in:** no valid login session (or wrong admin token) |
-| `403` | **Not owner:** logged in, but the record belongs to someone else (CT-07/CT-08) |
+| `403` | **Not allowed:** consent not accepted yet (`CONSENT_REQUIRED`), or the record belongs to someone else (CT-08) |
 | `404` | The record or route does not exist |
 | `409` | **Not ready / wrong state:** e.g. report requested before processing finished, or upload to an ended session |
 | `413` | Upload too large |
@@ -60,6 +60,7 @@ AssemblyAI or Anthropic. Those go to the API log only, under the same `requestId
 | `AUDIO_REQUIRED` | 400 | Answer upload had no `audio` file |
 | `RUBRIC_MISMATCH` | 400 | Human grade does not score exactly the answer's rubric criteria; see `details` |
 | `INVALID_LOGIN_CODE` | 400 | Login code is wrong, expired, already used, or locked after too many tries |
+| `CONSENT_REQUIRED` | 403 | Student has not accepted the current consent form; send them to the consent page |
 | `UNAUTHORIZED` | 401 | Not logged in: missing or wrong credentials (admin token today) |
 | `FORBIDDEN` | 403 | Not owner: logged in but not allowed to access this record |
 | `NOT_FOUND` | 404 | Session, answer or other record does not exist |
@@ -106,9 +107,18 @@ Rules:
 - The session cookie is `HttpOnly`, `SameSite=Lax`, lasts `AUTH_SESSION_HOURS` (default 8), and is `Secure`
   when `COOKIE_SECURE=true`.
 - In development (`MAIL_TRANSPORT=console`) the code is printed in the API terminal instead of being emailed.
-- Login accounts are kept in their own tables, separate from research data (`participantCode`). Linking the
-  two is CT-07.
+- Login accounts are kept in their own tables, separate from research data. The only link is
+  `login_accounts.userId`, which evaluator screens and exports never read.
 - If email sending fails during the pilot, see `docs/login-backup-plan.md`.
+- On first login each student automatically gets an anonymous participant code (P01, P02, ...). See
+  `docs/data-retention.md` for how login and research data are kept apart and when login data is deleted.
+
+### Participant (logged-in student)
+
+| Method | Path | Request | Response | Errors |
+|---|---|---|---|---|
+| GET | `/me` 🔒 | — | `ProfileResponse` `{ participantCode, consentVersion, consentGivenAt, consentRequired }` | `UNAUTHORIZED` |
+| POST | `/me/consent` 🔒 | `ConsentRequest` `{ version }` (must equal `CONSENT_VERSION`) | `ProfileResponse` | `UNAUTHORIZED`, `VALIDATION_FAILED` (old version) |
 
 ### Questions
 
@@ -120,7 +130,7 @@ Rules:
 
 | Method | Path | Request | Response | Errors |
 |---|---|---|---|---|
-| POST | `/sessions` 🔒 | `StartSessionRequest` `{ participantCode, track }` | `201` `SessionResponse` `{ sessionId, track, questions[] }` | `VALIDATION_FAILED` |
+| POST | `/sessions` 🔒 | `StartSessionRequest` `{ track }` (the participant comes from the login) | `201` `SessionResponse` `{ sessionId, track, questions[] }` | `VALIDATION_FAILED`, `CONSENT_REQUIRED` |
 | GET | `/sessions/:id` 🔒 | — | `SessionDetailResponse` `{ sessionId, track, status, startedAt, completedAt, answers[] }` | `NOT_FOUND` |
 | POST | `/sessions/:id/complete` 🔒 | — | `201` `CompleteSessionResponse` `{ sessionId, status, completedAt }`. Safe to call twice. | `NOT_FOUND` |
 
@@ -128,7 +138,7 @@ Rules:
 
 | Method | Path | Request | Response | Errors |
 |---|---|---|---|---|
-| POST | `/sessions/:sessionId/questions/:questionId/answers` 🔒 | `multipart/form-data`, field `audio` (webm, ogg, wav, mp3, m4a; max 25 MB) | `201` `AnswerStatusResponse` `{ answerId, status, error }` | `AUDIO_REQUIRED`, `UNSUPPORTED_AUDIO_TYPE`, `PAYLOAD_TOO_LARGE`, `NOT_FOUND`, `SESSION_NOT_IN_PROGRESS`, `NO_USABLE_RUBRIC` |
+| POST | `/sessions/:sessionId/questions/:questionId/answers` 🔒 | `multipart/form-data`, field `audio` (webm, ogg, wav, mp3, m4a; max 25 MB) | `201` `AnswerStatusResponse` `{ answerId, status, error }` | `CONSENT_REQUIRED`, `AUDIO_REQUIRED`, `UNSUPPORTED_AUDIO_TYPE`, `PAYLOAD_TOO_LARGE`, `NOT_FOUND`, `SESSION_NOT_IN_PROGRESS`, `NO_USABLE_RUBRIC` |
 | GET | `/answers/:id/status` 🔒 | — | `AnswerStatusResponse`. `status` moves `UPLOADED → TRANSCRIBING → TRANSCRIBED → SCORING → COMPLETE`, or `FAILED`. When `FAILED`, `error` is a fixed plain-language message ("We could not process this recording…"); the technical cause stays in the database and log. | `NOT_FOUND` |
 | GET | `/answers/:id/report` 🔒 | — | `AnswerReport` with two independent sections, `content` and `delivery` | `NOT_FOUND`, `REPORT_NOT_READY` |
 

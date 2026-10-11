@@ -1,4 +1,12 @@
-import { Controller, Get, Param, Post, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  Post,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { AnswerReport, AnswerStatusResponse } from '@cleartech/shared';
 import { mkdirSync } from 'node:fs';
@@ -9,6 +17,7 @@ import { ApiException } from '../common/api-exception.js';
 import { env } from '../config/env.js';
 import { PipelineService } from '../pipeline/pipeline.service.js';
 import { SessionGuard } from '../auth/session.guard.js';
+import { ConsentGuard } from '../participants/consent.guard.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { usableRubricWhere } from '../questions/rubric-selection.js';
 
@@ -34,6 +43,7 @@ export class AnswersController {
 
   /** multipart/form-data with field "audio" (webm/ogg/wav/mp3/m4a, max 25 MB). */
   @Post('sessions/:sessionId/questions/:questionId/answers')
+  @UseGuards(ConsentGuard)
   @UseInterceptors(
     FileInterceptor('audio', {
       storage,
@@ -41,7 +51,14 @@ export class AnswersController {
       fileFilter: (_req, file, cb) =>
         file.mimetype.startsWith('audio/') || file.mimetype === 'video/webm'
           ? cb(null, true)
-          : cb(new ApiException(415, 'UNSUPPORTED_AUDIO_TYPE', `Unsupported file type: ${file.mimetype}`), false),
+          : cb(
+              new ApiException(
+                415,
+                'UNSUPPORTED_AUDIO_TYPE',
+                `Unsupported file type: ${file.mimetype}`,
+              ),
+              false,
+            ),
     }),
   )
   async upload(
@@ -49,7 +66,8 @@ export class AnswersController {
     @Param('questionId') questionId: string,
     @UploadedFile() file?: Express.Multer.File,
   ): Promise<AnswerStatusResponse> {
-    if (!file) throw new ApiException(400, 'AUDIO_REQUIRED', 'Attach the recording in the "audio" field');
+    if (!file)
+      throw new ApiException(400, 'AUDIO_REQUIRED', 'Attach the recording in the "audio" field');
     const session = await this.prisma.interviewSession.findUnique({ where: { id: sessionId } });
     if (!session) throw new ApiException(404, 'NOT_FOUND', 'Session not found');
     if (session.status !== 'IN_PROGRESS')
@@ -60,10 +78,17 @@ export class AnswersController {
       where: { questionId, ...usableRubricWhere() },
       orderBy: { version: 'desc' },
     });
-    if (!rubric) throw new ApiException(409, 'NO_USABLE_RUBRIC', 'This question has no approved rubric yet');
+    if (!rubric)
+      throw new ApiException(409, 'NO_USABLE_RUBRIC', 'This question has no approved rubric yet');
 
     const answer = await this.prisma.answer.create({
-      data: { sessionId, questionId, rubricId: rubric.id, audioPath: file.filename, audioMimeType: file.mimetype },
+      data: {
+        sessionId,
+        questionId,
+        rubricId: rubric.id,
+        audioPath: file.filename,
+        audioMimeType: file.mimetype,
+      },
     });
     this.pipeline.run(answer.id);
     return { answerId: answer.id, status: answer.status, error: null };
@@ -73,7 +98,11 @@ export class AnswersController {
   async status(@Param('id') id: string): Promise<AnswerStatusResponse> {
     const a = await this.prisma.answer.findUnique({ where: { id } });
     if (!a) throw new ApiException(404, 'NOT_FOUND', 'Answer not found');
-    return { answerId: a.id, status: a.status, error: a.status === 'FAILED' ? FAILED_ANSWER_MESSAGE : null };
+    return {
+      answerId: a.id,
+      status: a.status,
+      error: a.status === 'FAILED' ? FAILED_ANSWER_MESSAGE : null,
+    };
   }
 
   @Get('answers/:id/report')
@@ -90,14 +119,23 @@ export class AnswersController {
     });
     if (!a) throw new ApiException(404, 'NOT_FOUND', 'Answer not found');
     if (a.status !== 'COMPLETE' || !a.contentGrade || !a.deliveryMetrics || !a.transcript)
-      throw new ApiException(409, 'REPORT_NOT_READY', `The report is not ready yet (status: ${a.status})`);
+      throw new ApiException(
+        409,
+        'REPORT_NOT_READY',
+        `The report is not ready yet (status: ${a.status})`,
+      );
 
     const { question: q, contentGrade: cg, deliveryMetrics: dm } = a;
     return {
       answerId: a.id,
       question: {
-        id: q.id, slug: q.slug, track: q.track, title: q.title, prompt: q.prompt,
-        difficulty: q.difficulty, timeLimitSec: q.timeLimitSec,
+        id: q.id,
+        slug: q.slug,
+        track: q.track,
+        title: q.title,
+        prompt: q.prompt,
+        difficulty: q.difficulty,
+        timeLimitSec: q.timeLimitSec,
       },
       transcript: a.transcript.text,
       content: {

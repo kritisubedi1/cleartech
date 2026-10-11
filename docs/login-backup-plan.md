@@ -2,7 +2,7 @@
 
 Normally students log in with their @mun.ca email and a 6-digit code (CT-06). If codes can't be emailed during
 a pilot session (email provider down, MUN blocks the messages, codes go to spam, no internet for email), we
-don't cancel the session. We switch to facilitator-issued participant codes.
+don't cancel the session. The facilitator reads the code from the API terminal instead.
 
 ## When to switch
 
@@ -12,21 +12,23 @@ don't cancel the session. We switch to facilitator-issued participant codes.
 
 ## What the facilitator does
 
-1. Give the participant a printed card with a **participant code** from the pre-made list (P01, P02, ...).
-   Never use their name or MUN ID as the code.
-2. The facilitator logs in on the pilot laptop with their own MUN email (or with a code from the API terminal
-   if the facilitator is running the API locally with `MAIL_TRANSPORT=console`).
-3. The participant enters their participant code on the start page and does the session as normal.
-4. Note in the session log which participant codes were used this way, and why.
+The pilot runs on our own machine with `MAIL_TRANSPORT=console`, so every login code is also printed in the
+API terminal (with the email partly hidden, e.g. `kr****@mun.ca`).
+
+1. Ask the participant to enter their @mun.ca email on the login page as normal.
+2. Find the newest "Login code for ..." line in the API terminal that matches their masked email.
+3. Read the 6-digit code to the participant (don't show them the terminal).
+4. They log in, accept the consent form and get their participant code automatically.
+5. Note in the session log that the code was read out, and why.
+
+If the API itself is down, stop the session and reschedule. Don't collect answers any other way.
 
 ## Before each pilot day
 
 - Send a test code to a team member's @mun.ca address and confirm it arrives.
-- Print the list of unused participant codes and bring the cards.
 - Make sure someone on the team can see the API terminal.
 
 ## Notes
 
-- Research data is linked to the participant code either way, so results are the same whichever login was used.
-- Facilitator-issued codes are a fallback only. Write down every time it was used so we can mention it in the
-  final report.
+- The participant code is assigned the same way either way, so research data is not affected.
+- Reading codes out is a fallback only. Write down every time it was used so we can mention it in the final report.

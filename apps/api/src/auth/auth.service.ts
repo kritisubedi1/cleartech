@@ -12,6 +12,7 @@ import {
   newSessionToken,
 } from './auth-crypto.js';
 import { MAILER, type Mailer } from './mailer.js';
+import { createParticipant } from '../participants/participant-codes.js';
 
 export const CODE_TTL_MIN = 10;
 export const MAX_CODES_PER_EMAIL = 3; // per CODE_REQUEST_WINDOW_MIN
@@ -24,6 +25,8 @@ const INVALID_CODE = 'That code is wrong or has expired. Check your email or req
 export interface AuthenticatedSession {
   sessionId: string;
   accountId: string;
+  // participant id for this login
+  userId: string;
   expiresAt: Date;
 }
 
@@ -132,24 +135,36 @@ export class AuthService {
       create: { emailHash, lastLoginAt: now },
       update: { lastLoginAt: now },
     });
+    const userId = account.userId ?? (await this.linkParticipant(account.id));
 
     const token = newSessionToken();
     const expiresAt = new Date(now.getTime() + env().AUTH_SESSION_HOURS * 60 * MIN);
     const s = await this.prisma.authSession.create({
       data: { tokenHash: hashToken(token), accountId: account.id, expiresAt },
     });
-    return { token, session: { sessionId: s.id, accountId: account.id, expiresAt } };
+    return { token, session: { sessionId: s.id, accountId: account.id, userId, expiresAt } };
   }
 
   async sessionFromToken(token: string | null): Promise<AuthenticatedSession | null> {
     if (!token) return null;
-    const s = await this.prisma.authSession.findUnique({ where: { tokenHash: hashToken(token) } });
+    const s = await this.prisma.authSession.findUnique({
+      where: { tokenHash: hashToken(token) },
+      include: { account: { select: { userId: true } } },
+    });
     if (!s) return null;
     if (s.expiresAt <= new Date()) {
       await this.prisma.authSession.deleteMany({ where: { id: s.id } });
       return null;
     }
-    return { sessionId: s.id, accountId: s.accountId, expiresAt: s.expiresAt };
+    const userId = s.account.userId ?? (await this.linkParticipant(s.accountId));
+    return { sessionId: s.id, accountId: s.accountId, userId, expiresAt: s.expiresAt };
+  }
+
+  // first login -> create a participant with an anonymous code
+  private async linkParticipant(accountId: string): Promise<string> {
+    const user = await createParticipant(this.prisma);
+    await this.prisma.loginAccount.update({ where: { id: accountId }, data: { userId: user.id } });
+    return user.id;
   }
 
   async logout(token: string | null): Promise<void> {
