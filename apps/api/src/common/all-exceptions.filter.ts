@@ -2,6 +2,7 @@ import {
   Catch,
   HttpException,
   Logger,
+  PayloadTooLargeException,
   type ArgumentsHost,
   type ExceptionFilter,
 } from '@nestjs/common';
@@ -53,6 +54,14 @@ function messageOf(body: unknown, fallback: string): string {
 export function mapException(e: unknown): Mapped {
   if (e instanceof ApiException) {
     return { status: e.getStatus(), code: e.code, message: e.message, details: e.details };
+  }
+  // multer only says "File too large"
+  if (e instanceof PayloadTooLargeException) {
+    return {
+      status: 413,
+      code: 'PAYLOAD_TOO_LARGE',
+      message: 'This file is too big. Recordings can be up to 25 MB.',
+    };
   }
   if (e instanceof HttpException) {
     const status = e.getStatus();

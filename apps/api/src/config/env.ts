@@ -17,7 +17,11 @@ const EnvSchema = z
     DATABASE_URL: z.string().min(1),
     CORS_ORIGIN: z.string().default('http://localhost:5173'),
     AUDIO_STORAGE_DIR: z.string().default('./storage/audio'),
-    DELETE_AUDIO_AFTER_TRANSCRIPTION: bool,
+    // on by default so we don't keep audio by mistake
+    DELETE_AUDIO_AFTER_TRANSCRIPTION: z
+      .string()
+      .optional()
+      .transform((v) => v === undefined || v === 'true' || v === '1'),
     ADMIN_TOKEN: z.string().min(8),
     USE_FAKE_PROVIDERS: bool,
     ALLOW_UNLOCKED_RUBRICS: bool,

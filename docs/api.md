@@ -58,18 +58,21 @@ AssemblyAI or Anthropic. Those go to the API log only, under the same `requestId
 | `BAD_REQUEST` | 400 | Malformed request with no more specific code |
 | `VALIDATION_FAILED` | 400 | Body or query failed schema validation; see `details` |
 | `AUDIO_REQUIRED` | 400 | Answer upload had no `audio` file |
+| `AUDIO_EMPTY` | 400 | Recording is empty or too short to be real audio |
+| `AUDIO_INVALID` | 400 | File says it's audio but the contents are broken or not audio |
 | `RUBRIC_MISMATCH` | 400 | Human grade does not score exactly the answer's rubric criteria; see `details` |
 | `INVALID_LOGIN_CODE` | 400 | Login code is wrong, expired, already used, or locked after too many tries |
 | `CONSENT_REQUIRED` | 403 | Student has not accepted the current consent form; send them to the consent page |
 | `UNAUTHORIZED` | 401 | Not logged in: missing or wrong credentials (admin token today) |
-| `FORBIDDEN` | 403 | Not owner: logged in but not allowed to access this record |
+| `FORBIDDEN` | 403 | Not owner: the session, answer or report belongs to another student |
 | `NOT_FOUND` | 404 | Session, answer or other record does not exist |
 | `CONFLICT` | 409 | Request clashes with current state (generic) |
 | `SESSION_NOT_IN_PROGRESS` | 409 | Uploading to a session that has ended |
+| `ALREADY_ANSWERED` | 409 | This question already has an answer in this session (double submit). Allowed again only after a `FAILED` answer. |
 | `NO_USABLE_RUBRIC` | 409 | The question has no approved rubric |
 | `REPORT_NOT_READY` | 409 | Report requested before the answer finished processing. Keep polling the status endpoint. |
 | `PAYLOAD_TOO_LARGE` | 413 | Audio file over 25 MB |
-| `UNSUPPORTED_AUDIO_TYPE` | 415 | Uploaded file is not audio |
+| `UNSUPPORTED_AUDIO_TYPE` | 415 | Uploaded file is not one of the allowed audio types |
 | `RATE_LIMITED` | 429 | Too many login codes requested or too many attempts |
 | `INTERNAL_ERROR` | 500 | Unexpected server error |
 
@@ -131,19 +134,29 @@ Rules:
 | Method | Path | Request | Response | Errors |
 |---|---|---|---|---|
 | POST | `/sessions` 🔒 | `StartSessionRequest` `{ track }` (the participant comes from the login) | `201` `SessionResponse` `{ sessionId, track, questions[] }` | `VALIDATION_FAILED`, `CONSENT_REQUIRED` |
-| GET | `/sessions/:id` 🔒 | — | `SessionDetailResponse` `{ sessionId, track, status, startedAt, completedAt, answers[] }` | `NOT_FOUND` |
-| POST | `/sessions/:id/complete` 🔒 | — | `201` `CompleteSessionResponse` `{ sessionId, status, completedAt }`. Safe to call twice. | `NOT_FOUND` |
+| GET | `/sessions/:id` 🔒 | — | `SessionDetailResponse` `{ sessionId, track, status, startedAt, completedAt, answers[] }` | `NOT_FOUND`, `FORBIDDEN` |
+| POST | `/sessions/:id/complete` 🔒 | — | `201` `CompleteSessionResponse` `{ sessionId, status, completedAt }`. Safe to call twice. | `NOT_FOUND`, `FORBIDDEN` |
 
 ### Answers
 
 | Method | Path | Request | Response | Errors |
 |---|---|---|---|---|
-| POST | `/sessions/:sessionId/questions/:questionId/answers` 🔒 | `multipart/form-data`, field `audio` (webm, ogg, wav, mp3, m4a; max 25 MB) | `201` `AnswerStatusResponse` `{ answerId, status, error }` | `CONSENT_REQUIRED`, `AUDIO_REQUIRED`, `UNSUPPORTED_AUDIO_TYPE`, `PAYLOAD_TOO_LARGE`, `NOT_FOUND`, `SESSION_NOT_IN_PROGRESS`, `NO_USABLE_RUBRIC` |
-| GET | `/answers/:id/status` 🔒 | — | `AnswerStatusResponse`. `status` moves `UPLOADED → TRANSCRIBING → TRANSCRIBED → SCORING → COMPLETE`, or `FAILED`. When `FAILED`, `error` is a fixed plain-language message ("We could not process this recording…"); the technical cause stays in the database and log. | `NOT_FOUND` |
-| GET | `/answers/:id/report` 🔒 | — | `AnswerReport` with two independent sections, `content` and `delivery` | `NOT_FOUND`, `REPORT_NOT_READY` |
+| POST | `/sessions/:sessionId/questions/:questionId/answers` 🔒 | `multipart/form-data`, field `audio` (webm, ogg, wav, mp3, m4a; max 25 MB) | `201` `AnswerStatusResponse` `{ answerId, status, error }` | `CONSENT_REQUIRED`, `AUDIO_REQUIRED`, `AUDIO_EMPTY`, `AUDIO_INVALID`, `UNSUPPORTED_AUDIO_TYPE`, `PAYLOAD_TOO_LARGE`, `NOT_FOUND`, `FORBIDDEN`, `SESSION_NOT_IN_PROGRESS`, `ALREADY_ANSWERED`, `NO_USABLE_RUBRIC` |
+| GET | `/answers/:id/status` 🔒 | — | `AnswerStatusResponse`. `status` moves `UPLOADED → TRANSCRIBING → TRANSCRIBED → SCORING → COMPLETE`, or `FAILED`. When `FAILED`, `error` is a fixed plain-language message ("We could not process this recording…"); the technical cause stays in the database and log. | `NOT_FOUND`, `FORBIDDEN` |
+| GET | `/answers/:id/report` 🔒 | — | `AnswerReport` with two independent sections, `content` and `delivery` | `NOT_FOUND`, `FORBIDDEN`, `REPORT_NOT_READY` |
 
 Upload returns as soon as the file is stored; processing continues in the background. Poll
 `/answers/:id/status` about once a second until `COMPLETE` or `FAILED`, then fetch the report.
+
+Upload rules:
+
+- Students only see their own sessions, answers and reports. Anything else is `FORBIDDEN`.
+- Allowed: webm, ogg, mp4/m4a, aac, mp3, wav, up to 25 MB. Under 1 KB counts as empty. We also check the first
+  bytes, so a renamed text file gets `AUDIO_INVALID`.
+- One answer per question per session. If two uploads come in at once, only one gets saved and the other gets
+  `ALREADY_ANSWERED`. Another try is only allowed after a `FAILED` answer.
+- Rejected uploads are deleted right away. Audio is also deleted after transcription (on by default, set
+  `DELETE_AUDIO_AFTER_TRANSCRIPTION=false` to keep it) and when processing fails.
 
 ### Evaluator (blinded human grading; admin token required)
 

@@ -1,4 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { unlink } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { env } from '../config/env.js';
 import { ContentGradingService } from '../content-grading/content-grading.service.js';
 import { DeliveryService } from '../delivery/delivery.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -51,7 +54,20 @@ export class PipelineService {
       await this.prisma.answer
         .update({ where: { id: answerId }, data: { status: 'FAILED', errorMessage: String(e).slice(0, 1000) } })
         .catch(() => undefined);
+      await this.removeAudio(answerId);
     }
+  }
+
+  // they have to record again anyway, no reason to keep the audio
+  private async removeAudio(answerId: string) {
+    const a = await this.prisma.answer
+      .findUnique({ where: { id: answerId }, select: { audioPath: true } })
+      .catch(() => null);
+    if (!a?.audioPath) return;
+    await unlink(resolve(env().AUDIO_STORAGE_DIR, a.audioPath)).catch(() => undefined);
+    await this.prisma.answer
+      .update({ where: { id: answerId }, data: { audioPath: null } })
+      .catch(() => undefined);
   }
 
   private setStatus(id: string, status: 'TRANSCRIBING' | 'TRANSCRIBED' | 'SCORING' | 'COMPLETE') {

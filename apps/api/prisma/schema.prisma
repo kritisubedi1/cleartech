@@ -192,6 +192,8 @@ model Answer {
   audioMimeType String?
   durationMs Int?
   errorMessage String?
+  /// starts at 1, only goes up when the last try FAILED
+  attempt    Int          @default(1)
   createdAt  DateTime     @default(now())
   updatedAt  DateTime     @updatedAt
 
@@ -205,6 +207,7 @@ model Answer {
   humanGrades     HumanGrade[]
   termAudit       TranscriptTermAudit?
 
+  @@unique([sessionId, questionId, attempt])
   @@index([sessionId])
   @@index([status])
   @@map("answers")
