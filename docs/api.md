@@ -7,6 +7,8 @@ here must be made there first.
 - Base URL (local): `http://localhost:3000`
 - Bodies are JSON unless stated otherwise. Dates are ISO 8601 strings in UTC.
 - Every request body and query string is validated against its schema in `packages/shared`.
+- Student endpoints (questions, sessions, answers) need a login: the `ct_session` cookie set by
+  `POST /auth/verify-code`. The web app sends it with `credentials: 'include'`.
 - Admin (evaluator and export) endpoints need `Authorization: Bearer <ADMIN_TOKEN>`.
 
 ## Status codes we use
@@ -15,8 +17,8 @@ here must be made there first.
 |---|---|
 | `200` / `201` | Success (`201` for every `POST`) |
 | `400` | **Validation:** the request is malformed or a field is invalid |
-| `401` | **Not logged in:** missing or wrong credentials |
-| `403` | **Not owner:** logged in, but the record belongs to someone else (used once login lands in CT-06/CT-07) |
+| `401` | **Not logged in:** no valid login session (or wrong admin token) |
+| `403` | **Not owner:** logged in, but the record belongs to someone else (CT-07/CT-08) |
 | `404` | The record or route does not exist |
 | `409` | **Not ready / wrong state:** e.g. report requested before processing finished, or upload to an ended session |
 | `413` | Upload too large |
@@ -57,6 +59,7 @@ AssemblyAI or Anthropic. Those go to the API log only, under the same `requestId
 | `VALIDATION_FAILED` | 400 | Body or query failed schema validation; see `details` |
 | `AUDIO_REQUIRED` | 400 | Answer upload had no `audio` file |
 | `RUBRIC_MISMATCH` | 400 | Human grade does not score exactly the answer's rubric criteria; see `details` |
+| `INVALID_LOGIN_CODE` | 400 | Login code is wrong, expired, already used, or locked after too many tries |
 | `UNAUTHORIZED` | 401 | Not logged in: missing or wrong credentials (admin token today) |
 | `FORBIDDEN` | 403 | Not owner: logged in but not allowed to access this record |
 | `NOT_FOUND` | 404 | Session, answer or other record does not exist |
@@ -66,7 +69,7 @@ AssemblyAI or Anthropic. Those go to the API log only, under the same `requestId
 | `REPORT_NOT_READY` | 409 | Report requested before the answer finished processing. Keep polling the status endpoint. |
 | `PAYLOAD_TOO_LARGE` | 413 | Audio file over 25 MB |
 | `UNSUPPORTED_AUDIO_TYPE` | 415 | Uploaded file is not audio |
-| `RATE_LIMITED` | 429 | Too many requests (reserved) |
+| `RATE_LIMITED` | 429 | Too many login codes requested or too many attempts |
 | `INTERNAL_ERROR` | 500 | Unexpected server error |
 
 In the web app, every failed call throws `ApiRequestError` (`apps/web/src/lib/api.ts`) with `status`, `code`,
@@ -74,7 +77,8 @@ In the web app, every failed call throws `ApiRequestError` (`apps/web/src/lib/ap
 
 ## Endpoints
 
-Type names below (`SessionResponse`, `AnswerReport`, …) are the zod schemas in `packages/shared/src/contracts.ts`.
+Type names below (`SessionResponse`, `AnswerReport`, …) are the zod schemas in `packages/shared/src`.
+🔒 = needs a student login; returns `401 UNAUTHORIZED` without one.
 
 ### Health
 
@@ -82,34 +86,51 @@ Type names below (`SessionResponse`, `AnswerReport`, …) are the zod schemas in
 |---|---|---|---|
 | GET | `/health` | `HealthResponse` `{ status: "ok" }` (checks the database too) | `INTERNAL_ERROR` if the database is down |
 
-### Auth
+### Auth (MUN email login, no passwords)
 
-Not built yet. Participants currently identify themselves with an opaque `participantCode` when starting a
-session, and evaluators use the admin token. Passwordless MUN email login is planned in **CT-06** and the
-separation of login identity from research data in **CT-07**; their endpoints will be added here, using the
-`401` and `403` codes above.
+| Method | Path | Request | Response | Errors |
+|---|---|---|---|---|
+| POST | `/auth/request-code` | `RequestCodeRequest` `{ email }` (must end in `@mun.ca`) | `RequestCodeResponse` `{ message, expiresInSec }`. Same answer for every valid MUN email, so it never reveals who has an account. | `VALIDATION_FAILED`, `RATE_LIMITED`, `INTERNAL_ERROR` (503 if the email can't be sent) |
+| POST | `/auth/verify-code` | `VerifyCodeRequest` `{ email, code }` | `AuthSessionResponse` `{ accountId, expiresAt }` and sets the `ct_session` cookie | `VALIDATION_FAILED`, `INVALID_LOGIN_CODE`, `RATE_LIMITED` |
+| GET | `/auth/me` | — | `AuthSessionResponse` | `UNAUTHORIZED` |
+| POST | `/auth/logout` | — | `{ ok: true }` and clears the cookie | — |
+
+Rules:
+
+- Codes are 6 digits, made with `crypto.randomInt`, valid for **10 minutes**, and work **once**. Requesting a new
+  code cancels the old one.
+- At most **3 codes per email per 15 minutes**, and **5 wrong tries per code** (then the code stops working).
+  Each IP address is also limited (20 code requests and 30 code checks per 15 minutes).
+- The database stores only keyed hashes (HMAC-SHA256 with `AUTH_SECRET`) of the email and code, and a SHA-256
+  hash of the session token. No email addresses or passwords are stored anywhere.
+- The session cookie is `HttpOnly`, `SameSite=Lax`, lasts `AUTH_SESSION_HOURS` (default 8), and is `Secure`
+  when `COOKIE_SECURE=true`.
+- In development (`MAIL_TRANSPORT=console`) the code is printed in the API terminal instead of being emailed.
+- Login accounts are kept in their own tables, separate from research data (`participantCode`). Linking the
+  two is CT-07.
+- If email sending fails during the pilot, see `docs/login-backup-plan.md`.
 
 ### Questions
 
 | Method | Path | Request | Response | Errors |
 |---|---|---|---|---|
-| GET | `/questions?track=DSA` | `QuestionListQuery`: `track` optional, one of `DSA`, `COMPLEXITY`, `OOD`, `SYSTEMS` | `QuestionSummary[]` (never includes rubrics or reference answers) | `VALIDATION_FAILED` for an unknown track |
+| GET | `/questions?track=DSA` 🔒 | `QuestionListQuery`: `track` optional, one of `DSA`, `COMPLEXITY`, `OOD`, `SYSTEMS` | `QuestionSummary[]` (never includes rubrics or reference answers) | `VALIDATION_FAILED` for an unknown track |
 
 ### Sessions
 
 | Method | Path | Request | Response | Errors |
 |---|---|---|---|---|
-| POST | `/sessions` | `StartSessionRequest` `{ participantCode, track }` | `201` `SessionResponse` `{ sessionId, track, questions[] }` | `VALIDATION_FAILED` |
-| GET | `/sessions/:id` | — | `SessionDetailResponse` `{ sessionId, track, status, startedAt, completedAt, answers[] }` | `NOT_FOUND` |
-| POST | `/sessions/:id/complete` | — | `201` `CompleteSessionResponse` `{ sessionId, status, completedAt }`. Safe to call twice. | `NOT_FOUND` |
+| POST | `/sessions` 🔒 | `StartSessionRequest` `{ participantCode, track }` | `201` `SessionResponse` `{ sessionId, track, questions[] }` | `VALIDATION_FAILED` |
+| GET | `/sessions/:id` 🔒 | — | `SessionDetailResponse` `{ sessionId, track, status, startedAt, completedAt, answers[] }` | `NOT_FOUND` |
+| POST | `/sessions/:id/complete` 🔒 | — | `201` `CompleteSessionResponse` `{ sessionId, status, completedAt }`. Safe to call twice. | `NOT_FOUND` |
 
 ### Answers
 
 | Method | Path | Request | Response | Errors |
 |---|---|---|---|---|
-| POST | `/sessions/:sessionId/questions/:questionId/answers` | `multipart/form-data`, field `audio` (webm, ogg, wav, mp3, m4a; max 25 MB) | `201` `AnswerStatusResponse` `{ answerId, status, error }` | `AUDIO_REQUIRED`, `UNSUPPORTED_AUDIO_TYPE`, `PAYLOAD_TOO_LARGE`, `NOT_FOUND`, `SESSION_NOT_IN_PROGRESS`, `NO_USABLE_RUBRIC` |
-| GET | `/answers/:id/status` | — | `AnswerStatusResponse`. `status` moves `UPLOADED → TRANSCRIBING → TRANSCRIBED → SCORING → COMPLETE`, or `FAILED`. When `FAILED`, `error` is a fixed plain-language message ("We could not process this recording…"); the technical cause stays in the database and log. | `NOT_FOUND` |
-| GET | `/answers/:id/report` | — | `AnswerReport` with two independent sections, `content` and `delivery` | `NOT_FOUND`, `REPORT_NOT_READY` |
+| POST | `/sessions/:sessionId/questions/:questionId/answers` 🔒 | `multipart/form-data`, field `audio` (webm, ogg, wav, mp3, m4a; max 25 MB) | `201` `AnswerStatusResponse` `{ answerId, status, error }` | `AUDIO_REQUIRED`, `UNSUPPORTED_AUDIO_TYPE`, `PAYLOAD_TOO_LARGE`, `NOT_FOUND`, `SESSION_NOT_IN_PROGRESS`, `NO_USABLE_RUBRIC` |
+| GET | `/answers/:id/status` 🔒 | — | `AnswerStatusResponse`. `status` moves `UPLOADED → TRANSCRIBING → TRANSCRIBED → SCORING → COMPLETE`, or `FAILED`. When `FAILED`, `error` is a fixed plain-language message ("We could not process this recording…"); the technical cause stays in the database and log. | `NOT_FOUND` |
+| GET | `/answers/:id/report` 🔒 | — | `AnswerReport` with two independent sections, `content` and `delivery` | `NOT_FOUND`, `REPORT_NOT_READY` |
 
 Upload returns as soon as the file is stored; processing continues in the background. Poll
 `/answers/:id/status` about once a second until `COMPLETE` or `FAILED`, then fetch the report.

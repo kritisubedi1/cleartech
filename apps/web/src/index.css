@@ -37,6 +37,7 @@ a { color: var(--primary); }
 .topbar { display: flex; gap: 1rem; align-items: baseline; padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; }
 .brand { font-weight: 700; font-size: 1.2rem; text-decoration: none; color: var(--text); }
 .tagline { color: var(--muted); font-size: 0.9rem; }
+.topbar .logout { margin-left: auto; }
 .content { max-width: 820px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
 .stack { display: flex; flex-direction: column; gap: 1rem; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }

@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Controller, Get, Param, Post, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { AnswerReport, AnswerStatusResponse } from '@cleartech/shared';
 import { mkdirSync } from 'node:fs';
@@ -8,6 +8,7 @@ import { diskStorage } from 'multer';
 import { ApiException } from '../common/api-exception.js';
 import { env } from '../config/env.js';
 import { PipelineService } from '../pipeline/pipeline.service.js';
+import { SessionGuard } from '../auth/session.guard.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { usableRubricWhere } from '../questions/rubric-selection.js';
 
@@ -24,6 +25,7 @@ const storage = diskStorage({
 });
 
 @Controller()
+@UseGuards(SessionGuard)
 export class AnswersController {
   constructor(
     private readonly prisma: PrismaService,

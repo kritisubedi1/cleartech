@@ -3,6 +3,7 @@ import {
   defaultErrorCode,
   type AnswerReport,
   type AnswerStatusResponse,
+  type AuthSessionResponse,
   type CompleteSessionResponse,
   type ErrorCode,
   type ErrorDetail,
@@ -11,6 +12,7 @@ import {
   type HumanGradeRequest,
   type HumanGradeResponse,
   type QuestionSummary,
+  type RequestCodeResponse,
   type SessionDetailResponse,
   type SessionResponse,
   type StartSessionRequest,
@@ -20,6 +22,9 @@ import {
 export type { GradingQueueItem };
 
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+
+// Fired when a logged-in call comes back 401, so the app can send the user to the login page.
+export const UNAUTHORIZED_EVENT = 'cleartech:unauthorized';
 
 export class ApiRequestError extends Error {
   readonly status: number;
@@ -46,7 +51,8 @@ export class ApiRequestError extends Error {
 async function http<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${BASE}${path}`, init);
+    // credentials: 'include' sends the login cookie to the API
+    res = await fetch(`${BASE}${path}`, { credentials: 'include', ...init });
   } catch {
     throw new ApiRequestError(
       0,
@@ -55,6 +61,10 @@ async function http<T>(path: string, init?: RequestInit): Promise<T> {
     );
   }
   if (!res.ok) {
+    // only student routes; /auth/* handles its own 401s and /admin/* uses the admin token
+    if (res.status === 401 && !path.startsWith('/auth/') && !path.startsWith('/admin/')) {
+      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    }
     const parsed = ApiErrorSchema.safeParse(await res.json().catch(() => null));
     if (parsed.success) {
       const e = parsed.data.error;
@@ -82,6 +92,13 @@ const json = (body: unknown, extra: HeadersInit = {}): RequestInit => ({
 });
 
 export const api = {
+  // ---- login ----
+  requestCode: (email: string) => http<RequestCodeResponse>('/auth/request-code', json({ email })),
+  verifyCode: (email: string, code: string) =>
+    http<AuthSessionResponse>('/auth/verify-code', json({ email, code })),
+  me: () => http<AuthSessionResponse>('/auth/me'),
+  logout: () => http<{ ok: true }>('/auth/logout', { method: 'POST' }),
+
   questions: (track?: Track) =>
     http<QuestionSummary[]>(`/questions${track ? `?track=${encodeURIComponent(track)}` : ''}`),
   startSession: (req: StartSessionRequest) => http<SessionResponse>('/sessions', json(req)),
