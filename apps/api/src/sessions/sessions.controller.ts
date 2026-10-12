@@ -7,6 +7,7 @@ import {
   type StartSessionRequest,
 } from '@cleartech/shared';
 import { ApiException } from '../common/api-exception.js';
+import { assertOwner } from '../common/ownership.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { SessionGuard, type AuthedRequest } from '../auth/session.guard.js';
 import { ConsentGuard } from '../participants/consent.guard.js';
@@ -49,7 +50,7 @@ export class SessionsController {
   }
 
   @Get(':id')
-  async get(@Param('id') id: string): Promise<SessionDetailResponse> {
+  async get(@Param('id') id: string, @Req() req: AuthedRequest): Promise<SessionDetailResponse> {
     const s = await this.prisma.interviewSession.findUnique({
       where: { id },
       include: {
@@ -60,6 +61,7 @@ export class SessionsController {
       },
     });
     if (!s) throw new ApiException(404, 'NOT_FOUND', 'Session not found');
+    assertOwner(s.userId, req.auth!.userId);
     return {
       sessionId: s.id,
       track: s.track,
@@ -77,9 +79,13 @@ export class SessionsController {
 
   // safe to call twice
   @Post(':id/complete')
-  async complete(@Param('id') id: string): Promise<CompleteSessionResponse> {
+  async complete(
+    @Param('id') id: string,
+    @Req() req: AuthedRequest,
+  ): Promise<CompleteSessionResponse> {
     const s = await this.prisma.interviewSession.findUnique({ where: { id } });
     if (!s) throw new ApiException(404, 'NOT_FOUND', 'Session not found');
+    assertOwner(s.userId, req.auth!.userId);
     const done =
       s.status === 'IN_PROGRESS'
         ? await this.prisma.interviewSession.update({

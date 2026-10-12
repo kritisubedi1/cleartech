@@ -3,6 +3,7 @@ import {
   Get,
   Param,
   Post,
+  Req,
   UploadedFile,
   UseGuards,
   UseInterceptors,
@@ -16,7 +17,15 @@ import { diskStorage } from 'multer';
 import { ApiException } from '../common/api-exception.js';
 import { env } from '../config/env.js';
 import { PipelineService } from '../pipeline/pipeline.service.js';
-import { SessionGuard } from '../auth/session.guard.js';
+import { SessionGuard, type AuthedRequest } from '../auth/session.guard.js';
+import { assertOwner } from '../common/ownership.js';
+import {
+  ALLOWED_AUDIO_TYPES,
+  baseMimeType,
+  checkAudioFile,
+  MAX_AUDIO_BYTES,
+  removeFile,
+} from './audio-check.js';
 import { ConsentGuard } from '../participants/consent.guard.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { usableRubricWhere } from '../questions/rubric-selection.js';
@@ -47,16 +56,12 @@ export class AnswersController {
   @UseInterceptors(
     FileInterceptor('audio', {
       storage,
-      limits: { fileSize: 25 * 1024 * 1024 },
+      limits: { fileSize: MAX_AUDIO_BYTES, files: 1 },
       fileFilter: (_req, file, cb) =>
-        file.mimetype.startsWith('audio/') || file.mimetype === 'video/webm'
+        ALLOWED_AUDIO_TYPES.has(baseMimeType(file.mimetype))
           ? cb(null, true)
           : cb(
-              new ApiException(
-                415,
-                'UNSUPPORTED_AUDIO_TYPE',
-                `Unsupported file type: ${file.mimetype}`,
-              ),
+              new ApiException(415, 'UNSUPPORTED_AUDIO_TYPE', 'Please upload an audio recording.'),
               false,
             ),
     }),
@@ -64,14 +69,44 @@ export class AnswersController {
   async upload(
     @Param('sessionId') sessionId: string,
     @Param('questionId') questionId: string,
+    @Req() req: AuthedRequest,
     @UploadedFile() file?: Express.Multer.File,
+  ): Promise<AnswerStatusResponse> {
+    try {
+      return await this.saveAnswer(sessionId, questionId, req.auth!.userId, file);
+    } catch (e) {
+      await removeFile(file?.path); // rejected, so don't keep the audio
+      throw e;
+    }
+  }
+
+  private async saveAnswer(
+    sessionId: string,
+    questionId: string,
+    userId: string,
+    file?: Express.Multer.File,
   ): Promise<AnswerStatusResponse> {
     if (!file)
       throw new ApiException(400, 'AUDIO_REQUIRED', 'Attach the recording in the "audio" field');
+    await checkAudioFile(file.path, file.size);
+
     const session = await this.prisma.interviewSession.findUnique({ where: { id: sessionId } });
     if (!session) throw new ApiException(404, 'NOT_FOUND', 'Session not found');
+    assertOwner(session.userId, userId);
     if (session.status !== 'IN_PROGRESS')
       throw new ApiException(409, 'SESSION_NOT_IN_PROGRESS', 'This session has already ended');
+
+    const question = await this.prisma.question.findUnique({ where: { id: questionId } });
+    if (!question || !question.isActive || question.track !== session.track)
+      throw new ApiException(404, 'NOT_FOUND', 'Question not found in this session');
+
+    // one answer per question. only allow another try if the last one failed
+    const earlier = await this.prisma.answer.findMany({
+      where: { sessionId, questionId },
+      select: { status: true },
+    });
+    if (earlier.some((a) => a.status !== 'FAILED'))
+      throw new ApiException(409, 'ALREADY_ANSWERED', 'You already answered this question.');
 
     // Pin the rubric version NOW so later rubric edits can never change this answer's grade.
     const rubric = await this.prisma.rubric.findFirst({
@@ -81,23 +116,36 @@ export class AnswersController {
     if (!rubric)
       throw new ApiException(409, 'NO_USABLE_RUBRIC', 'This question has no approved rubric yet');
 
-    const answer = await this.prisma.answer.create({
-      data: {
-        sessionId,
-        questionId,
-        rubricId: rubric.id,
-        audioPath: file.filename,
-        audioMimeType: file.mimetype,
-      },
-    });
+    let answer;
+    try {
+      answer = await this.prisma.answer.create({
+        data: {
+          sessionId,
+          questionId,
+          attempt: earlier.length + 1,
+          rubricId: rubric.id,
+          audioPath: file.filename,
+          audioMimeType: baseMimeType(file.mimetype),
+        },
+      });
+    } catch (e) {
+      // two uploads at the same time (double click), the unique index only lets one in
+      if ((e as { code?: string }).code === 'P2002')
+        throw new ApiException(409, 'ALREADY_ANSWERED', 'You already answered this question.');
+      throw e;
+    }
     this.pipeline.run(answer.id);
     return { answerId: answer.id, status: answer.status, error: null };
   }
 
   @Get('answers/:id/status')
-  async status(@Param('id') id: string): Promise<AnswerStatusResponse> {
-    const a = await this.prisma.answer.findUnique({ where: { id } });
+  async status(@Param('id') id: string, @Req() req: AuthedRequest): Promise<AnswerStatusResponse> {
+    const a = await this.prisma.answer.findUnique({
+      where: { id },
+      include: { session: { select: { userId: true } } },
+    });
     if (!a) throw new ApiException(404, 'NOT_FOUND', 'Answer not found');
+    assertOwner(a.session.userId, req.auth!.userId);
     return {
       answerId: a.id,
       status: a.status,
@@ -106,10 +154,11 @@ export class AnswersController {
   }
 
   @Get('answers/:id/report')
-  async report(@Param('id') id: string): Promise<AnswerReport> {
+  async report(@Param('id') id: string, @Req() req: AuthedRequest): Promise<AnswerReport> {
     const a = await this.prisma.answer.findUnique({
       where: { id },
       include: {
+        session: { select: { userId: true } },
         question: true,
         transcript: true,
         rubric: true,
@@ -118,6 +167,7 @@ export class AnswersController {
       },
     });
     if (!a) throw new ApiException(404, 'NOT_FOUND', 'Answer not found');
+    assertOwner(a.session.userId, req.auth!.userId);
     if (a.status !== 'COMPLETE' || !a.contentGrade || !a.deliveryMetrics || !a.transcript)
       throw new ApiException(
         409,

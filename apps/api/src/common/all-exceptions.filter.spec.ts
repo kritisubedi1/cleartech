@@ -46,6 +46,7 @@ describe('AllExceptionsFilter', () => {
       message: 'busy',
     });
     expect(mapException(new PayloadTooLargeException()).code).toBe('PAYLOAD_TOO_LARGE');
+    expect(mapException(new PayloadTooLargeException('File too large')).message).toMatch(/25 MB/);
   });
 
   it('maps Prisma "record not found" to 404 instead of 500', () => {
