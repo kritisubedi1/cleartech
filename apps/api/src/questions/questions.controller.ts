@@ -1,10 +1,12 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { QuestionListQuerySchema, type QuestionListQuery, type QuestionSummary } from '@cleartech/shared';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
+import { SessionGuard } from '../auth/session.guard.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { usableRubricWhere } from './rubric-selection.js';
 
 @Controller('questions')
+@UseGuards(SessionGuard)
 export class QuestionsController {
   constructor(private readonly prisma: PrismaService) {}
 

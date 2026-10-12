@@ -19,6 +19,7 @@ export const ERROR_CODES = [
   'NO_USABLE_RUBRIC',
   'REPORT_NOT_READY',
   'RUBRIC_MISMATCH',
+  'INVALID_LOGIN_CODE',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

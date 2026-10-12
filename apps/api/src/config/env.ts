@@ -25,8 +25,15 @@ const EnvSchema = z
     ANTHROPIC_API_KEY: z.string().optional(),
     ANTHROPIC_MODEL: z.string().default('claude-sonnet-5'),
     GRADER_PROMPT_VERSION: z.string().default('v1'),
+    // Login (CT-06)
+    AUTH_SECRET: z.string().optional(),
+    AUTH_SESSION_HOURS: z.coerce.number().positive().default(8),
+    COOKIE_SECURE: bool,
+    MAIL_TRANSPORT: z.enum(['console']).default('console'),
   })
   .superRefine((e, ctx) => {
+    if (e.NODE_ENV === 'production' && (!e.AUTH_SECRET || e.AUTH_SECRET.length < 32))
+      ctx.addIssue({ code: 'custom', message: 'AUTH_SECRET (32+ characters) is required in production' });
     if (!e.USE_FAKE_PROVIDERS) {
       if (!e.ASSEMBLYAI_API_KEY)
         ctx.addIssue({ code: 'custom', message: 'ASSEMBLYAI_API_KEY required when USE_FAKE_PROVIDERS=false' });
@@ -36,6 +43,13 @@ const EnvSchema = z
   });
 
 export type Env = z.infer<typeof EnvSchema>;
+
+// Only used when AUTH_SECRET is not set outside production, so local setup keeps working.
+const DEV_AUTH_SECRET = 'cleartech-dev-only-secret-do-not-use-in-production';
+
+export function authSecret(): string {
+  return env().AUTH_SECRET || DEV_AUTH_SECRET;
+}
 
 let cached: Env | undefined;
 /** Validated environment. Fails fast at boot with a readable message. */

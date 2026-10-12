@@ -343,3 +343,49 @@ model HumanCriterionScore {
   @@unique([humanGradeId, criterionId])
   @@map("human_criterion_scores")
 }
+
+// ---------------------------------------------------------------------
+// Login (CT-06)
+// Kept apart from the research tables above. We never store the email
+// address itself, only a keyed hash of it (see src/auth/auth-crypto.ts),
+// so rule 3 still holds.
+// ---------------------------------------------------------------------
+
+model LoginAccount {
+  id          String    @id @default(cuid())
+  emailHash   String    @unique
+  createdAt   DateTime  @default(now())
+  lastLoginAt DateTime?
+
+  sessions AuthSession[]
+
+  @@map("login_accounts")
+}
+
+model LoginCode {
+  id        String    @id @default(cuid())
+  emailHash String
+  /// HMAC of the 6-digit code; the code itself is never stored
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int       @default(0)
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([emailHash, createdAt])
+  @@map("login_codes")
+}
+
+model AuthSession {
+  id        String   @id @default(cuid())
+  /// sha256 of the cookie token; the token itself is never stored
+  tokenHash String   @unique
+  accountId String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  account LoginAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@map("auth_sessions")
+}

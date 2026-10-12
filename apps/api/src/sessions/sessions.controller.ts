@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
 import {
   StartSessionRequestSchema,
   type CompleteSessionResponse,
@@ -8,6 +8,7 @@ import {
 } from '@cleartech/shared';
 import { ApiException } from '../common/api-exception.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
+import { SessionGuard } from '../auth/session.guard.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { usableRubricWhere } from '../questions/rubric-selection.js';
 
@@ -18,6 +19,7 @@ const questionSelect = {
 } as const;
 
 @Controller('sessions')
+@UseGuards(SessionGuard)
 export class SessionsController {
   constructor(private readonly prisma: PrismaService) {}
 

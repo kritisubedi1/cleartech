@@ -7,12 +7,23 @@ import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
+import { MAILER, type Mailer } from '../src/auth/mailer.js';
+
+const sentCodes: string[] = [];
+const captureMailer: Mailer = {
+  sendLoginCode: async (_to, code) => {
+    sentCodes.push(code);
+  },
+};
 
 describe('ClearTech flow (e2e)', () => {
   let app: INestApplication;
 
   beforeAll(async () => {
-    const mod = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    const mod = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(MAILER)
+      .useValue(captureMailer)
+      .compile();
     app = mod.createNestApplication();
     await app.init();
   });
@@ -20,13 +31,18 @@ describe('ClearTech flow (e2e)', () => {
 
   it('GET /health', () => request(app.getHttpServer()).get('/health').expect(200));
 
+  it('student routes need a login', () => request(app.getHttpServer()).get('/questions').expect(401));
+
   it('record -> transcribe -> grade -> two-part report', async () => {
-    const server = app.getHttpServer();
-    const s = await request(server).post('/sessions').send({ participantCode: 'E2E01', track: 'DSA' }).expect(201);
+    const server = request.agent(app.getHttpServer()); // keeps the login cookie
+    const email = `e2e.${Date.now()}@mun.ca`; // unique, so repeated runs don't hit the per-email limit
+    await server.post('/auth/request-code').send({ email }).expect(200);
+    await server.post('/auth/verify-code').send({ email, code: sentCodes.at(-1) }).expect(200);
+    const s = await server.post('/sessions').send({ participantCode: 'E2E01', track: 'DSA' }).expect(201);
     expect(s.body.questions.length).toBeGreaterThan(0);
     const q = s.body.questions[0];
 
-    const up = await request(server)
+    const up = await server
       .post(`/sessions/${s.body.sessionId}/questions/${q.id}/answers`)
       .attach('audio', Buffer.from('fake-audio'), { filename: 'a.webm', contentType: 'audio/webm' })
       .expect(201);
@@ -34,11 +50,11 @@ describe('ClearTech flow (e2e)', () => {
     let status = 'UPLOADED';
     for (let i = 0; i < 50 && !['COMPLETE', 'FAILED'].includes(status); i++) {
       await new Promise((r) => setTimeout(r, 100));
-      status = (await request(server).get(`/answers/${up.body.answerId}/status`)).body.status;
+      status = (await server.get(`/answers/${up.body.answerId}/status`)).body.status;
     }
     expect(status).toBe('COMPLETE');
 
-    const report = await request(server).get(`/answers/${up.body.answerId}/report`).expect(200);
+    const report = await server.get(`/answers/${up.body.answerId}/report`).expect(200);
     expect(report.body.content.maxScore).toBeGreaterThan(0);
     expect(report.body.delivery.fillerCount).toBeGreaterThan(0);
     expect(Object.keys(report.body.delivery).some((k) => /score/i.test(k))).toBe(false);
