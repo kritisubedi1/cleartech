@@ -1,6 +1,7 @@
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { timingSafeEqual } from 'node:crypto';
 import { env } from '../config/env.js';
+import { ApiException } from './api-exception.js';
 
 /**
  * Pilot-grade protection for grader/admin endpoints: `Authorization: Bearer <ADMIN_TOKEN>`.
@@ -14,7 +15,7 @@ export class AdminGuard implements CanActivate {
     const expected = env().ADMIN_TOKEN;
     const ok =
       token.length === expected.length && timingSafeEqual(Buffer.from(token), Buffer.from(expected));
-    if (!ok) throw new UnauthorizedException();
+    if (!ok) throw new ApiException(401, 'UNAUTHORIZED', 'A valid admin token is required');
     return true;
   }
 }

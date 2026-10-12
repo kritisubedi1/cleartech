@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import type { AnswerReport } from '@cleartech/shared';
-import { api } from '../lib/api.ts';
+import { api, errorMessage } from '../lib/api.ts';
 
 /**
  * The two sections are visually distinct BY DESIGN (proposal section 3):
@@ -13,7 +13,7 @@ export function ReportPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api.report(answerId).then(setR).catch((e) => setError(String(e)));
+    api.report(answerId).then(setR).catch((e) => setError(errorMessage(e)));
   }, [answerId]);
 
   if (error) return <p className="error card">{error}</p>;

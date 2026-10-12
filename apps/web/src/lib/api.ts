@@ -1,16 +1,78 @@
-import type {
-  AnswerReport, AnswerStatusResponse, HumanGradeRequest, SessionResponse, StartSessionRequest, Track,
+import {
+  ApiErrorSchema,
+  defaultErrorCode,
+  type AnswerReport,
+  type AnswerStatusResponse,
+  type CompleteSessionResponse,
+  type ErrorCode,
+  type ErrorDetail,
+  type GraderSummary,
+  type GradingQueueItem,
+  type HumanGradeRequest,
+  type HumanGradeResponse,
+  type QuestionSummary,
+  type SessionDetailResponse,
+  type SessionResponse,
+  type StartSessionRequest,
+  type Track,
 } from '@cleartech/shared';
+
+export type { GradingQueueItem };
 
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
+export class ApiRequestError extends Error {
+  readonly status: number;
+  readonly code: ErrorCode | 'NETWORK_ERROR';
+  readonly requestId: string | null;
+  readonly details: ErrorDetail[];
+
+  constructor(
+    status: number,
+    code: ErrorCode | 'NETWORK_ERROR',
+    message: string,
+    requestId: string | null = null,
+    details: ErrorDetail[] = [],
+  ) {
+    super(message);
+    this.name = 'ApiRequestError';
+    this.status = status;
+    this.code = code;
+    this.requestId = requestId;
+    this.details = details;
+  }
+}
+
 async function http<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, init);
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, init);
+  } catch {
+    throw new ApiRequestError(
+      0,
+      'NETWORK_ERROR',
+      'Could not reach the ClearTech server. Check your connection and try again.',
+    );
+  }
   if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`${res.status}: ${body || res.statusText}`);
+    const parsed = ApiErrorSchema.safeParse(await res.json().catch(() => null));
+    if (parsed.success) {
+      const e = parsed.data.error;
+      throw new ApiRequestError(res.status, e.code, e.message, e.requestId, e.details ?? []);
+    }
+    throw new ApiRequestError(
+      res.status,
+      defaultErrorCode(res.status),
+      res.statusText || 'Unexpected server error',
+      res.headers.get('X-Request-Id'),
+    );
   }
   return res.json() as Promise<T>;
+}
+
+export function errorMessage(e: unknown): string {
+  if (e instanceof ApiRequestError) return e.message;
+  return e instanceof Error ? e.message : String(e);
 }
 
 const json = (body: unknown, extra: HeadersInit = {}): RequestInit => ({
@@ -20,7 +82,12 @@ const json = (body: unknown, extra: HeadersInit = {}): RequestInit => ({
 });
 
 export const api = {
+  questions: (track?: Track) =>
+    http<QuestionSummary[]>(`/questions${track ? `?track=${encodeURIComponent(track)}` : ''}`),
   startSession: (req: StartSessionRequest) => http<SessionResponse>('/sessions', json(req)),
+  session: (sessionId: string) => http<SessionDetailResponse>(`/sessions/${sessionId}`),
+  completeSession: (sessionId: string) =>
+    http<CompleteSessionResponse>(`/sessions/${sessionId}/complete`, { method: 'POST' }),
 
   uploadAnswer(sessionId: string, questionId: string, audio: Blob) {
     const fd = new FormData();
@@ -36,7 +103,7 @@ export const api = {
 
   // ---- grader (admin token) ----
   graders: (token: string) =>
-    http<Array<{ id: string; displayName: string | null; email: string | null }>>('/admin/graders', {
+    http<GraderSummary[]>('/admin/graders', {
       headers: { Authorization: `Bearer ${token}` },
     }),
   gradingQueue: (token: string, graderId: string) =>
@@ -44,26 +111,8 @@ export const api = {
       headers: { Authorization: `Bearer ${token}` },
     }),
   submitHumanGrade: (token: string, answerId: string, body: HumanGradeRequest) =>
-    http<{ id: string; totalScore: number }>(
+    http<HumanGradeResponse>(
       `/admin/answers/${answerId}/human-grades`,
       json(body, { Authorization: `Bearer ${token}` }),
     ),
 };
-
-export interface GradingQueueItem {
-  id: string;
-  question: { slug: string; title: string; prompt: string; track: Track };
-  transcript: { text: string } | null;
-  rubric: {
-    version: number;
-    maxScore: number;
-    referenceAnswer: string;
-    criteria: Array<{
-      key: string;
-      description: string;
-      points: number;
-      acceptablePhrasings: string[];
-      commonMisconceptions: string[];
-    }>;
-  };
-}

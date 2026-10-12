@@ -1,10 +1,18 @@
+import { Body, Controller, Get, Header, Param, Post, Query, UseGuards } from '@nestjs/common';
 import {
-  BadRequestException, Body, Controller, Get, Header, NotFoundException, Param, Post, Query, UseGuards,
-} from '@nestjs/common';
-import {
-  HumanGradeRequestSchema, TermAuditRequestSchema, type HumanGradeRequest, type TermAuditRequest,
+  GradingQueueQuerySchema,
+  HumanGradeRequestSchema,
+  TermAuditRequestSchema,
+  type GraderSummary,
+  type GradingQueueItem,
+  type GradingQueueQuery,
+  type HumanGradeRequest,
+  type HumanGradeResponse,
+  type TermAuditRequest,
+  type TermAuditResponse,
 } from '@cleartech/shared';
 import { AdminGuard } from '../common/admin.guard.js';
+import { ApiException } from '../common/api-exception.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { toCsv } from './export-csv.js';
@@ -19,17 +27,19 @@ export class AdminController {
   constructor(private readonly prisma: PrismaService) {}
 
   @Get('graders')
-  graders() {
-    return this.prisma.user.findMany({
+  async graders(): Promise<GraderSummary[]> {
+    const users = await this.prisma.user.findMany({
       where: { role: { in: ['GRADER', 'ADMIN'] } },
       select: { id: true, displayName: true, email: true, role: true },
     });
+    return users.map((u) => ({ ...u, role: u.role === 'ADMIN' ? 'ADMIN' : 'GRADER' }));
   }
 
   /** Completed answers this grader has not graded yet. Transcript + rubric only. */
   @Get('grading-queue')
-  async queue(@Query('graderId') graderId: string) {
-    if (!graderId) throw new BadRequestException('graderId required');
+  async queue(
+    @Query(new ZodValidationPipe(GradingQueueQuerySchema)) { graderId }: GradingQueueQuery,
+  ): Promise<GradingQueueItem[]> {
     const answers = await this.prisma.answer.findMany({
       where: { status: 'COMPLETE', humanGrades: { none: { graderId } } },
       orderBy: { createdAt: 'asc' },
@@ -55,19 +65,25 @@ export class AdminController {
   async grade(
     @Param('id') answerId: string,
     @Body(new ZodValidationPipe(HumanGradeRequestSchema)) body: HumanGradeRequest,
-  ) {
+  ): Promise<HumanGradeResponse> {
     const answer = await this.prisma.answer.findUnique({
       where: { id: answerId },
       include: { rubric: { include: { criteria: true } } },
     });
-    if (!answer) throw new NotFoundException();
+    if (!answer) throw new ApiException(404, 'NOT_FOUND', 'Answer not found');
     const byKey = new Map(answer.rubric.criteria.map((c) => [c.key, c]));
-    for (const s of body.scores) {
+    const problems = body.scores.flatMap((s, i) => {
       const c = byKey.get(s.criterionKey);
-      if (!c) throw new BadRequestException(`Unknown criterion ${s.criterionKey}`);
-      if (s.pointsAwarded > c.points) throw new BadRequestException(`${s.criterionKey}: max ${c.points}`);
-    }
-    if (body.scores.length !== byKey.size) throw new BadRequestException('Score every criterion');
+      if (!c) return [{ path: `scores.${i}.criterionKey`, message: `Unknown criterion ${s.criterionKey}` }];
+      if (s.pointsAwarded > c.points)
+        return [{ path: `scores.${i}.pointsAwarded`, message: `${s.criterionKey} allows at most ${c.points} points` }];
+      return [];
+    });
+    const scored = new Set(body.scores.map((s) => s.criterionKey));
+    for (const key of byKey.keys())
+      if (!scored.has(key)) problems.push({ path: 'scores', message: `Missing a score for ${key}` });
+    if (problems.length)
+      throw new ApiException(400, 'RUBRIC_MISMATCH', 'The scores do not match this answer\'s rubric', problems);
 
     return this.prisma.humanGrade.create({
       data: {
@@ -93,12 +109,18 @@ export class AdminController {
   async termAudit(
     @Param('id') answerId: string,
     @Body(new ZodValidationPipe(TermAuditRequestSchema)) body: TermAuditRequest,
-  ) {
-    const a = await this.prisma.answer.findUniqueOrThrow({ where: { id: answerId }, include: { question: true } });
+  ): Promise<TermAuditResponse> {
+    const a = await this.prisma.answer.findUnique({ where: { id: answerId }, include: { question: true } });
+    if (!a) throw new ApiException(404, 'NOT_FOUND', 'Answer not found');
     const data = {
       expectedTerms: a.question.keyTerms, missedTerms: body.missedTerms, notes: body.notes, auditedById: body.auditedById,
     };
-    return this.prisma.transcriptTermAudit.upsert({ where: { answerId }, create: { answerId, ...data }, update: data });
+    return this.prisma.transcriptTermAudit.upsert({
+      where: { answerId },
+      create: { answerId, ...data },
+      update: data,
+      select: { answerId: true, expectedTerms: true, missedTerms: true, notes: true },
+    });
   }
 
   /**

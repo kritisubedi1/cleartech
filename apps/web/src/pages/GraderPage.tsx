@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { api, type GradingQueueItem } from '../lib/api.ts';
+import type { GraderSummary } from '@cleartech/shared';
+import { api, errorMessage, type GradingQueueItem } from '../lib/api.ts';
 
 /**
  * Blinded human grading for the research question.
@@ -7,7 +8,7 @@ import { api, type GradingQueueItem } from '../lib/api.ts';
  */
 export function GraderPage() {
   const [token, setToken] = useState('');
-  const [graders, setGraders] = useState<Array<{ id: string; displayName: string | null; email: string | null }>>([]);
+  const [graders, setGraders] = useState<GraderSummary[]>([]);
   const [graderId, setGraderId] = useState('');
   const [queue, setQueue] = useState<GradingQueueItem[]>([]);
   const [points, setPoints] = useState<Record<string, number>>({});
@@ -21,7 +22,7 @@ export function GraderPage() {
     try {
       setGraders(await api.graders(token));
     } catch (e) {
-      setMsg(String(e));
+      setMsg(errorMessage(e));
     }
   }
 
@@ -44,7 +45,7 @@ export function GraderPage() {
       setQueue(queue.slice(1));
       setMsg('Saved.');
     } catch (e) {
-      setMsg(String(e));
+      setMsg(errorMessage(e));
     }
   }
 

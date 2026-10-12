@@ -1,5 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { TRACKS, type QuestionSummary, type Track } from '@cleartech/shared';
+import { QuestionListQuerySchema, type QuestionListQuery, type QuestionSummary } from '@cleartech/shared';
+import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { usableRubricWhere } from './rubric-selection.js';
 
@@ -9,10 +10,11 @@ export class QuestionsController {
 
   /** Public list: never includes rubrics or reference answers. */
   @Get()
-  async list(@Query('track') track?: string): Promise<QuestionSummary[]> {
-    const t = TRACKS.includes(track as Track) ? (track as Track) : undefined;
+  async list(
+    @Query(new ZodValidationPipe(QuestionListQuerySchema)) query: QuestionListQuery,
+  ): Promise<QuestionSummary[]> {
     return this.prisma.question.findMany({
-      where: { isActive: true, ...(t && { track: t }), rubrics: { some: usableRubricWhere() } },
+      where: { isActive: true, ...(query.track && { track: query.track }), rubrics: { some: usableRubricWhere() } },
       select: { id: true, slug: true, track: true, title: true, prompt: true, difficulty: true, timeLimitSec: true },
       orderBy: [{ track: 'asc' }, { difficulty: 'asc' }],
     });

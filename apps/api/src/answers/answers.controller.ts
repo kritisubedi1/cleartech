@@ -1,17 +1,19 @@
-import {
-  BadRequestException, ConflictException, Controller, Get, NotFoundException, Param, Post,
-  UploadedFile, UseInterceptors,
-} from '@nestjs/common';
+import { Controller, Get, Param, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { AnswerReport, AnswerStatusResponse } from '@cleartech/shared';
 import { mkdirSync } from 'node:fs';
 import { extname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { diskStorage } from 'multer';
+import { ApiException } from '../common/api-exception.js';
 import { env } from '../config/env.js';
 import { PipelineService } from '../pipeline/pipeline.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { usableRubricWhere } from '../questions/rubric-selection.js';
+
+// shown to participants; the real error stays in the db/log
+export const FAILED_ANSWER_MESSAGE =
+  'We could not process this recording. Please record your answer again.';
 
 const storage = diskStorage({
   destination: (_req, _file, cb) => {
@@ -37,7 +39,7 @@ export class AnswersController {
       fileFilter: (_req, file, cb) =>
         file.mimetype.startsWith('audio/') || file.mimetype === 'video/webm'
           ? cb(null, true)
-          : cb(new BadRequestException('audio file required'), false),
+          : cb(new ApiException(415, 'UNSUPPORTED_AUDIO_TYPE', `Unsupported file type: ${file.mimetype}`), false),
     }),
   )
   async upload(
@@ -45,16 +47,18 @@ export class AnswersController {
     @Param('questionId') questionId: string,
     @UploadedFile() file?: Express.Multer.File,
   ): Promise<AnswerStatusResponse> {
-    if (!file) throw new BadRequestException('audio file required');
+    if (!file) throw new ApiException(400, 'AUDIO_REQUIRED', 'Attach the recording in the "audio" field');
     const session = await this.prisma.interviewSession.findUnique({ where: { id: sessionId } });
-    if (!session || session.status !== 'IN_PROGRESS') throw new ConflictException('Session is not in progress');
+    if (!session) throw new ApiException(404, 'NOT_FOUND', 'Session not found');
+    if (session.status !== 'IN_PROGRESS')
+      throw new ApiException(409, 'SESSION_NOT_IN_PROGRESS', 'This session has already ended');
 
     // Pin the rubric version NOW so later rubric edits can never change this answer's grade.
     const rubric = await this.prisma.rubric.findFirst({
       where: { questionId, ...usableRubricWhere() },
       orderBy: { version: 'desc' },
     });
-    if (!rubric) throw new NotFoundException('No usable rubric for this question');
+    if (!rubric) throw new ApiException(409, 'NO_USABLE_RUBRIC', 'This question has no approved rubric yet');
 
     const answer = await this.prisma.answer.create({
       data: { sessionId, questionId, rubricId: rubric.id, audioPath: file.filename, audioMimeType: file.mimetype },
@@ -66,8 +70,8 @@ export class AnswersController {
   @Get('answers/:id/status')
   async status(@Param('id') id: string): Promise<AnswerStatusResponse> {
     const a = await this.prisma.answer.findUnique({ where: { id } });
-    if (!a) throw new NotFoundException();
-    return { answerId: a.id, status: a.status, error: a.errorMessage };
+    if (!a) throw new ApiException(404, 'NOT_FOUND', 'Answer not found');
+    return { answerId: a.id, status: a.status, error: a.status === 'FAILED' ? FAILED_ANSWER_MESSAGE : null };
   }
 
   @Get('answers/:id/report')
@@ -82,9 +86,9 @@ export class AnswersController {
         deliveryMetrics: true,
       },
     });
-    if (!a) throw new NotFoundException();
+    if (!a) throw new ApiException(404, 'NOT_FOUND', 'Answer not found');
     if (a.status !== 'COMPLETE' || !a.contentGrade || !a.deliveryMetrics || !a.transcript)
-      throw new ConflictException(`Report not ready (status ${a.status})`);
+      throw new ApiException(409, 'REPORT_NOT_READY', `The report is not ready yet (status: ${a.status})`);
 
     const { question: q, contentGrade: cg, deliveryMetrics: dm } = a;
     return {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TRACK_LABELS, TRACKS, type SessionResponse, type Track } from '@cleartech/shared';
-import { api } from '../lib/api.ts';
+import { api, errorMessage } from '../lib/api.ts';
 
 export function HomePage() {
   const nav = useNavigate();
@@ -19,7 +19,7 @@ export function HomePage() {
       sessionStorage.setItem(`session:${s.sessionId}`, JSON.stringify(s));
       nav(`/session/${s.sessionId}`);
     } catch (err) {
-      setError(String(err));
+      setError(errorMessage(err));
     } finally {
       setBusy(false);
     }
