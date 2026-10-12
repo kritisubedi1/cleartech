@@ -4,7 +4,7 @@ import {
   PayloadTooLargeException,
   type ArgumentsHost,
 } from '@nestjs/common';
-import { ApiErrorSchema, StartSessionRequestSchema } from '@cleartech/shared';
+import { ApiErrorSchema, VerifyCodeRequestSchema } from '@cleartech/shared';
 import { AllExceptionsFilter, mapException } from './all-exceptions.filter.js';
 import { ApiException } from './api-exception.js';
 import { ZodValidationPipe } from './zod-validation.pipe.js';
@@ -77,22 +77,22 @@ describe('AllExceptionsFilter', () => {
 
 describe('ZodValidationPipe', () => {
   it('reports each invalid field with its path', () => {
-    const pipe = new ZodValidationPipe(StartSessionRequestSchema);
+    const pipe = new ZodValidationPipe(VerifyCodeRequestSchema);
     try {
-      pipe.transform({ participantCode: 'P', track: 'NOPE' });
+      pipe.transform({ email: 'someone@gmail.com', code: '12' });
       expect.unreachable();
     } catch (e) {
       const m = mapException(e);
       expect(m).toMatchObject({ status: 400, code: 'VALIDATION_FAILED' });
-      expect(m.details?.map((d) => d.path).sort()).toEqual(['participantCode', 'track']);
+      expect(m.details?.map((d) => d.path).sort()).toEqual(['code', 'email']);
     }
   });
 
   it('passes valid input through', () => {
-    const pipe = new ZodValidationPipe(StartSessionRequestSchema);
-    expect(pipe.transform({ participantCode: 'P07', track: 'DSA' })).toEqual({
-      participantCode: 'P07',
-      track: 'DSA',
+    const pipe = new ZodValidationPipe(VerifyCodeRequestSchema);
+    expect(pipe.transform({ email: ' A@MUN.ca ', code: '123456' })).toEqual({
+      email: 'a@mun.ca',
+      code: '123456',
     });
   });
 });

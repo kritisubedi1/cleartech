@@ -6,6 +6,7 @@
 import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { CONSENT_VERSION } from '@cleartech/shared';
 import { AppModule } from '../src/app.module.js';
 import { MAILER, type Mailer } from '../src/auth/mailer.js';
 
@@ -38,7 +39,12 @@ describe('ClearTech flow (e2e)', () => {
     const email = `e2e.${Date.now()}@mun.ca`; // unique, so repeated runs don't hit the per-email limit
     await server.post('/auth/request-code').send({ email }).expect(200);
     await server.post('/auth/verify-code').send({ email, code: sentCodes.at(-1) }).expect(200);
-    const s = await server.post('/sessions').send({ participantCode: 'E2E01', track: 'DSA' }).expect(201);
+    await server.post('/sessions').send({ track: 'DSA' }).expect(403); // no consent yet
+    await server.post('/me/consent').send({ version: CONSENT_VERSION }).expect(200);
+    const me = await server.get('/me').expect(200);
+    expect(me.body.participantCode).toMatch(/^P\d+$/);
+
+    const s = await server.post('/sessions').send({ track: 'DSA' }).expect(201);
     expect(s.body.questions.length).toBeGreaterThan(0);
     const q = s.body.questions[0];
 

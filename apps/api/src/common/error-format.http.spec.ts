@@ -3,11 +3,7 @@ import { APP_FILTER } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import {
-  ApiErrorSchema,
-  StartSessionRequestSchema,
-  type StartSessionRequest,
-} from '@cleartech/shared';
+import { ApiErrorSchema, VerifyCodeRequestSchema, type VerifyCodeRequest } from '@cleartech/shared';
 import { AllExceptionsFilter } from './all-exceptions.filter.js';
 import { ApiException } from './api-exception.js';
 import { ZodValidationPipe } from './zod-validation.pipe.js';
@@ -15,7 +11,7 @@ import { ZodValidationPipe } from './zod-validation.pipe.js';
 @Controller('t')
 class TestController {
   @Post('validate')
-  validate(@Body(new ZodValidationPipe(StartSessionRequestSchema)) body: StartSessionRequest) {
+  validate(@Body(new ZodValidationPipe(VerifyCodeRequestSchema)) body: VerifyCodeRequest) {
     return body;
   }
   @Get('missing')
@@ -56,18 +52,16 @@ describe('error format over HTTP', () => {
   };
 
   it('validation errors list each bad field', async () => {
-    const res = await request(app.getHttpServer())
-      .post('/t/validate')
-      .send({ participantCode: 'x' });
+    const res = await request(app.getHttpServer()).post('/t/validate').send({ email: 'x' });
     const body = expectError(res, 400, 'VALIDATION_FAILED');
-    expect(body.error.details?.map((d) => d.path).sort()).toEqual(['participantCode', 'track']);
+    expect(body.error.details?.map((d) => d.path).sort()).toEqual(['code', 'email']);
   });
 
   it('broken JSON is a 400, not a server crash', async () => {
     const res = await request(app.getHttpServer())
       .post('/t/validate')
       .set('Content-Type', 'application/json')
-      .send('{"participantCode": ');
+      .send('{"email": ');
     expectError(res, 400, 'BAD_REQUEST');
   });
 
