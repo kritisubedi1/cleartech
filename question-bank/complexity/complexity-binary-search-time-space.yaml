@@ -1,0 +1,53 @@
+slug: complexity-binary-search-time-space
+track: COMPLEXITY
+title: Binary search complexity
+difficulty: 1
+timeLimitSec: 180
+prompt: >
+  What is the time and space complexity of binary search, both iterative and recursive?
+  Explain why, and state what precondition it requires.
+keyTerms: [binary search, O(log n), halving, recurrence, call stack, sorted, random access, worst case]
+author: Swapnali Subhash Kudale
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 10
+    referenceAnswer: >
+      Binary search runs in O(log n) time because each comparison discards half of the
+      remaining elements, giving the recurrence T(n) = T(n/2) + O(1). The iterative version
+      uses O(1) extra space; the recursive version uses O(log n) stack space. It requires a
+      sorted collection with random access, otherwise halving is invalid or too costly.
+    criteria:
+      - key: time-complexity
+        description: States the time complexity is O(log n)
+        points: 3
+        acceptablePhrasings:
+          - O(log n), because each step halves the remaining search space
+          - about log base 2 of n comparisons in the worst case
+        commonMisconceptions:
+          - saying O(n) or O(n log n)
+      - key: justification
+        description: Justifies O(log n) with the halving argument or the recurrence
+        points: 3
+        acceptablePhrasings:
+          - the recurrence T(n) = T(n/2) + O(1) solves to O(log n)
+          - n can be halved only log base 2 of n times before one element remains
+        commonMisconceptions:
+          - stating O(log n) without explaining the halving
+      - key: space-complexity
+        description: States iterative is O(1) space and recursive is O(log n) space due to the call stack
+        points: 2
+        acceptablePhrasings:
+          - the iterative version is O(1) extra space
+          - the recursive version is O(log n) because of the call stack depth
+        commonMisconceptions:
+          - claiming the recursive version is also O(1) space
+      - key: precondition
+        description: States the input must be sorted, ideally noting it needs random access
+        points: 2
+        acceptablePhrasings:
+          - the array must be sorted
+          - it requires random access, O(1) indexing, so it is not efficient on a linked list
+        commonMisconceptions:
+          - forgetting the sorted precondition

@@ -1,0 +1,57 @@
+slug: ood-liskov-substitution
+track: OOD
+title: Liskov Substitution Principle
+difficulty: 3
+timeLimitSec: 240
+prompt: >
+  Explain the Liskov Substitution Principle. Using the classic Square/Rectangle problem,
+  show how it can be violated and how you would fix the design.
+keyTerms: [Liskov substitution principle, substitutability, behavioral subtyping, invariant, precondition, postcondition, contract, Square, Rectangle, immutability]
+author: Swapnali Subhash Kudale
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 10
+    referenceAnswer: >
+      LSP states that objects of a subclass must be usable wherever the base class is expected
+      without breaking correctness. If Square extends Rectangle and overrides setWidth to also
+      set height, code that sets width 5 and height 4 and expects area 20 gets 16, violating
+      the Rectangle contract. The subtype strengthened an invariant (width equals height). The
+      fix is to avoid that inheritance, model both as implementations of a Shape interface, or
+      make the shapes immutable so setters cannot conflict. LSP is about behavioral
+      substitutability, not just compatible signatures.
+    criteria:
+      - key: states-lsp
+        description: States that subtypes must be substitutable for their base types without altering correctness
+        points: 2
+        acceptablePhrasings:
+          - subtypes must be substitutable for their base types without altering program correctness
+          - code using a base-class reference should work correctly with any derived object
+        commonMisconceptions:
+          - saying LSP is only about matching method signatures
+          - mixing LSP up with the Open/Closed Principle
+      - key: explains-violation
+        description: Explains how Square extending Rectangle breaks expected behavior
+        points: 3
+        acceptablePhrasings:
+          - Square extends Rectangle but setting the width also changes the height, breaking the expectation that width and height are independent
+          - a test that sets width 5 and height 4 and expects area 20 fails for a Square
+        commonMisconceptions:
+          - thinking a square is a rectangle in math justifies the inheritance without checking behavior
+      - key: contract-reasoning
+        description: Explains the behavioral contract a subtype must honor
+        points: 2
+        acceptablePhrasings:
+          - a subclass must not strengthen preconditions, weaken postconditions, or break invariants
+          - behavioral compatibility matters, not just matching method signatures
+        commonMisconceptions:
+          - as long as the method names and types match, the principle is satisfied
+      - key: fix
+        description: Proposes a fix that removes the broken inheritance
+        points: 3
+        acceptablePhrasings:
+          - don't make Square inherit from Rectangle, use a common Shape interface with area()
+          - make the shapes immutable, or use composition
+        commonMisconceptions:
+          - a fix that keeps the broken inheritance, e.g. overriding the setters to throw exceptions

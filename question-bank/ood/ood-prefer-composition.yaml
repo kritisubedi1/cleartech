@@ -1,0 +1,59 @@
+slug: ood-prefer-composition
+track: OOD
+title: Inheritance vs composition
+difficulty: 1
+timeLimitSec: 180
+prompt: >
+  Explain the difference between inheritance and composition.
+  When would you prefer composition?
+keyTerms: [inheritance, composition, is-a, has-a, delegation, coupling, fragile base class, hierarchy, reuse, runtime flexibility]
+author: Swapnali Subhash Kudale
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 10
+    referenceAnswer: >
+      Inheritance creates an "is-a" relationship where a subclass reuses and specializes a
+      parent's behavior. Composition creates a "has-a" relationship where an object contains
+      other objects and delegates to them. Prefer composition when you only need to reuse
+      behavior, not model a true subtype, because it avoids tight coupling to the parent, the
+      fragile base class problem, and rigid hierarchies, and it lets you swap collaborators at
+      runtime. For example, a Car holds an Engine rather than extending it, so you can
+      substitute an ElectricEngine without changing Car.
+    criteria:
+      - key: defines-inheritance
+        description: Defines inheritance as a subclass deriving from a base class and reusing its fields and methods, an is-a relationship
+        points: 2
+        acceptablePhrasings:
+          - a subclass derives from a base class and inherits its fields and methods, modeling an is-a relationship
+          - inheritance lets one class reuse and extend another's behavior through a parent-child hierarchy
+        commonMisconceptions:
+          - defining is-a backwards, e.g. saying Animal is a Dog
+          - saying composition and inheritance are interchangeable
+      - key: defines-composition
+        description: Defines composition as a class holding instances of other classes and delegating to them, a has-a relationship
+        points: 2
+        acceptablePhrasings:
+          - a class holds instances of other classes as fields and delegates work to them, a has-a relationship
+          - composition builds objects out of smaller collaborating parts instead of extending a parent
+        commonMisconceptions:
+          - confusing composition with aggregation without noting the difference
+      - key: reasons-to-prefer-composition
+        description: Gives reasons to prefer composition. Any 2 valid reasons earn full marks (2 points each)
+        points: 4
+        acceptablePhrasings:
+          - it avoids tight coupling to a base class and the fragile base class problem
+          - behavior can be swapped at runtime and it avoids deep hierarchies
+          - it sidesteps single-inheritance limits
+        commonMisconceptions:
+          - claiming inheritance is always bad
+      - key: concrete-example
+        description: Gives a sensible concrete example, either of composition or of a valid inheritance case
+        points: 2
+        acceptablePhrasings:
+          - a Car has an Engine that can be swapped for an ElectricEngine
+          - a Logger or PaymentProcessor injected into a service
+          - a Dog is an Animal as the valid inheritance case
+        commonMisconceptions:
+          - an example presented as composition that is actually a clear is-a relationship

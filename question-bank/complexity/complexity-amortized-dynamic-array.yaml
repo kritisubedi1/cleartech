@@ -1,0 +1,59 @@
+slug: complexity-amortized-dynamic-array
+track: COMPLEXITY
+title: Amortized analysis of dynamic arrays
+difficulty: 3
+timeLimitSec: 240
+prompt: >
+  Why is appending to a dynamic array, for example a vector or ArrayList, amortized O(1)
+  even though an individual append can cost O(n)? Why does growing the array by a constant
+  amount instead of doubling break this guarantee?
+keyTerms: [dynamic array, amortized analysis, aggregate method, potential method, accounting method, geometric series, resize, capacity doubling, growth factor, O(n²)]
+author: Swapnali Subhash Kudale
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 10
+    referenceAnswer: >
+      A single append that hits capacity allocates a larger array and copies all n elements,
+      so it costs O(n). But with doubling, resizes occur only at sizes 1, 2, 4, and so on, so
+      the total copying over n appends is 1 + 2 + 4 + ... + n < 2n. Adding the n plain writes,
+      the total is O(n), so the amortized cost per append is O(1). This is a worst-case
+      guarantee over a sequence, not a probabilistic average. If you grow by a constant k,
+      there are about n/k resizes, each copying O(n) elements, so total work is O(n²) and the
+      amortized cost becomes O(n). A multiplicative factor is what keeps the series geometric.
+    criteria:
+      - key: worst-case-vs-amortized
+        description: Explains a single resizing append costs O(n) and that amortized cost is the average cost per operation over a sequence
+        points: 2
+        acceptablePhrasings:
+          - a single append that triggers a resize copies all n elements, costing O(n)
+          - amortized cost is the average cost per operation over a sequence of operations
+        commonMisconceptions:
+          - saying amortized means average case over random inputs, when it is a worst-case guarantee over a sequence
+          - claiming each append is O(1) in the worst case
+      - key: doubling-analysis
+        description: Shows that with doubling the total copy cost is a geometric series bounded by about 2n, so n appends cost O(n) total
+        points: 4
+        acceptablePhrasings:
+          - resizes happen at sizes 1, 2, 4 and so on, so the total copy cost is 1 + 2 + 4 + ... + n, which is less than 2n over n appends
+          - the geometric series sums to O(n), so n appends cost O(n) total, giving O(1) each
+        commonMisconceptions:
+          - not showing why the series sums to about 2n
+          - saying it is O(1) because resizing rarely happens, with no cost argument
+      - key: method-named
+        description: Names an amortized analysis method
+        points: 2
+        acceptablePhrasings:
+          - the aggregate method, total cost divided by n
+          - the accounting or potential method, each append is charged a constant extra credit to pay for future copies
+        commonMisconceptions:
+          - naming a method but describing probabilistic average-case analysis
+      - key: constant-increment-failure
+        description: Explains that growing by a constant k gives O(n²) total and O(n) amortized because the series is arithmetic
+        points: 2
+        acceptablePhrasings:
+          - growing by a fixed k means about n/k resizes, each copying O(n), giving O(n²) total and O(n) amortized
+          - the sum k + 2k + 3k and so on is arithmetic, not geometric
+        commonMisconceptions:
+          - claiming any growth works the same, or that any growth factor above 1 works without mentioning it must be a constant multiplicative factor
