@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import type { AnswerReport } from '@cleartech/shared';
 import { api, errorMessage } from '../lib/api.ts';
+import { Badge, Card, ErrorState, LinkButton, Loading, Page } from '../components/ui/index.ts';
 
 /**
  * The two sections are visually distinct BY DESIGN (proposal section 3):
@@ -13,19 +14,24 @@ export function ReportPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api.report(answerId).then(setR).catch((e) => setError(errorMessage(e)));
+    api
+      .report(answerId)
+      .then(setR)
+      .catch((e) => setError(errorMessage(e)));
   }, [answerId]);
 
-  if (error) return <p className="error card">{error}</p>;
-  if (!r) return <p className="card">Loading report...</p>;
+  if (error)
+    return (
+      <ErrorState
+        title="We couldn't load this report"
+        message={error}
+        action={<LinkButton to="/">Go to home page</LinkButton>}
+      />
+    );
+  if (!r) return <Loading text="Loading report..." />;
 
   return (
-    <div className="stack">
-      <header>
-        <p className="eyebrow">Report</p>
-        <h1>{r.question.title}</h1>
-      </header>
-
+    <Page title={r.question.title} eyebrow="Report">
       <section className="report-section content-section" aria-labelledby="content-h">
         <div className="section-head">
           <h2 id="content-h">Technical correctness</h2>
@@ -34,12 +40,21 @@ export function ReportPage() {
           </p>
         </div>
         <p className="muted small">
-          Graded only against this question's rubric (v{r.content.rubricVersion}). Pace, pauses and filler words are not
-          part of this score.
+          Graded only against this question's rubric (v{r.content.rubricVersion}). Pace, pauses and
+          filler words are not part of this score.
         </p>
         <ul className="criteria">
           {r.content.criteria.map((c) => (
-            <li key={c.key} className={c.pointsAwarded === c.pointsPossible ? 'full' : c.pointsAwarded > 0 ? 'partial' : 'none'}>
+            <li
+              key={c.key}
+              className={
+                c.pointsAwarded === c.pointsPossible
+                  ? 'full'
+                  : c.pointsAwarded > 0
+                    ? 'partial'
+                    : 'none'
+              }
+            >
               <div className="crit-head">
                 <strong>{c.description}</strong>
                 <span>
@@ -56,14 +71,29 @@ export function ReportPage() {
       <section className="report-section delivery-section" aria-labelledby="delivery-h">
         <div className="section-head">
           <h2 id="delivery-h">Delivery observations</h2>
-          <p className="tag">Not scored</p>
+          <Badge>Not scored</Badge>
         </div>
         <dl className="metrics">
-          <div><dt>Pace</dt><dd>{r.delivery.wordsPerMinute} wpm</dd></div>
-          <div><dt>Filler words</dt><dd>{r.delivery.fillerCount}</dd></div>
-          <div><dt>Pauses</dt><dd>{r.delivery.pauseCount}</dd></div>
-          <div><dt>Long pauses</dt><dd>{r.delivery.longPauseCount}</dd></div>
-          <div><dt>Speaking time</dt><dd>{r.delivery.speakingTimeSec}s</dd></div>
+          <div>
+            <dt>Pace</dt>
+            <dd>{r.delivery.wordsPerMinute} wpm</dd>
+          </div>
+          <div>
+            <dt>Filler words</dt>
+            <dd>{r.delivery.fillerCount}</dd>
+          </div>
+          <div>
+            <dt>Pauses</dt>
+            <dd>{r.delivery.pauseCount}</dd>
+          </div>
+          <div>
+            <dt>Long pauses</dt>
+            <dd>{r.delivery.longPauseCount}</dd>
+          </div>
+          <div>
+            <dt>Speaking time</dt>
+            <dd>{r.delivery.speakingTimeSec}s</dd>
+          </div>
         </dl>
         <ul className="observations">
           {r.delivery.observations.map((o) => (
@@ -72,10 +102,12 @@ export function ReportPage() {
         </ul>
       </section>
 
-      <details className="card">
-        <summary>Transcript</summary>
-        <p className="transcript">{r.transcript}</p>
-      </details>
-    </div>
+      <Card>
+        <details>
+          <summary>Transcript</summary>
+          <p className="transcript">{r.transcript}</p>
+        </details>
+      </Card>
+    </Page>
   );
 }

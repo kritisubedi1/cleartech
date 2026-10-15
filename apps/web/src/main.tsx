@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import '@fontsource-variable/atkinson-hyperlegible-next';
 import './index.css';
 import { Layout } from './components/Layout.tsx';
 import { AuthProvider, RequireAuth } from './lib/auth.tsx';

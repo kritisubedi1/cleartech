@@ -8,6 +8,8 @@ import {
   type Track,
 } from '@cleartech/shared';
 import { api, errorMessage } from '../lib/api.ts';
+import { TwoLanes } from '../components/TwoLanes.tsx';
+import { Alert, Button, Card, Select } from '../components/ui/index.ts';
 
 export function HomePage() {
   const nav = useNavigate();
@@ -38,31 +40,44 @@ export function HomePage() {
   if (profile?.consentRequired) return <Navigate to="/consent" replace />;
 
   return (
-    <form className="card narrow" onSubmit={start}>
-      <h1>Start a practice interview</h1>
-      <p className="muted">
-        You will answer a few spoken questions. You get two separate results: how correct your
-        answer was, and how you delivered it. One never affects the other.
-      </p>
-      {profile && (
-        <p className="small muted">
-          Your participant code: <strong>{profile.participantCode}</strong>
+    <div className="page">
+      <header className="hero">
+        <h1>Practice technical interviews out loud</h1>
+        <p className="lede">
+          Answer real interview questions by speaking. You get two separate results, and how you
+          speak never changes your score.
         </p>
-      )}
-      <label>
-        Track
-        <select value={track} onChange={(e) => setTrack(e.target.value as Track)}>
-          {TRACKS.map((t) => (
-            <option key={t} value={t}>
-              {TRACK_LABELS[t]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button className="primary" disabled={busy || !profile}>
-        {busy ? 'Starting...' : 'Start'}
-      </button>
-      {error && <p className="error">{error}</p>}
-    </form>
+      </header>
+
+      <TwoLanes />
+
+      <Card className="start-card">
+        <form className="stack" onSubmit={start}>
+          <h2>Start a practice interview</h2>
+          {profile && (
+            <p className="small muted">
+              Your participant code is <strong>{profile.participantCode}</strong>
+            </p>
+          )}
+          <Select label="Topic" value={track} onChange={(e) => setTrack(e.target.value as Track)}>
+            {TRACKS.map((t) => (
+              <option key={t} value={t}>
+                {TRACK_LABELS[t]}
+              </option>
+            ))}
+          </Select>
+          <Button
+            type="submit"
+            variant="primary"
+            busy={busy}
+            busyText="Starting..."
+            disabled={!profile}
+          >
+            Start interview
+          </Button>
+          {error && <Alert tone="error">{error}</Alert>}
+        </form>
+      </Card>
+    </div>
   );
 }

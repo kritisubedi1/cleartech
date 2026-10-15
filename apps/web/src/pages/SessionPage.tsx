@@ -1,20 +1,33 @@
 import { useParams } from 'react-router-dom';
 import { TRACK_LABELS, type SessionResponse } from '@cleartech/shared';
 import { QuestionRecorder } from '../components/QuestionRecorder.tsx';
+import { EmptyState, ErrorState, LinkButton, Page } from '../components/ui/index.ts';
 
 export function SessionPage() {
   const { sessionId = '' } = useParams();
   const raw = sessionStorage.getItem(`session:${sessionId}`);
-  if (!raw) return <p className="card">Session not found in this tab. Start a new one from the home page.</p>;
+  if (!raw)
+    return (
+      <ErrorState
+        title="Session not found"
+        message="This session isn't open in this tab. Start a new one from the home page."
+        action={<LinkButton to="/">Go to home page</LinkButton>}
+      />
+    );
   const session = JSON.parse(raw) as SessionResponse;
 
   return (
-    <div className="stack">
-      <h1>{TRACK_LABELS[session.track]}</h1>
-      {session.questions.length === 0 && <p className="card">No questions are available for this track yet.</p>}
+    <Page title={TRACK_LABELS[session.track]} eyebrow="Practice interview">
+      {session.questions.length === 0 && (
+        <EmptyState
+          title="No questions yet"
+          message="There are no questions for this track yet. Try another track."
+          action={<LinkButton to="/">Pick another track</LinkButton>}
+        />
+      )}
       {session.questions.map((q, i) => (
         <QuestionRecorder key={q.id} sessionId={sessionId} q={q} index={i} />
       ))}
-    </div>
+    </Page>
   );
 }
