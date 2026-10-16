@@ -13,19 +13,27 @@ const STATUS_TEXT: Record<AnswerStatus, string> = {
   FAILED: 'Something went wrong',
 };
 
-export function QuestionRecorder({ sessionId, q, index }: { sessionId: string; q: QuestionSummary; index: number }) {
+export function QuestionRecorder({
+  sessionId,
+  q,
+  index,
+}: {
+  sessionId: string;
+  q: QuestionSummary;
+  index: number;
+}) {
   const rec = useRecorder(q.timeLimitSec);
   const [answerId, setAnswerId] = useState<string | null>(null);
   const [status, setStatus] = useState<AnswerStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!answerId || status === 'COMPLETE' || status === 'FAILED') return;
+    if (!answerId || status === 'COMPLETE') return;
     const id = window.setInterval(async () => {
       try {
         const s = await api.answerStatus(answerId);
         setStatus(s.status);
-        if (s.error) setError(s.error);
+        setError(s.error);
       } catch (e) {
         setError(errorMessage(e));
       }
@@ -56,7 +64,9 @@ export function QuestionRecorder({ sessionId, q, index }: { sessionId: string; q
       {!answerId && (
         <div className="row">
           {rec.state !== 'recording' ? (
-            <button onClick={rec.start}>{rec.state === 'stopped' ? 'Record again' : 'Start recording'}</button>
+            <button onClick={rec.start}>
+              {rec.state === 'stopped' ? 'Record again' : 'Start recording'}
+            </button>
           ) : (
             <button className="danger" onClick={rec.stop}>
               Stop ({mmss(rec.elapsed)} / {mmss(q.timeLimitSec)})
@@ -74,6 +84,17 @@ export function QuestionRecorder({ sessionId, q, index }: { sessionId: string; q
       )}
 
       {status && <p className="status">{STATUS_TEXT[status]}</p>}
+      {status === 'FAILED' && (
+        <button
+          onClick={() => {
+            setAnswerId(null);
+            setStatus(null);
+            setError(null);
+          }}
+        >
+          Record again
+        </button>
+      )}
       {status === 'COMPLETE' && answerId && (
         <Link className="button primary" to={`/report/${answerId}`}>
           View report

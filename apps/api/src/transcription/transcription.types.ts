@@ -15,7 +15,15 @@ export interface TranscriptionResult {
 }
 
 export interface TranscriptionProvider {
-  transcribe(input: { filePath: string; keyTerms: string[] }): Promise<TranscriptionResult>;
+  transcribe(input: TranscriptionInput): Promise<TranscriptionResult>;
+}
+
+export interface TranscriptionInput {
+  filePath: string | null;
+  keyTerms: string[];
+  jobId?: string | null;
+  /** Persist before polling; null clears a terminal/deleted provider job. */
+  onJob?: (id: string | null, model: string) => Promise<void>;
 }
 
 export const TRANSCRIPTION_PROVIDER = Symbol('TRANSCRIPTION_PROVIDER');

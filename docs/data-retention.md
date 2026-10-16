@@ -14,6 +14,20 @@ Research data and login data are kept in separate tables on purpose (CT-07).
 | Transcripts, AI scores, delivery metrics, human grades | research tables | No, linked to the participant code only | End of project (research data) |
 | Raw audio | `storage/audio` | Voice | Deleted right after transcription (`DELETE_AUDIO_AFTER_TRANSCRIPTION=true`) |
 
+For CT-09 recovery, a recording whose processing fails before transcription is
+saved has a limited recovery window: `FAILED_AUDIO_RETENTION_HOURS` (24 hours by
+default) from the first failure. Retrying does not extend this window. The API
+checks expired terminal recordings at startup and once a minute; if it is offline,
+cleanup resumes when it starts. Active processing finishes before cleanup deletes
+its recording. Successful transcription still triggers immediate local deletion;
+if deletion fails, the saved path is kept so cleanup can retry. The pilot should
+keep `DELETE_AUDIO_AFTER_TRANSCRIPTION=true`; disabling it retains successful audio.
+
+This describes local storage only. AssemblyAI's hosted audio/transcript retention
+is governed by the provider account and must be included in the team's approved
+data-handling arrangements. The local expiry does not claim to delete hosted jobs.
+The recovery window must match the agreed consent and study retention policy.
+
 The only link between a login and a participant code is `login_accounts.userId`. Evaluator screens and CSV
 exports never read the login tables (there is a test for this in `research-privacy.spec.ts`).
 

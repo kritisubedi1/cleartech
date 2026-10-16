@@ -2,7 +2,13 @@ import { config as loadDotenv } from 'dotenv';
 import { resolve } from 'node:path';
 
 // Works from src/config and dist/config: apps/api/.env first, then the repo-root .env
-loadDotenv({ path: [resolve(import.meta.dirname, '../../.env'), resolve(import.meta.dirname, '../../../../.env')], quiet: true });
+loadDotenv({
+  path: [
+    resolve(import.meta.dirname, '../../.env'),
+    resolve(import.meta.dirname, '../../../../.env'),
+  ],
+  quiet: true,
+});
 import { z } from 'zod';
 
 const bool = z
@@ -10,7 +16,12 @@ const bool = z
   .optional()
   .transform((v) => v === 'true' || v === '1');
 
-const EnvSchema = z
+const optionalBool = z
+  .enum(['true', 'false', '1', '0'])
+  .optional()
+  .transform((v) => (v === undefined ? undefined : v === 'true' || v === '1'));
+
+export const EnvSchema = z
   .object({
     NODE_ENV: z.string().default('development'),
     PORT: z.coerce.number().default(3000),
@@ -24,8 +35,19 @@ const EnvSchema = z
       .transform((v) => v === undefined || v === 'true' || v === '1'),
     ADMIN_TOKEN: z.string().min(8),
     USE_FAKE_PROVIDERS: bool,
+    // Unset overrides inherit the original switch for existing development setups.
+    USE_FAKE_TRANSCRIPTION: optionalBool,
+    USE_FAKE_GRADING: optionalBool,
     ALLOW_UNLOCKED_RUBRICS: bool,
     ASSEMBLYAI_API_KEY: z.string().optional(),
+    ASSEMBLYAI_SPEECH_MODEL: z
+      .enum(['universal-3-5-pro', 'universal-2'])
+      .default('universal-3-5-pro'),
+    TRANSCRIPTION_REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().max(300000).default(60000),
+    TRANSCRIPTION_TIMEOUT_MS: z.coerce.number().int().positive().max(3600000).default(600000),
+    TRANSCRIPTION_MAX_RETRIES: z.coerce.number().int().min(0).max(5).default(3),
+    TRANSCRIPTION_POLL_INTERVAL_MS: z.coerce.number().int().positive().default(3000),
+    FAILED_AUDIO_RETENTION_HOURS: z.coerce.number().int().min(1).max(168).default(24),
     ANTHROPIC_API_KEY: z.string().optional(),
     ANTHROPIC_MODEL: z.string().default('claude-sonnet-5'),
     GRADER_PROMPT_VERSION: z.string().default('v1'),
@@ -35,15 +57,27 @@ const EnvSchema = z
     COOKIE_SECURE: bool,
     MAIL_TRANSPORT: z.enum(['console']).default('console'),
   })
+  .transform((e) => ({
+    ...e,
+    USE_FAKE_TRANSCRIPTION: e.USE_FAKE_TRANSCRIPTION ?? e.USE_FAKE_PROVIDERS,
+    USE_FAKE_GRADING: e.USE_FAKE_GRADING ?? e.USE_FAKE_PROVIDERS,
+  }))
   .superRefine((e, ctx) => {
     if (e.NODE_ENV === 'production' && (!e.AUTH_SECRET || e.AUTH_SECRET.length < 32))
-      ctx.addIssue({ code: 'custom', message: 'AUTH_SECRET (32+ characters) is required in production' });
-    if (!e.USE_FAKE_PROVIDERS) {
-      if (!e.ASSEMBLYAI_API_KEY)
-        ctx.addIssue({ code: 'custom', message: 'ASSEMBLYAI_API_KEY required when USE_FAKE_PROVIDERS=false' });
-      if (!e.ANTHROPIC_API_KEY)
-        ctx.addIssue({ code: 'custom', message: 'ANTHROPIC_API_KEY required when USE_FAKE_PROVIDERS=false' });
-    }
+      ctx.addIssue({
+        code: 'custom',
+        message: 'AUTH_SECRET (32+ characters) is required in production',
+      });
+    if (!e.USE_FAKE_TRANSCRIPTION && !e.ASSEMBLYAI_API_KEY?.trim())
+      ctx.addIssue({
+        code: 'custom',
+        message: 'ASSEMBLYAI_API_KEY required for real transcription',
+      });
+    if (!e.USE_FAKE_GRADING && !e.ANTHROPIC_API_KEY?.trim())
+      ctx.addIssue({
+        code: 'custom',
+        message: 'ANTHROPIC_API_KEY required for real grading',
+      });
   });
 
 export type Env = z.infer<typeof EnvSchema>;
@@ -61,7 +95,9 @@ export function env(): Env {
   if (!cached) {
     const parsed = EnvSchema.safeParse(process.env);
     if (!parsed.success) {
-      const msg = parsed.error.issues.map((i) => `  - ${i.path.join('.') || 'env'}: ${i.message}`).join('\n');
+      const msg = parsed.error.issues
+        .map((i) => `  - ${i.path.join('.') || 'env'}: ${i.message}`)
+        .join('\n');
       throw new Error(`Invalid environment configuration:\n${msg}\nSee .env.example`);
     }
     cached = parsed.data;

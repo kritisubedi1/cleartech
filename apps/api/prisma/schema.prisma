@@ -192,6 +192,13 @@ model Answer {
   audioMimeType String?
   durationMs Int?
   errorMessage String?
+  /// Safe, application-defined failure category (never provider response text).
+  errorCode String?
+  /// Saved immediately after submission so polling can resume without another paid job.
+  transcriptionJobId String?
+  transcriptionModel String?
+  /// Failed local audio expires even if nobody retries it.
+  audioExpiresAt DateTime?
   /// starts at 1, only goes up when the last try FAILED
   attempt    Int          @default(1)
   createdAt  DateTime     @default(now())
