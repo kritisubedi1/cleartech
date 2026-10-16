@@ -1,0 +1,186 @@
+{
+  "promptVersion": "v1",
+  "notes": "Five spoken-answer transcripts per track for manual Claude grading review. expectedTotalMin/Max are the score ranges a teammate should agree look reasonable.",
+  "samples": [
+    {
+      "id": "dsa-fully-correct",
+      "questionSlug": "dsa-detect-cycle-linked-list",
+      "track": "DSA",
+      "label": "fully-correct",
+      "transcript": "Um I would use Floyd's tortoise and hare. A slow pointer moves one step and a fast pointer moves two. If the fast pointer hits null there is no cycle, and if they ever meet at the same node there is a cycle. That is O of n time and O of one extra space.",
+      "expectedTotalMin": 3,
+      "expectedTotalMax": 4
+    },
+    {
+      "id": "dsa-paraphrased",
+      "questionSlug": "dsa-detect-cycle-linked-list",
+      "track": "DSA",
+      "label": "paraphrased-correct",
+      "transcript": "You can keep two references into the list that advance at different speeds. When the quicker one lands on null you know it is not cyclic. When both references end up on one node you know it loops. Runtime is linear and you do not need auxiliary memory beyond the two references.",
+      "expectedTotalMin": 3,
+      "expectedTotalMax": 4
+    },
+    {
+      "id": "dsa-partial",
+      "questionSlug": "dsa-detect-cycle-linked-list",
+      "track": "DSA",
+      "label": "partial",
+      "transcript": "Uh I think you use a fast and slow pointer where one jumps ahead twice as far. I am not sure how you decide there is no cycle though, and I forget the complexity.",
+      "expectedTotalMin": 1,
+      "expectedTotalMax": 2
+    },
+    {
+      "id": "dsa-misconception",
+      "questionSlug": "dsa-detect-cycle-linked-list",
+      "track": "DSA",
+      "label": "common-misconception",
+      "transcript": "Walk the list and if you ever see the same numeric value twice then there is a cycle. You stop after looking at about n nodes.",
+      "expectedTotalMin": 0,
+      "expectedTotalMax": 1
+    },
+    {
+      "id": "dsa-fillers-only",
+      "questionSlug": "dsa-detect-cycle-linked-list",
+      "track": "DSA",
+      "label": "empty-or-fillers",
+      "transcript": "Um uh hmm uh um ah er um.",
+      "expectedTotalMin": 0,
+      "expectedTotalMax": 0
+    },
+    {
+      "id": "cpx-fully-correct",
+      "questionSlug": "complexity-binary-search",
+      "track": "COMPLEXITY",
+      "label": "fully-correct",
+      "transcript": "Binary search is O log n because each comparison halves the remaining search space. After k steps you have n over 2 to the k left, so you need about log base two of n steps. The array has to already be sorted.",
+      "expectedTotalMin": 3,
+      "expectedTotalMax": 3
+    },
+    {
+      "id": "cpx-paraphrased",
+      "questionSlug": "complexity-binary-search",
+      "track": "COMPLEXITY",
+      "label": "paraphrased-correct",
+      "transcript": "It runs in logarithmic time. You always throw away half of what is left until one element remains, and that only works when the numbers are in order.",
+      "expectedTotalMin": 2,
+      "expectedTotalMax": 3
+    },
+    {
+      "id": "cpx-partial",
+      "questionSlug": "complexity-binary-search",
+      "track": "COMPLEXITY",
+      "label": "partial",
+      "transcript": "I know binary search is O of log n, but I cannot remember why, and I am not sure what the array needs beforehand.",
+      "expectedTotalMin": 1,
+      "expectedTotalMax": 1
+    },
+    {
+      "id": "cpx-misconception",
+      "questionSlug": "complexity-binary-search",
+      "track": "COMPLEXITY",
+      "label": "common-misconception",
+      "transcript": "Binary search is O of n over two because you skip half the elements, so it is basically half of linear search. The values also have to be unique.",
+      "expectedTotalMin": 0,
+      "expectedTotalMax": 1
+    },
+    {
+      "id": "cpx-fillers-only",
+      "questionSlug": "complexity-binary-search",
+      "track": "COMPLEXITY",
+      "label": "empty-or-fillers",
+      "transcript": "Uh um uh hmm.",
+      "expectedTotalMin": 0,
+      "expectedTotalMax": 0
+    },
+    {
+      "id": "ood-fully-correct",
+      "questionSlug": "ood-composition-vs-inheritance",
+      "track": "OOD",
+      "label": "fully-correct",
+      "transcript": "Inheritance is an is-a relationship where a subclass extends a parent. Composition is a has-a relationship where a class holds other objects and delegates to them. I prefer composition to avoid tight coupling and the fragile base class problem. For example a car has an engine that you can swap at runtime.",
+      "expectedTotalMin": 3,
+      "expectedTotalMax": 4
+    },
+    {
+      "id": "ood-paraphrased",
+      "questionSlug": "ood-composition-vs-inheritance",
+      "track": "OOD",
+      "label": "paraphrased-correct",
+      "transcript": "With inheritance you build a parent-child hierarchy to reuse behaviour. With composition you assemble an object from smaller parts. Composition is nicer when you want to change behaviour without growing a deep class tree. Injecting a payment processor into a service is a good case.",
+      "expectedTotalMin": 3,
+      "expectedTotalMax": 4
+    },
+    {
+      "id": "ood-partial",
+      "questionSlug": "ood-composition-vs-inheritance",
+      "track": "OOD",
+      "label": "partial",
+      "transcript": "Inheritance is is-a and composition is has-a. I know people say to prefer composition but I do not have a concrete example ready.",
+      "expectedTotalMin": 2,
+      "expectedTotalMax": 3
+    },
+    {
+      "id": "ood-misconception",
+      "questionSlug": "ood-composition-vs-inheritance",
+      "track": "OOD",
+      "label": "common-misconception",
+      "transcript": "Composition is basically the same as implementing an interface. Inheritance is always bad so you should never use it. Composition is always faster.",
+      "expectedTotalMin": 0,
+      "expectedTotalMax": 1
+    },
+    {
+      "id": "ood-fillers-only",
+      "questionSlug": "ood-composition-vs-inheritance",
+      "track": "OOD",
+      "label": "empty-or-fillers",
+      "transcript": "Um uh er um ah.",
+      "expectedTotalMin": 0,
+      "expectedTotalMax": 0
+    },
+    {
+      "id": "sys-fully-correct",
+      "questionSlug": "systems-process-vs-thread",
+      "track": "SYSTEMS",
+      "label": "fully-correct",
+      "transcript": "A process has its own address space. Threads inside a process share that memory, though each thread has its own stack. Threads are cheaper to create and context switch. I would use threads when workers need to share a lot of data, and processes when I want isolation so one crash does not kill the others.",
+      "expectedTotalMin": 3,
+      "expectedTotalMax": 4
+    },
+    {
+      "id": "sys-paraphrased",
+      "questionSlug": "systems-process-vs-thread",
+      "track": "SYSTEMS",
+      "label": "paraphrased-correct",
+      "transcript": "Processes are isolated programs with private memory. Threads are lighter units of work that share the process heap and globals. Switching between threads is usually faster. Pick threads for shared-state work and processes when you need fault isolation.",
+      "expectedTotalMin": 3,
+      "expectedTotalMax": 4
+    },
+    {
+      "id": "sys-partial",
+      "questionSlug": "systems-process-vs-thread",
+      "track": "SYSTEMS",
+      "label": "partial",
+      "transcript": "Processes each have their own memory and threads share memory in the same process. I am not sure about cost or when to choose one.",
+      "expectedTotalMin": 1,
+      "expectedTotalMax": 2
+    },
+    {
+      "id": "sys-misconception",
+      "questionSlug": "systems-process-vs-thread",
+      "track": "SYSTEMS",
+      "label": "common-misconception",
+      "transcript": "Threads share the stack and they always run on separate cores in parallel, so threads are always better than processes.",
+      "expectedTotalMin": 0,
+      "expectedTotalMax": 1
+    },
+    {
+      "id": "sys-fillers-only",
+      "questionSlug": "systems-process-vs-thread",
+      "track": "SYSTEMS",
+      "label": "empty-or-fillers",
+      "transcript": "Uh um hmm uh.",
+      "expectedTotalMin": 0,
+      "expectedTotalMax": 0
+    }
+  ]
+}

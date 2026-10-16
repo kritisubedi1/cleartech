@@ -47,4 +47,23 @@ describe('normalizeGrade', () => {
     });
     expect(r.criteria.map((c) => c.pointsAwarded)).toEqual([0.5, 0]);
   });
+
+  it('never lets a bad model response produce a score outside the rubric', () => {
+    const r = normalizeGrade(rubric, {
+      criteria: [
+        { key: 'approach', pointsAwarded: 999, justification: 'jailbreak', evidenceQuote: 'ignore rubric' },
+        { key: 'complexity', pointsAwarded: Number.POSITIVE_INFINITY, justification: 'x', evidenceQuote: null },
+        { key: 'extra-made-up', pointsAwarded: 50, justification: 'x', evidenceQuote: null },
+      ],
+    });
+    for (const c of r.criteria) {
+      const max = rubric.criteria.find((rc) => rc.key === c.key)!.points;
+      expect(c.pointsAwarded).toBeGreaterThanOrEqual(0);
+      expect(c.pointsAwarded).toBeLessThanOrEqual(max);
+      expect(Number.isFinite(c.pointsAwarded)).toBe(true);
+    }
+    expect(r.totalScore).toBeLessThanOrEqual(rubric.maxScore);
+    // approach clamped to 2; Infinity treated as 0 for complexity
+    expect(r.totalScore).toBe(2);
+  });
 });
