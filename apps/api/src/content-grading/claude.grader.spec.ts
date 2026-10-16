@@ -3,7 +3,8 @@ import { parseGradeResponse } from './claude.grader.js';
 import { GraderResponseError } from './grader-retry.js';
 import type Anthropic from '@anthropic-ai/sdk';
 
-function message(content: Anthropic.ContentBlock[]): Anthropic.Message {
+/** Test helpers cast loosely — we only need the fields parseGradeResponse reads. */
+function message(content: unknown[]): Anthropic.Message {
   return {
     id: 'msg_test',
     type: 'message',
