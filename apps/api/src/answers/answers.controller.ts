@@ -28,11 +28,12 @@ import {
 } from './audio-check.js';
 import { ConsentGuard } from '../participants/consent.guard.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { lockSession } from '../common/lock-session.js';
+import { answerFailureMessage } from '../transcription/transcription-error.js';
 import { usableRubricWhere } from '../questions/rubric-selection.js';
 
 // shown to participants; the real error stays in the db/log
-export const FAILED_ANSWER_MESSAGE =
-  'We could not process this recording. Please record your answer again.';
+export const FAILED_ANSWER_MESSAGE = answerFailureMessage(null);
 
 const storage = diskStorage({
   destination: (_req, _file, cb) => {
@@ -90,50 +91,54 @@ export class AnswersController {
       throw new ApiException(400, 'AUDIO_REQUIRED', 'Attach the recording in the "audio" field');
     await checkAudioFile(file.path, file.size);
 
-    const session = await this.prisma.interviewSession.findUnique({ where: { id: sessionId } });
-    if (!session) throw new ApiException(404, 'NOT_FOUND', 'Session not found');
-    assertOwner(session.userId, userId);
-    if (session.status !== 'IN_PROGRESS')
-      throw new ApiException(409, 'SESSION_NOT_IN_PROGRESS', 'This session has already ended');
+    const answer = await this.prisma.$transaction(async (tx) => {
+      await lockSession(tx, sessionId);
+      const session = await tx.interviewSession.findUnique({ where: { id: sessionId } });
+      if (!session) throw new ApiException(404, 'NOT_FOUND', 'Session not found');
+      assertOwner(session.userId, userId);
+      if (session.status !== 'IN_PROGRESS')
+        throw new ApiException(409, 'SESSION_NOT_IN_PROGRESS', 'This session has already ended');
 
-    const question = await this.prisma.question.findUnique({ where: { id: questionId } });
-    if (!question || !question.isActive || question.track !== session.track)
-      throw new ApiException(404, 'NOT_FOUND', 'Question not found in this session');
+      const question = await tx.question.findUnique({ where: { id: questionId } });
+      if (!question || !question.isActive || question.track !== session.track)
+        throw new ApiException(404, 'NOT_FOUND', 'Question not found in this session');
 
-    // one answer per question. only allow another try if the last one failed
-    const earlier = await this.prisma.answer.findMany({
-      where: { sessionId, questionId },
-      select: { status: true },
-    });
-    if (earlier.some((a) => a.status !== 'FAILED'))
-      throw new ApiException(409, 'ALREADY_ANSWERED', 'You already answered this question.');
-
-    // Pin the rubric version NOW so later rubric edits can never change this answer's grade.
-    const rubric = await this.prisma.rubric.findFirst({
-      where: { questionId, ...usableRubricWhere() },
-      orderBy: { version: 'desc' },
-    });
-    if (!rubric)
-      throw new ApiException(409, 'NO_USABLE_RUBRIC', 'This question has no approved rubric yet');
-
-    let answer;
-    try {
-      answer = await this.prisma.answer.create({
-        data: {
-          sessionId,
-          questionId,
-          attempt: earlier.length + 1,
-          rubricId: rubric.id,
-          audioPath: file.filename,
-          audioMimeType: baseMimeType(file.mimetype),
-        },
+      // one answer per question. only allow another try if the last one failed
+      const earlier = await tx.answer.findMany({
+        where: { sessionId, questionId },
+        select: { status: true },
       });
-    } catch (e) {
-      // two uploads at the same time (double click), the unique index only lets one in
-      if ((e as { code?: string }).code === 'P2002')
+      if (earlier.some((a) => a.status !== 'FAILED'))
         throw new ApiException(409, 'ALREADY_ANSWERED', 'You already answered this question.');
-      throw e;
-    }
+
+      // Pin the rubric version NOW so later rubric edits can never change this answer's grade.
+      const rubric = await tx.rubric.findFirst({
+        where: { questionId, ...usableRubricWhere() },
+        orderBy: { version: 'desc' },
+      });
+      if (!rubric)
+        throw new ApiException(409, 'NO_USABLE_RUBRIC', 'This question has no approved rubric yet');
+
+      let created;
+      try {
+        created = await tx.answer.create({
+          data: {
+            sessionId,
+            questionId,
+            attempt: earlier.length + 1,
+            rubricId: rubric.id,
+            audioPath: file.filename,
+            audioMimeType: baseMimeType(file.mimetype),
+          },
+        });
+      } catch (e) {
+        // two uploads at the same time (double click), the unique index only lets one in
+        if ((e as { code?: string }).code === 'P2002')
+          throw new ApiException(409, 'ALREADY_ANSWERED', 'You already answered this question.');
+        throw e;
+      }
+      return created;
+    });
     this.pipeline.run(answer.id);
     return { answerId: answer.id, status: answer.status, error: null };
   }
@@ -149,7 +154,7 @@ export class AnswersController {
     return {
       answerId: a.id,
       status: a.status,
-      error: a.status === 'FAILED' ? FAILED_ANSWER_MESSAGE : null,
+      error: a.status === 'FAILED' ? answerFailureMessage(a.errorCode) : null,
     };
   }
 

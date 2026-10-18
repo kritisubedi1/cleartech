@@ -8,7 +8,10 @@ import { CONTENT_GRADER } from './grading.types.js';
 @Module({
   providers: [
     ContentGradingService,
-    { provide: CONTENT_GRADER, useFactory: () => (env().USE_FAKE_PROVIDERS ? new FakeGrader() : new ClaudeGrader()) },
+    {
+      provide: CONTENT_GRADER,
+      useFactory: () => (env().USE_FAKE_GRADING ? new FakeGrader() : new ClaudeGrader()),
+    },
   ],
   exports: [ContentGradingService],
 })

@@ -7,7 +7,8 @@ export function YourDataPage() {
         <h2>Your recordings</h2>
         <p>
           Your audio is sent to AssemblyAI to be turned into text and is deleted from our server
-          right after. We keep the text, your scores and timing data.
+          right after. We keep the text, your scores and timing data. If something goes wrong while
+          processing, we keep the recording for up to 24 hours so we can try again, then delete it.
         </p>
         <h2>How you are identified</h2>
         <p>

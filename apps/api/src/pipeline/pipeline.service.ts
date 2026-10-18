@@ -1,24 +1,16 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { unlink } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { env } from '../config/env.js';
 import { ContentGradingService } from '../content-grading/content-grading.service.js';
 import { DeliveryService } from '../delivery/delivery.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { TranscriptionService } from '../transcription/transcription.service.js';
+import { TranscriptionError } from '../transcription/transcription-error.js';
 
-/**
- * Orchestrator: the ONLY place that knows about both pipelines.
- *
- *   audio -> transcribe -> +--> content grading   (writes content_grades)
- *                          +--> delivery metrics  (writes delivery_metrics)
- *
- * The two branches run in parallel and never exchange data.
- * v1 runs in-process (fine for a 10-15 person pilot). If load grows, swap for a queue (BullMQ).
- */
+/** Single-process pilot orchestrator. Content and delivery never exchange data. */
 @Injectable()
-export class PipelineService {
+export class PipelineService implements OnModuleInit {
   private readonly log = new Logger(PipelineService.name);
+  private readonly running = new Set<string>();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -27,50 +19,85 @@ export class PipelineService {
     private readonly delivery: DeliveryService,
   ) {}
 
-  /** Fire-and-forget from the controller; clients poll GET /answers/:id/status. */
+  async onModuleInit() {
+    // This pilot runs ONE API process. A restart must not strand jobs as processing.
+    await this.prisma.answer.updateMany({
+      where: { status: { in: ['UPLOADED', 'TRANSCRIBING', 'TRANSCRIBED', 'SCORING'] } },
+      data: {
+        status: 'FAILED',
+        errorCode: 'PROCESS_INTERRUPTED',
+        errorMessage: 'API process restarted',
+      },
+    });
+    await this.prisma.answer.updateMany({
+      where: { status: 'FAILED', audioPath: { not: null }, audioExpiresAt: null },
+      data: { audioExpiresAt: this.retentionDeadline() },
+    });
+  }
+
   run(answerId: string): void {
-    void this.process(answerId);
+    void this.process(answerId).catch(() =>
+      this.log.error(`Could not persist pipeline state for ${answerId}`),
+    );
   }
 
   async process(answerId: string): Promise<void> {
+    if (this.running.has(answerId)) return;
+    this.running.add(answerId);
+    let stage: 'transcription' | 'scoring' = 'transcription';
     try {
-      await this.setStatus(answerId, 'TRANSCRIBING');
-      await this.transcription.transcribeAnswer(answerId);
+      const saved = await this.prisma.answer.findUniqueOrThrow({
+        where: { id: answerId },
+        include: { transcript: true, contentGrade: true, deliveryMetrics: true },
+      });
+      if (saved.status === 'COMPLETE') return;
+      if (!saved.transcript) {
+        await this.setStatus(answerId, 'TRANSCRIBING');
+        await this.transcription.transcribeAnswer(answerId);
+      }
       await this.setStatus(answerId, 'TRANSCRIBED');
-
+      stage = 'scoring';
       await this.setStatus(answerId, 'SCORING');
-      const [c, d] = await Promise.allSettled([
-        this.content.gradeAnswer(answerId),
-        this.delivery.scoreAnswer(answerId),
+      const outcomes = await Promise.allSettled([
+        saved.contentGrade ? Promise.resolve() : this.content.gradeAnswer(answerId),
+        saved.deliveryMetrics ? Promise.resolve() : this.delivery.scoreAnswer(answerId),
       ]);
-      const failures = [c, d]
-        .map((r, i) => (r.status === 'rejected' ? `${i === 0 ? 'content' : 'delivery'}: ${String(r.reason)}` : null))
-        .filter(Boolean);
-      if (failures.length) throw new Error(failures.join('; '));
-
+      if (outcomes.some((r) => r.status === 'rejected'))
+        throw new Error('Feedback processing failed');
       await this.setStatus(answerId, 'COMPLETE');
     } catch (e) {
-      this.log.error(`Pipeline failed for answer ${answerId}: ${e}`);
-      await this.prisma.answer
-        .update({ where: { id: answerId }, data: { status: 'FAILED', errorMessage: String(e).slice(0, 1000) } })
-        .catch(() => undefined);
-      await this.removeAudio(answerId);
+      const code =
+        e instanceof TranscriptionError
+          ? e.code
+          : stage === 'scoring'
+            ? 'SCORING_FAILED'
+            : 'PROCESSING_FAILED';
+      // Raw provider errors can contain private data. Persist only controlled messages.
+      const message = e instanceof TranscriptionError ? e.message : 'Answer processing failed';
+      this.log.warn(`Pipeline failed for answer ${answerId}: ${code}`);
+      await this.prisma.$transaction(async (tx) => {
+        await tx.answer.update({
+          where: { id: answerId },
+          data: { status: 'FAILED', errorCode: code, errorMessage: message },
+        });
+        await tx.answer.updateMany({
+          where: { id: answerId, audioPath: { not: null }, audioExpiresAt: null },
+          data: { audioExpiresAt: this.retentionDeadline() },
+        });
+      });
+    } finally {
+      this.running.delete(answerId);
     }
   }
 
-  // they have to record again anyway, no reason to keep the audio
-  private async removeAudio(answerId: string) {
-    const a = await this.prisma.answer
-      .findUnique({ where: { id: answerId }, select: { audioPath: true } })
-      .catch(() => null);
-    if (!a?.audioPath) return;
-    await unlink(resolve(env().AUDIO_STORAGE_DIR, a.audioPath)).catch(() => undefined);
-    await this.prisma.answer
-      .update({ where: { id: answerId }, data: { audioPath: null } })
-      .catch(() => undefined);
+  private retentionDeadline() {
+    return new Date(Date.now() + env().FAILED_AUDIO_RETENTION_HOURS * 3600000);
   }
 
   private setStatus(id: string, status: 'TRANSCRIBING' | 'TRANSCRIBED' | 'SCORING' | 'COMPLETE') {
-    return this.prisma.answer.update({ where: { id }, data: { status, errorMessage: null } });
+    return this.prisma.answer.update({
+      where: { id },
+      data: { status, errorMessage: null, errorCode: null },
+    });
   }
 }

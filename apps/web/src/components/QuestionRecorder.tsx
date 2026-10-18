@@ -60,12 +60,13 @@ export function QuestionRecorder({
   }, [status, onDone, q.id]);
 
   useEffect(() => {
-    if (!answerId || status === 'COMPLETE' || status === 'FAILED') return;
+    // Keep polling a FAILED answer too: an admin retry can bring it back to life.
+    if (!answerId || status === 'COMPLETE') return;
     const id = window.setInterval(async () => {
       try {
         const s = await api.answerStatus(answerId);
         setStatus(s.status);
-        if (s.error) setError(s.error);
+        setError(s.error);
       } catch (e) {
         setError(errorMessage(e));
       }
@@ -147,6 +148,18 @@ export function QuestionRecorder({
       <p className="sr-only" role="status">
         {status ? STATUS[status].text : ''}
       </p>
+      {status === 'FAILED' && (
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setAnswerId(null);
+            setStatus(null);
+            setError(null);
+          }}
+        >
+          Record again
+        </Button>
+      )}
       {status === 'COMPLETE' && answerId && (
         <LinkButton variant="primary" to={`/report/${answerId}`}>
           View report

@@ -70,10 +70,19 @@ export type CompleteSessionResponse = z.infer<typeof CompleteSessionResponseSche
 export const AnswerStatusResponseSchema = z.object({
   answerId: z.string(),
   status: z.enum(ANSWER_STATUSES),
-  // set only when FAILED, generic message
+  // set only when FAILED; controlled, participant-safe guidance
   error: z.string().nullable(),
 });
 export type AnswerStatusResponse = z.infer<typeof AnswerStatusResponseSchema>;
+
+// GET /admin/answers/:id/status (requires admin bearer token)
+export const AdminAnswerStatusResponseSchema = AnswerStatusResponseSchema.extend({
+  errorCode: z.string().nullable(),
+  providerJobId: z.string().nullable(),
+  model: z.string().nullable(),
+  audioExpiresAt: z.string().nullable(),
+});
+export type AdminAnswerStatusResponse = z.infer<typeof AdminAnswerStatusResponseSchema>;
 
 // ---------- Report: TWO independent sections, by design ----------
 export const CriterionResultSchema = z.object({

@@ -4,15 +4,18 @@ import { AssemblyAiProvider } from './assemblyai.provider.js';
 import { FakeTranscriptionProvider } from './fake.provider.js';
 import { TranscriptionService } from './transcription.service.js';
 import { TRANSCRIPTION_PROVIDER } from './transcription.types.js';
+import { AudioRetentionService } from './audio-retention.service.js';
 
 @Module({
   providers: [
+    AudioRetentionService,
     TranscriptionService,
     {
       provide: TRANSCRIPTION_PROVIDER,
-      useFactory: () => (env().USE_FAKE_PROVIDERS ? new FakeTranscriptionProvider() : new AssemblyAiProvider()),
+      useFactory: () =>
+        env().USE_FAKE_TRANSCRIPTION ? new FakeTranscriptionProvider() : new AssemblyAiProvider(),
     },
   ],
-  exports: [TranscriptionService],
+  exports: [TranscriptionService, AudioRetentionService],
 })
 export class TranscriptionModule {}

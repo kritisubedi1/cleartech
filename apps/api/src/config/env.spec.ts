@@ -1,0 +1,61 @@
+import { EnvSchema } from './env.js';
+
+const base = { DATABASE_URL: 'postgresql://test:test@localhost/test', ADMIN_TOKEN: 'test-admin' };
+
+describe('independent transcription and grading modes', () => {
+  it('keeps the original all-fake configuration compatible', () => {
+    const e = EnvSchema.parse({ ...base, USE_FAKE_PROVIDERS: 'true' });
+    expect(e.USE_FAKE_TRANSCRIPTION).toBe(true);
+    expect(e.USE_FAKE_GRADING).toBe(true);
+  });
+
+  it('accepts real transcription with just an AssemblyAI key', () => {
+    const e = EnvSchema.parse({
+      ...base,
+      USE_FAKE_PROVIDERS: 'true',
+      USE_FAKE_TRANSCRIPTION: 'false',
+      USE_FAKE_GRADING: 'true',
+      ASSEMBLYAI_API_KEY: 'test-key',
+    });
+    expect(e.USE_FAKE_TRANSCRIPTION).toBe(false);
+    expect(e.USE_FAKE_GRADING).toBe(true);
+    expect(e.ANTHROPIC_API_KEY).toBeUndefined();
+  });
+
+  it('requires AssemblyAI credentials only when real transcription is selected', () => {
+    const result = EnvSchema.safeParse({
+      ...base,
+      USE_FAKE_PROVIDERS: 'true',
+      USE_FAKE_TRANSCRIPTION: 'false',
+    });
+    expect(result.success).toBe(false);
+    if (!result.success)
+      expect(result.error.issues.map((i) => i.message)).toEqual([
+        'ASSEMBLYAI_API_KEY required for real transcription',
+      ]);
+  });
+
+  it('supports real grading with fake transcription independently', () => {
+    const e = EnvSchema.parse({
+      ...base,
+      USE_FAKE_PROVIDERS: 'true',
+      USE_FAKE_GRADING: 'false',
+      ANTHROPIC_API_KEY: 'test-key',
+    });
+    expect(e.USE_FAKE_TRANSCRIPTION).toBe(true);
+    expect(e.USE_FAKE_GRADING).toBe(false);
+  });
+
+  it('still requires both keys when the original switch selects both real services', () => {
+    const result = EnvSchema.safeParse({ ...base, USE_FAKE_PROVIDERS: 'false' });
+    expect(result.success).toBe(false);
+    if (!result.success) expect(result.error.issues).toHaveLength(2);
+  });
+
+  it('rejects a misspelled override instead of accidentally enabling a paid provider', () => {
+    expect(
+      EnvSchema.safeParse({ ...base, USE_FAKE_PROVIDERS: 'true', USE_FAKE_TRANSCRIPTION: 'flase' })
+        .success,
+    ).toBe(false);
+  });
+});

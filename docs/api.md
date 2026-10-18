@@ -180,3 +180,18 @@ Upload rules:
 2. Update the API and the web app in the same pull request.
 3. Add a new error code to `ERROR_CODES` rather than reusing one with a different meaning.
 4. Update this document.
+
+## CT-09 administrator recovery
+
+All endpoints below use `Authorization: Bearer <ADMIN_TOKEN>`.
+
+| Method | Endpoint                    | Result                                                           |
+| ------ | --------------------------- | ---------------------------------------------------------------- |
+| GET    | `/admin/answers/:id/status` | Status, safe error/code, provider job ID, model and audio expiry |
+| POST   | `/admin/answers/:id/retry`  | 202 `{ answerId, status: "UPLOADED", error: null }`              |
+
+Retry returns 401 without valid admin credentials, 404 for an unknown answer, and
+409 for a non-failed answer, a superseded attempt or unavailable recording/job/
+transcript. The API preserves the answer ID and rubric and resumes from available
+results. Poll status after 202; it does not mean transcription has already succeeded.
+See [architecture](architecture.md#failure-and-administrator-recovery).
