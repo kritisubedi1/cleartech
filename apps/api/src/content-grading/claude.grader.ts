@@ -2,10 +2,10 @@ import Anthropic from '@anthropic-ai/sdk';
 import { env } from '../config/env.js';
 import { buildGradingUserPrompt, GRADING_SYSTEM_PROMPT, SUBMIT_GRADE_TOOL } from './grading-prompt.js';
 import {
+  GRADER_SDK_MAX_RETRIES,
   GRADER_TIMEOUT_MS,
   GraderResponseError,
   withGraderRetries,
-  withTimeout,
 } from './grader-retry.js';
 import { ContentGrader, GradeOutputSchema, RubricForGrading } from './grading.types.js';
 
@@ -40,8 +40,10 @@ export class ClaudeGrader implements ContentGrader {
       client ??
       new Anthropic({
         apiKey: env().ANTHROPIC_API_KEY,
-        // SDK-level retries for transient HTTP / rate limits
-        maxRetries: 3,
+        // The SDK retries rate limits, overload and network errors with proper backoff,
+        // and cancels a request that runs past the timeout. See grader-retry.ts.
+        maxRetries: GRADER_SDK_MAX_RETRIES,
+        timeout: GRADER_TIMEOUT_MS,
       });
   }
 
@@ -50,7 +52,7 @@ export class ClaudeGrader implements ContentGrader {
   }
 
   private async gradeOnce({ rubric, transcript }: { rubric: RubricForGrading; transcript: string }) {
-    const create = this.client.messages.create({
+    const res = await this.client.messages.create({
       model: this.modelName,
       max_tokens: 2000,
       temperature: 0, // reproducibility matters more than creativity for grading
@@ -60,7 +62,6 @@ export class ClaudeGrader implements ContentGrader {
       messages: [{ role: 'user', content: buildGradingUserPrompt(rubric, transcript) }],
     });
 
-    const res = await withTimeout(create, GRADER_TIMEOUT_MS);
     return parseGradeResponse(res);
   }
 }
