@@ -1,0 +1,57 @@
+slug: ood-open-closed-strategy
+track: OOD
+title: Open/Closed Principle with Strategy
+difficulty: 2
+timeLimitSec: 210
+prompt: >
+  Explain the Open/Closed Principle. Show how the Strategy pattern could be used to apply it
+  to a payment-processing class that currently uses a long if/else on payment type.
+keyTerms: [open/closed principle, open for extension, closed for modification, Strategy pattern, polymorphism, interface, dependency injection, regression, delegation]
+author: Swapnali Subhash Kudale
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 10
+    referenceAnswer: >
+      The Open/Closed Principle says classes should be open to extension but closed to
+      modification. The if/else breaks this because each new payment type forces edits to the
+      processor. Instead, define a PaymentStrategy interface with pay(amount), implement it for
+      each type, and inject a strategy into PaymentProcessor, which just delegates. Adding Apple
+      Pay means adding one new class, with no change to existing code, which reduces regression
+      risk and simplifies testing.
+    criteria:
+      - key: states-ocp
+        description: States the Open/Closed Principle
+        points: 2
+        acceptablePhrasings:
+          - software entities should be open for extension but closed for modification
+          - you should add new behavior without editing existing, tested code
+        commonMisconceptions:
+          - confusing OCP with never changing code at all
+      - key: identifies-violation
+        description: Explains why the if/else on payment type violates OCP
+        points: 2
+        acceptablePhrasings:
+          - every new payment type requires editing the if/else, risking regressions
+          - the class changes for multiple reasons and grows with each new payment type
+        commonMisconceptions:
+          - saying the if/else is only a problem because it is slow
+      - key: strategy-refactor
+        description: Describes the Strategy refactor, a PaymentStrategy interface with one class per type, injected into the processor which delegates to it
+        points: 4
+        acceptablePhrasings:
+          - define a PaymentStrategy interface, create CardPayment and PayPalPayment classes, and have the processor depend on the interface
+          - inject the chosen strategy and delegate pay() to it, using polymorphism instead of conditionals
+        commonMisconceptions:
+          - creating an interface but keeping the if/else in the processor
+          - forgetting how the processor gets the strategy, no dependency injection
+          - describing Strategy without linking it to OCP
+      - key: benefit
+        description: Explains the benefit of the refactor
+        points: 2
+        acceptablePhrasings:
+          - new payment types are added as new classes with no change to the processor
+          - easier testing and fewer regressions
+        commonMisconceptions:
+          - claiming the main benefit is better runtime performance

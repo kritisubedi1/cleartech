@@ -1,0 +1,57 @@
+slug: ood-polymorphism
+track: OOD
+title: Polymorphism
+difficulty: 1
+timeLimitSec: 180
+prompt: >
+  What is polymorphism in object-oriented programming? Explain with an example,
+  and distinguish compile-time from runtime polymorphism.
+keyTerms: [polymorphism, overriding, overloading, dynamic dispatch, virtual method, interface, base type, late binding]
+author: Swapnali Subhash Kudale
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 10
+    referenceAnswer: >
+      Polymorphism means one interface can have many implementations, so code written against
+      a general type works with many specific types. Runtime polymorphism uses overriding and
+      dynamic dispatch. Calling shape.area() on a Shape reference runs Circle's or Rectangle's
+      version depending on the actual object. Compile-time polymorphism uses overloading, where
+      the compiler picks among methods with the same name based on parameter types. It lets us
+      add new types without changing the calling code.
+    criteria:
+      - key: defines-polymorphism
+        description: Defines polymorphism as one interface with many implementations, letting different types be used uniformly
+        points: 3
+        acceptablePhrasings:
+          - one interface, many implementations, the same call behaves differently depending on the object
+          - the ability to treat objects of different types uniformly through a common base type or interface
+        commonMisconceptions:
+          - giving a definition with no example
+          - saying polymorphism requires inheritance only, when interfaces also work
+      - key: runtime-polymorphism
+        description: Explains runtime polymorphism as method overriding, with the method chosen at runtime by the object's actual type
+        points: 3
+        acceptablePhrasings:
+          - method overriding, where the actual method is chosen at runtime by the object's real type, dynamic dispatch or virtual methods
+          - a base-class reference calling an overridden method executes the subclass version
+        commonMisconceptions:
+          - confusing overriding with overloading
+          - describing only overloading
+      - key: compile-time-polymorphism
+        description: Explains compile-time polymorphism as method or operator overloading resolved by signature
+        points: 2
+        acceptablePhrasings:
+          - method or operator overloading, resolved at compile time by signature
+          - same method name with different parameter lists, chosen by the compiler
+        commonMisconceptions:
+          - overloading is when only the return type differs
+      - key: example
+        description: Gives a concrete example of polymorphism in use
+        points: 2
+        acceptablePhrasings:
+          - Shape.area() overridden in Circle and Rectangle, called through a List of Shape
+          - an Animal reference calling speak() runs Dog's or Cat's version
+        commonMisconceptions:
+          - an example that only shows inheritance of fields with no differing behavior

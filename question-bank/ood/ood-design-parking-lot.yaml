@@ -1,0 +1,58 @@
+slug: ood-design-parking-lot
+track: OOD
+title: Design a parking lot
+difficulty: 3
+timeLimitSec: 240
+prompt: >
+  Design the object-oriented model for a multi-level parking lot system. Identify the main
+  classes, their relationships, and how you would make it extensible to new vehicle types.
+keyTerms: [parking lot, level, parking spot, vehicle, ticket, composition, abstract class, encapsulation, single responsibility, extensibility, Strategy, Singleton]
+author: Swapnali Subhash Kudale
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 10
+    referenceAnswer: >
+      Main classes are ParkingLot (holds Levels), Level (holds ParkingSpots), ParkingSpot
+      (type, occupied flag), an abstract Vehicle with Car, Motorcycle, and Truck subclasses, and
+      Ticket (vehicle, spot, entry time). The lot composes Levels, and Levels compose Spots.
+      ParkingLot.parkVehicle(vehicle) finds a spot that fits the vehicle's size, marks it
+      occupied, and issues a Ticket; unparkVehicle(ticket) frees the spot and calculates the
+      fee. New vehicle types are added by subclassing Vehicle and mapping them to a spot size,
+      leaving existing code untouched. Pricing can be a pluggable PricingStrategy.
+    criteria:
+      - key: core-entities
+        description: Identifies sensible core classes, each with a single responsibility
+        points: 3
+        acceptablePhrasings:
+          - ParkingLot, Level or Floor, ParkingSpot, Vehicle, Ticket, and optionally Payment or EntryGate
+          - clear nouns with a single responsibility each
+        commonMisconceptions:
+          - one god class doing everything
+          - confusing classes with database tables
+      - key: relationships
+        description: Describes how the classes relate, including how a Ticket links a Vehicle to a Spot
+        points: 3
+        acceptablePhrasings:
+          - the ParkingLot has many Levels, a Level has many Spots through composition, and a Ticket links a Vehicle to a Spot
+          - spot types like compact, regular and large modeled as subclasses or an enum
+        commonMisconceptions:
+          - no relationship between Ticket, Vehicle and Spot
+          - using inheritance for has-a relationships, e.g. Level extends ParkingLot
+      - key: extensibility
+        description: Makes the design extensible to new vehicle types without changing existing logic
+        points: 2
+        acceptablePhrasings:
+          - Vehicle as an abstract class or interface with subclasses Car, Motorcycle and Truck
+          - spot assignment is based on vehicle size, so a new vehicle type needs no change to existing logic
+        commonMisconceptions:
+          - hardcoding vehicle types in an if/else chain
+      - key: behavior-and-design-choices
+        description: Describes key operations, including how a spot is chosen, and sensible design choices
+        points: 2
+        acceptablePhrasings:
+          - methods such as findAvailableSpot, parkVehicle, unparkVehicle, and fee calculation
+          - separate pricing using a Strategy, and the ParkingLot possibly a Singleton
+        commonMisconceptions:
+          - no mention of how a spot is chosen for a vehicle
