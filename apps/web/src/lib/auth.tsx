@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api, UNAUTHORIZED_EVENT } from './api.ts';
 import { AuthContext, useAuth, type AuthStatus } from './auth-context.ts';
+import { Loading } from '../components/ui/index.ts';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>('loading');
@@ -49,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { status } = useAuth();
   const location = useLocation();
-  if (status === 'loading') return <p className="muted">Loading...</p>;
+  if (status === 'loading') return <Loading />;
   if (status === 'out') return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   return <>{children}</>;
 }
