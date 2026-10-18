@@ -1,0 +1,57 @@
+slug: ood-abstract-class-vs-interface
+track: OOD
+title: Interface vs abstract class
+difficulty: 2
+timeLimitSec: 180
+prompt: >
+  What is the difference between an interface and an abstract class?
+  How do you decide which to use?
+keyTerms: [interface, abstract class, contract, abstract method, default method, state, multiple inheritance, capability, partial implementation]
+author: Swapnali Subhash Kudale
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 10
+    referenceAnswer: >
+      An abstract class is a partially implemented base that can hold fields, constructors, and
+      concrete methods, and a class can extend only one. An interface is a pure contract of
+      capabilities with no instance state, and a class can implement many. Use an abstract class
+      when related subclasses share state or code, and an interface when unrelated classes need a
+      common capability or when you need multiple type inheritance. For example, Duck and Plane
+      can both implement Flyable, while Car and Truck extend an abstract Vehicle that stores speed.
+    criteria:
+      - key: abstract-class-characteristics
+        description: Explains an abstract class can hold state, constructors and a mix of implemented and abstract methods, and a class usually extends only one
+        points: 3
+        acceptablePhrasings:
+          - it can hold state, fields and constructors, and a mix of implemented and abstract methods
+          - it represents a shared base with partial implementation, and a class can usually extend only one
+        commonMisconceptions:
+          - saying abstract classes can be instantiated
+      - key: interface-characteristics
+        description: Explains an interface defines a contract of methods with no instance state, and a class can implement many
+        points: 3
+        acceptablePhrasings:
+          - it defines a contract of methods with no state, and a class can implement many
+          - it specifies capabilities, a can-do relationship, without dictating a class hierarchy
+        commonMisconceptions:
+          - saying interfaces can never contain any implementation, since default methods exist in Java and C#
+          - ignoring multiple implementation vs single inheritance
+      - key: decision-criteria
+        description: States a decision rule for choosing between them
+        points: 3
+        acceptablePhrasings:
+          - use an abstract class when subclasses share code or state and are closely related
+          - use an interface for unrelated classes sharing a capability, or when multiple inheritance of type is needed
+        commonMisconceptions:
+          - not stating any decision rule
+          - always use abstract classes because they are more powerful
+      - key: example
+        description: Gives a concrete example of each or of the choice between them
+        points: 1
+        acceptablePhrasings:
+          - a Comparable or Flyable interface shared by unrelated classes
+          - an abstract Vehicle base class extended by Car and Truck
+        commonMisconceptions:
+          - an example where the interface is used for closely related classes sharing lots of code

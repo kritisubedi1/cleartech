@@ -1,24 +1,92 @@
-import { Link, Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import { api } from '../lib/api.ts';
 import { useAuth } from '../lib/auth-context.ts';
+import { BrandMark } from './BrandMark.tsx';
+import { BookIcon, MicIcon, ShieldIcon } from './icons.tsx';
+import { Button } from './ui/index.ts';
+
+function Footer() {
+  return (
+    <footer className="site-footer">
+      <div className="inner">
+        <p>ENGI 9837 capstone project, Memorial University of Newfoundland</p>
+      </div>
+    </footer>
+  );
+}
+
+const linkClass = ({ isActive }: { isActive: boolean }) =>
+  isActive ? 'side-link active' : 'side-link';
 
 export function Layout() {
   const { status, logout } = useAuth();
+  const [code, setCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (status !== 'in') return;
+    api.profile().then(
+      (p) => setCode(p.participantCode),
+      () => setCode(null),
+    );
+  }, [status]);
+
+  // logged out (login page): no sidebar
+  if (status !== 'in')
+    return (
+      <div className="shell">
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+        <main id="main" className="content" tabIndex={-1}>
+          <Outlet />
+        </main>
+        <Footer />
+      </div>
+    );
+
   return (
-    <div className="shell">
-      <header className="topbar">
+    <div className="app">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <aside className="sidebar">
         <Link to="/" className="brand">
+          <BrandMark />
           ClearTech
         </Link>
-        <span className="tagline">Technical interview practice with two separate scores</span>
-        {status === 'in' && (
-          <button type="button" className="small logout" onClick={() => void logout()}>
+        <nav className="side-group" aria-label="Practice">
+          <span className="side-label">Practice</span>
+          <NavLink to="/" end className={linkClass}>
+            <MicIcon />
+            New interview
+          </NavLink>
+        </nav>
+        <nav className="side-group" aria-label="Learn">
+          <span className="side-label">Learn</span>
+          <NavLink to="/how-scoring-works" className={linkClass}>
+            <BookIcon />
+            How scoring works
+          </NavLink>
+          <NavLink to="/your-data" className={linkClass}>
+            <ShieldIcon />
+            Your data
+          </NavLink>
+        </nav>
+        <div className="side-foot">
+          <span className="muted">Participant code</span>
+          <span className="code">{code ?? '...'}</span>
+          <Button size="sm" onClick={() => void logout()}>
             Log out
-          </button>
-        )}
-      </header>
-      <main className="content">
-        <Outlet />
-      </main>
+          </Button>
+        </div>
+      </aside>
+      <div className="app-main">
+        <main id="main" className="content" tabIndex={-1}>
+          <Outlet />
+        </main>
+        <Footer />
+      </div>
     </div>
   );
 }

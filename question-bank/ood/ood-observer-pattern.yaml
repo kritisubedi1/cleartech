@@ -1,0 +1,58 @@
+slug: ood-observer-pattern
+track: OOD
+title: Observer pattern
+difficulty: 2
+timeLimitSec: 210
+prompt: >
+  Explain the Observer design pattern. Describe its structure, a use case, and one drawback.
+keyTerms: [observer pattern, subject, observer, one-to-many, notify, register, subscribe, loose coupling, publish-subscribe, lapsed listener]
+author: Swapnali Subhash Kudale
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 10
+    referenceAnswer: >
+      Observer defines a one-to-many dependency between a Subject and its Observers. The
+      Subject maintains a list of observers with attach, detach, and notify methods; each
+      Observer implements update(). When the subject's state changes, it calls notify, and
+      every registered observer updates itself. It is used in GUI event handling and live price
+      feeds. Drawbacks include memory leaks from forgotten subscriptions, unpredictable update
+      order, and harder debugging because of implicit control flow.
+    criteria:
+      - key: intent
+        description: Explains the intent, a one-to-many dependency where dependents are notified automatically when the subject changes
+        points: 2
+        acceptablePhrasings:
+          - it defines a one-to-many dependency so when the subject changes state, all dependents are notified automatically
+          - publish-subscribe, observers register with a subject and get updates
+        commonMisconceptions:
+          - confusing it with the Strategy pattern
+          - describing a pub-sub message broker without noting the difference
+      - key: structure
+        description: Describes the roles, a subject with attach, detach and notify, and an observer interface with update
+        points: 3
+        acceptablePhrasings:
+          - the subject keeps a list of observers with attach, detach and notify methods, and the observer interface has an update method
+          - concrete observers implement the observer interface and react when notified
+        commonMisconceptions:
+          - omitting how observers register with the subject
+          - saying the subject must know the concrete observer classes, when it should depend only on the interface
+      - key: use-case
+        description: Gives a realistic use case
+        points: 2
+        acceptablePhrasings:
+          - event listeners in a GUI, like button click handlers
+          - stock price tickers or notification systems
+          - model-view updates in MVC
+        commonMisconceptions:
+          - a use case with only one fixed listener where the pattern adds nothing
+      - key: drawback
+        description: Names a real drawback or trade-off of the pattern
+        points: 3
+        acceptablePhrasings:
+          - observers may be notified in unpredictable order or cause cascading updates
+          - memory leaks if observers are not detached, the lapsed listener problem
+          - debugging is harder because of implicit control flow
+        commonMisconceptions:
+          - giving no drawback at all

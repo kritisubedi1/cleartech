@@ -20,6 +20,7 @@
     "db:seed": "npm run db:seed -w @cleartech/api",
     "db:studio": "npm run db:studio -w @cleartech/api",
     "bank:validate": "node question-bank/validate.mjs",
+    "grade:samples": "npm run grade:samples -w @cleartech/api",
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
