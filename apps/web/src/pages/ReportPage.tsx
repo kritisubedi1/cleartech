@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import type { AnswerReport } from '@cleartech/shared';
 import { api, errorMessage } from '../lib/api.ts';
 import { Badge, Card, ErrorState, LinkButton, Loading, Page } from '../components/ui/index.ts';
@@ -10,6 +10,7 @@ import { Badge, Card, ErrorState, LinkButton, Loading, Page } from '../component
  */
 export function ReportPage() {
   const { answerId = '' } = useParams();
+  const nav = useNavigate();
   const [r, setR] = useState<AnswerReport | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,7 +32,15 @@ export function ReportPage() {
   if (!r) return <Loading text="Loading report..." />;
 
   return (
-    <Page title={r.question.title} eyebrow="Report">
+    <Page
+      title={r.question.title}
+      eyebrow="Report"
+      back={
+        <button type="button" className="back-link" onClick={() => nav(-1)}>
+          Back to your interview
+        </button>
+      }
+    >
       <section className="report-section content-section" aria-labelledby="content-h">
         <div className="section-head">
           <h2 id="content-h">Technical correctness</h2>

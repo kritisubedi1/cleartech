@@ -11,6 +11,9 @@ import { ConsentPage } from './pages/ConsentPage.tsx';
 import { SessionPage } from './pages/SessionPage.tsx';
 import { ReportPage } from './pages/ReportPage.tsx';
 import { GraderPage } from './pages/GraderPage.tsx';
+import { NotFoundPage } from './pages/NotFoundPage.tsx';
+import { HowScoringWorksPage } from './pages/HowScoringWorksPage.tsx';
+import { YourDataPage } from './pages/YourDataPage.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -53,6 +56,23 @@ createRoot(document.getElementById('root')!).render(
             />
             {/* graders use the admin token, not student login */}
             <Route path="grader" element={<GraderPage />} />
+            <Route
+              path="how-scoring-works"
+              element={
+                <RequireAuth>
+                  <HowScoringWorksPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="your-data"
+              element={
+                <RequireAuth>
+                  <YourDataPage />
+                </RequireAuth>
+              }
+            />
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
       </AuthProvider>

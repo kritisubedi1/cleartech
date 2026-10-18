@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, errorMessage } from '../lib/api.ts';
 import { useAuth } from '../lib/auth-context.ts';
-import { Alert, Button, Card, Input, Page } from '../components/ui/index.ts';
+import { BrandMark } from '../components/BrandMark.tsx';
+import { Alert, Button, Input, usePageTitle } from '../components/ui/index.ts';
 
 export function LoginPage() {
+  usePageTitle('Log in');
   const { status, refresh } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -52,79 +54,109 @@ export function LoginPage() {
   }
 
   return (
-    <Page title="Log in" width="narrow">
-      {params.get('expired') && step === 'email' && (
-        <Alert tone="warning">Your session expired. Please log in again.</Alert>
-      )}
-      <Card>
-        {step === 'email' ? (
-          <form className="stack" onSubmit={sendCode}>
-            <p className="muted">
-              ClearTech is for MUN students. We'll email you a 6-digit code, no password needed.
-            </p>
-            <Input
-              id="login-email"
-              label="MUN email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@mun.ca"
-              required
-            />
-            <Button type="submit" variant="primary" busy={busy} busyText="Sending...">
-              Send code
-            </Button>
-          </form>
-        ) : (
-          <form className="stack" onSubmit={verify}>
-            {info && <Alert tone="info">{info}</Alert>}
-            <Input
-              id="login-code"
-              label="6-digit code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="\d{6}"
-              maxLength={6}
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-              placeholder="123456"
-              hint={
-                import.meta.env.DEV
-                  ? 'Development: the code is printed in the API terminal.'
-                  : undefined
-              }
-              required
-              autoFocus
-            />
-            <Button
-              type="submit"
-              variant="primary"
-              busy={busy}
-              busyText="Checking..."
-              disabled={code.length !== 6}
-            >
-              Log in
-            </Button>
-            <div className="row">
-              <Button size="sm" disabled={busy} onClick={() => void sendCode()}>
-                Send a new code
+    <div className="auth">
+      <div className="auth-form">
+        <span className="auth-brand">
+          <BrandMark />
+          ClearTech
+        </span>
+
+        <div className="auth-body">
+          {step === 'email' ? (
+            <form className="stack" onSubmit={sendCode}>
+              <h1>Log in to ClearTech</h1>
+              <p className="sub">
+                Log in with your MUN email. We'll send you a 6&#8209;digit code.
+              </p>
+              {params.get('expired') && (
+                <Alert tone="warning">Your session expired. Please log in again.</Alert>
+              )}
+              <Input
+                id="login-email"
+                label="MUN email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@mun.ca"
+                required
+              />
+              <Button type="submit" variant="primary" busy={busy} busyText="Sending...">
+                Send code
               </Button>
+            </form>
+          ) : (
+            <form className="stack" onSubmit={verify}>
+              <h1>Check your email</h1>
+              {info && <p className="sub">{info}</p>}
+              <Input
+                id="login-code"
+                label="6-digit code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="\d{6}"
+                maxLength={6}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                placeholder="123456"
+                hint={
+                  import.meta.env.DEV
+                    ? 'Development: the code is printed in the API terminal.'
+                    : undefined
+                }
+                required
+                autoFocus
+              />
               <Button
-                size="sm"
-                disabled={busy}
-                onClick={() => {
-                  setError(null);
-                  setStep('email');
-                }}
+                type="submit"
+                variant="primary"
+                busy={busy}
+                busyText="Checking..."
+                disabled={code.length !== 6}
               >
-                Use a different email
+                Log in
               </Button>
-            </div>
-          </form>
-        )}
-      </Card>
-      {error && <Alert tone="error">{error}</Alert>}
-    </Page>
+              <div className="row">
+                <Button size="sm" disabled={busy} onClick={() => void sendCode()}>
+                  Send a new code
+                </Button>
+                <Button
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => {
+                    setError(null);
+                    setStep('email');
+                  }}
+                >
+                  Use a different email
+                </Button>
+              </div>
+            </form>
+          )}
+          {error && <Alert tone="error">{error}</Alert>}
+        </div>
+
+        <p className="auth-foot">First time here? Logging in creates your account.</p>
+      </div>
+
+      <figure className="auth-visual">
+        <img src="/img/practice-headset.jpg" alt="" width={1400} height={933} />
+        <div className="chip chip-rec" aria-hidden="true">
+          <span className="rec-dot" />
+          Recording 0:42 of 3:00
+        </div>
+        <div className="chip chip-report" aria-hidden="true">
+          <strong>Your report</strong>
+          <div className="float-row float-content">
+            <span>What you said</span>
+            <strong>3 / 4</strong>
+          </div>
+          <div className="float-row float-delivery">
+            <span>How you said it</span>
+            <span className="muted">notes</span>
+          </div>
+        </div>
+      </figure>
+    </div>
   );
 }
