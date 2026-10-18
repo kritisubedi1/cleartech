@@ -1,12 +1,19 @@
 /**
- * Application-level retries for Claude grading.
- * The Anthropic SDK already retries some network / rate-limit errors (maxRetries).
- * This layer also retries bad model output (no tool call, schema parse failure)
- * and request timeouts, with a hard attempt limit so the answer can go FAILED.
+ * Retries for Claude grading, split into two layers so they never stack:
+ *
+ *  - Transport problems (rate limits, overload, 5xx, network errors, timeouts) are retried by
+ *    the Anthropic SDK itself (`maxRetries` and `timeout` on the client). The SDK backs off
+ *    properly, honours `retry-after`, and cancels a request when it times out.
+ *  - Bad model output (no tool call, wrong tool, payload that fails the schema) is retried
+ *    here, because the SDK sees those as successful responses.
+ *
+ * Anything else, such as a wrong API key or model name (400/401/403/404), fails straight away
+ * so the answer is marked FAILED without wasted calls.
  */
 
 export const GRADER_MAX_ATTEMPTS = 3;
 export const GRADER_TIMEOUT_MS = 60_000;
+export const GRADER_SDK_MAX_RETRIES = 2;
 export const GRADER_RETRY_BASE_DELAY_MS = 500;
 
 export class GraderResponseError extends Error {
@@ -19,22 +26,9 @@ export class GraderResponseError extends Error {
   }
 }
 
+/** Only bad model output is retried at this layer; transport errors are the SDK's job. */
 export function isRetryableGraderError(err: unknown): boolean {
-  if (err instanceof GraderResponseError) return err.retryable;
-
-  if (err && typeof err === 'object') {
-    const e = err as { status?: number; statusCode?: number; name?: string; message?: string; code?: string };
-    const status = e.status ?? e.statusCode;
-    if (status === 408 || status === 429 || status === 500 || status === 502 || status === 503 || status === 529)
-      return true;
-    if (e.name === 'AbortError' || e.code === 'ETIMEDOUT' || e.code === 'ECONNRESET') return true;
-    if (typeof e.message === 'string') {
-      if (/timed out|timeout|rate.?limit|overloaded|529|ECONNRESET/i.test(e.message)) return true;
-      // Zod / schema failures from a bad tool payload are worth one more try
-      if (/did not call submit_grade|invalid|parse|ZodError/i.test(e.message)) return true;
-    }
-  }
-  return false;
+  return err instanceof GraderResponseError && err.retryable;
 }
 
 const defaultSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -67,15 +61,4 @@ export async function withGraderRetries<T>(
     }
   }
   throw lastError;
-}
-
-/** Rejects if `promise` does not settle within `ms`. */
-export function withTimeout<T>(promise: Promise<T>, ms: number, label = 'grader request'): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new GraderResponseError(`${label} timed out after ${ms}ms`, true)), ms);
-  });
-  return Promise.race([promise, timeout]).finally(() => {
-    if (timer) clearTimeout(timer);
-  });
 }

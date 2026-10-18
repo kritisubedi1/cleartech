@@ -3,7 +3,6 @@ import {
   GraderResponseError,
   isRetryableGraderError,
   withGraderRetries,
-  withTimeout,
 } from './grader-retry.js';
 
 describe('isRetryableGraderError', () => {
@@ -12,21 +11,18 @@ describe('isRetryableGraderError', () => {
     expect(isRetryableGraderError(new GraderResponseError('fatal', false))).toBe(false);
   });
 
-  it('retries rate limits, overload and timeouts', () => {
-    expect(isRetryableGraderError({ status: 429, message: 'rate limit' })).toBe(true);
-    expect(isRetryableGraderError({ status: 529, message: 'overloaded' })).toBe(true);
-    expect(isRetryableGraderError({ name: 'AbortError' })).toBe(true);
-    expect(isRetryableGraderError(new Error('grader request timed out after 60000ms'))).toBe(true);
+  it('leaves rate limits, overload and timeouts to the SDK', () => {
+    expect(isRetryableGraderError({ status: 429, message: 'rate limit' })).toBe(false);
+    expect(isRetryableGraderError({ status: 529, message: 'overloaded' })).toBe(false);
+    expect(isRetryableGraderError({ name: 'AbortError' })).toBe(false);
   });
 
-  it('retries missing tool / invalid schema messages', () => {
-    expect(isRetryableGraderError(new Error('Grader did not call submit_grade'))).toBe(true);
-    expect(isRetryableGraderError(new Error('ZodError: invalid'))).toBe(true);
-  });
-
-  it('does not retry unrelated errors', () => {
+  it('never retries setup mistakes such as a bad key or model name', () => {
+    expect(isRetryableGraderError({ status: 400, message: 'invalid model' })).toBe(false);
+    expect(isRetryableGraderError({ status: 401, message: 'invalid x-api-key' })).toBe(false);
+    expect(isRetryableGraderError({ status: 403, message: 'forbidden' })).toBe(false);
+    expect(isRetryableGraderError({ status: 404, message: 'model not found' })).toBe(false);
     expect(isRetryableGraderError(new Error('ANTHROPIC_API_KEY missing'))).toBe(false);
-    expect(isRetryableGraderError({ status: 401, message: 'unauthorized' })).toBe(false);
   });
 });
 
@@ -58,19 +54,5 @@ describe('withGraderRetries', () => {
     const fn = vi.fn().mockRejectedValue(new GraderResponseError('auth failed', false));
     await expect(withGraderRetries(fn, { sleep: async () => undefined })).rejects.toThrow('auth failed');
     expect(fn).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('withTimeout', () => {
-  it('resolves when the promise finishes in time', async () => {
-    await expect(withTimeout(Promise.resolve(42), 1000)).resolves.toBe(42);
-  });
-
-  it('rejects with a retryable timeout error', async () => {
-    const hang = new Promise<number>(() => undefined);
-    await expect(withTimeout(hang, 20, 'test')).rejects.toMatchObject({
-      message: expect.stringContaining('timed out'),
-      retryable: true,
-    });
   });
 });

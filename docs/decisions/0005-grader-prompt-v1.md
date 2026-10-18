@@ -16,8 +16,12 @@ stripped before grading so delivery habits cannot change the technical score.
 1. Use tool-forced structured output (`submit_grade`) plus Zod validation.
 2. Clamp and snap points in `normalizeGrade` so a bad model response can never
    store a score outside the rubric.
-3. Retry up to 3 times on timeouts, rate limits, refusals, missing tool calls,
-   and invalid tool payloads (`grader-retry.ts` + SDK `maxRetries`).
+3. Retry in two layers that never stack (`grader-retry.ts`):
+   - the Anthropic SDK retries rate limits, overload, network errors and timeouts
+     (`maxRetries: 2`, `timeout: 60s`, so a slow request is cancelled, not abandoned);
+   - our code retries bad model output (refusal, no tool call, invalid payload) up to
+     3 attempts.
+   Setup mistakes such as a wrong API key or model name (400/401/403/404) fail at once.
 4. Persist `model`, `promptVersion` (`GRADER_PROMPT_VERSION`), `latencyMs`, and
    `rawResponse` on every `ContentGrade`.
 5. Freeze the prompt as **v1** after a teammate reviews 5 sample answers per

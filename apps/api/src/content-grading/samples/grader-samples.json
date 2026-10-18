@@ -49,34 +49,34 @@
     },
     {
       "id": "cpx-fully-correct",
-      "questionSlug": "complexity-binary-search",
+      "questionSlug": "complexity-binary-search-time-space",
       "track": "COMPLEXITY",
       "label": "fully-correct",
-      "transcript": "Binary search is O log n because each comparison halves the remaining search space. After k steps you have n over 2 to the k left, so you need about log base two of n steps. The array has to already be sorted.",
-      "expectedTotalMin": 3,
-      "expectedTotalMax": 3
+      "transcript": "Binary search is O log n because each comparison halves the remaining search space. After k steps you have n over 2 to the k left, so you need about log base two of n steps. The iterative version only needs constant extra space, but the recursive version uses O log n space for the call stack. The array has to already be sorted, and you need random access, so it does not really work on a linked list.",
+      "expectedTotalMin": 9,
+      "expectedTotalMax": 10
     },
     {
       "id": "cpx-paraphrased",
-      "questionSlug": "complexity-binary-search",
+      "questionSlug": "complexity-binary-search-time-space",
       "track": "COMPLEXITY",
       "label": "paraphrased-correct",
-      "transcript": "It runs in logarithmic time. You always throw away half of what is left until one element remains, and that only works when the numbers are in order.",
+      "transcript": "It runs in logarithmic time. You always throw away half of what is left until one element remains. If you write it with a loop you need no extra memory, but the recursive one keeps a stack frame for every halving. And it only works when the numbers are in order.",
+      "expectedTotalMin": 7,
+      "expectedTotalMax": 10
+    },
+    {
+      "id": "cpx-partial",
+      "questionSlug": "complexity-binary-search-time-space",
+      "track": "COMPLEXITY",
+      "label": "partial",
+      "transcript": "I know binary search is O of log n, but I cannot remember why, and I am not sure what the array needs beforehand.",
       "expectedTotalMin": 2,
       "expectedTotalMax": 3
     },
     {
-      "id": "cpx-partial",
-      "questionSlug": "complexity-binary-search",
-      "track": "COMPLEXITY",
-      "label": "partial",
-      "transcript": "I know binary search is O of log n, but I cannot remember why, and I am not sure what the array needs beforehand.",
-      "expectedTotalMin": 1,
-      "expectedTotalMax": 1
-    },
-    {
       "id": "cpx-misconception",
-      "questionSlug": "complexity-binary-search",
+      "questionSlug": "complexity-binary-search-time-space",
       "track": "COMPLEXITY",
       "label": "common-misconception",
       "transcript": "Binary search is O of n over two because you skip half the elements, so it is basically half of linear search. The values also have to be unique.",
@@ -85,7 +85,7 @@
     },
     {
       "id": "cpx-fillers-only",
-      "questionSlug": "complexity-binary-search",
+      "questionSlug": "complexity-binary-search-time-space",
       "track": "COMPLEXITY",
       "label": "empty-or-fillers",
       "transcript": "Uh um uh hmm.",
@@ -94,34 +94,34 @@
     },
     {
       "id": "ood-fully-correct",
-      "questionSlug": "ood-composition-vs-inheritance",
+      "questionSlug": "ood-prefer-composition",
       "track": "OOD",
       "label": "fully-correct",
       "transcript": "Inheritance is an is-a relationship where a subclass extends a parent. Composition is a has-a relationship where a class holds other objects and delegates to them. I prefer composition to avoid tight coupling and the fragile base class problem. For example a car has an engine that you can swap at runtime.",
-      "expectedTotalMin": 3,
-      "expectedTotalMax": 4
+      "expectedTotalMin": 8,
+      "expectedTotalMax": 10
     },
     {
       "id": "ood-paraphrased",
-      "questionSlug": "ood-composition-vs-inheritance",
+      "questionSlug": "ood-prefer-composition",
       "track": "OOD",
       "label": "paraphrased-correct",
       "transcript": "With inheritance you build a parent-child hierarchy to reuse behaviour. With composition you assemble an object from smaller parts. Composition is nicer when you want to change behaviour without growing a deep class tree. Injecting a payment processor into a service is a good case.",
-      "expectedTotalMin": 3,
-      "expectedTotalMax": 4
+      "expectedTotalMin": 6,
+      "expectedTotalMax": 10
     },
     {
       "id": "ood-partial",
-      "questionSlug": "ood-composition-vs-inheritance",
+      "questionSlug": "ood-prefer-composition",
       "track": "OOD",
       "label": "partial",
       "transcript": "Inheritance is is-a and composition is has-a. I know people say to prefer composition but I do not have a concrete example ready.",
       "expectedTotalMin": 2,
-      "expectedTotalMax": 3
+      "expectedTotalMax": 4
     },
     {
       "id": "ood-misconception",
-      "questionSlug": "ood-composition-vs-inheritance",
+      "questionSlug": "ood-prefer-composition",
       "track": "OOD",
       "label": "common-misconception",
       "transcript": "Composition is basically the same as implementing an interface. Inheritance is always bad so you should never use it. Composition is always faster.",
@@ -130,7 +130,7 @@
     },
     {
       "id": "ood-fillers-only",
-      "questionSlug": "ood-composition-vs-inheritance",
+      "questionSlug": "ood-prefer-composition",
       "track": "OOD",
       "label": "empty-or-fillers",
       "transcript": "Um uh er um ah.",
