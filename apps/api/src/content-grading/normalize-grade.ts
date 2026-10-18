@@ -19,11 +19,14 @@ export function normalizeGrade(rubric: RubricForGrading, output: GradeOutput) {
     const got = byKey.get(rc.key);
     if (!got)
       return { key: rc.key, pointsAwarded: 0, justification: 'Grader returned no result for this criterion.', evidenceQuote: null };
-    const snapped = Math.round(got.pointsAwarded * 2) / 2;
+    const raw = got.pointsAwarded;
+    // NaN / Infinity must never leak into stored scores
+    const finite = Number.isFinite(raw) ? raw : 0;
+    const snapped = Math.round(finite * 2) / 2;
     return {
       key: rc.key,
       pointsAwarded: Math.min(Math.max(snapped, 0), rc.points),
-      justification: got.justification,
+      justification: got.justification || 'No justification provided.',
       evidenceQuote: got.evidenceQuote,
     };
   });
