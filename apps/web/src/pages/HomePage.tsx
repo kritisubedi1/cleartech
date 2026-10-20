@@ -37,6 +37,8 @@ export function HomePage() {
     }
   }
 
+  // evaluators don't practise; their home is the grading list
+  if (profile && profile.role !== 'PARTICIPANT') return <Navigate to="/grader" replace />;
   if (profile?.consentRequired) return <Navigate to="/consent" replace />;
 
   return (

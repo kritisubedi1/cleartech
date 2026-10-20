@@ -9,8 +9,8 @@ import {
   type CompleteSessionResponse,
   type ErrorCode,
   type ErrorDetail,
-  type GraderSummary,
-  type GradingQueueItem,
+  type GraderAnswer,
+  type GraderQueueResponse,
   type HumanGradeRequest,
   type HumanGradeResponse,
   type QuestionSummary,
@@ -18,10 +18,10 @@ import {
   type SessionDetailResponse,
   type SessionResponse,
   type StartSessionRequest,
+  type TermAuditRequest,
+  type TermAuditResponse,
   type Track,
 } from '@cleartech/shared';
-
-export type { GradingQueueItem };
 
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
@@ -63,8 +63,8 @@ async function http<T>(path: string, init?: RequestInit): Promise<T> {
     );
   }
   if (!res.ok) {
-    // only student routes; /auth/* handles its own 401s and /admin/* uses the admin token
-    if (res.status === 401 && !path.startsWith('/auth/') && !path.startsWith('/admin/')) {
+    // logged-in routes only; /auth/* handles its own 401s
+    if (res.status === 401 && !path.startsWith('/auth/')) {
       window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
     }
     const parsed = ApiErrorSchema.safeParse(await res.json().catch(() => null));
@@ -124,18 +124,11 @@ export const api = {
   answerStatus: (answerId: string) => http<AnswerStatusResponse>(`/answers/${answerId}/status`),
   report: (answerId: string) => http<AnswerReport>(`/answers/${answerId}/report`),
 
-  // ---- grader (admin token) ----
-  graders: (token: string) =>
-    http<GraderSummary[]>('/admin/graders', {
-      headers: { Authorization: `Bearer ${token}` },
-    }),
-  gradingQueue: (token: string, graderId: string) =>
-    http<GradingQueueItem[]>(`/admin/grading-queue?graderId=${encodeURIComponent(graderId)}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    }),
-  submitHumanGrade: (token: string, answerId: string, body: HumanGradeRequest) =>
-    http<HumanGradeResponse>(
-      `/admin/answers/${answerId}/human-grades`,
-      json(body, { Authorization: `Bearer ${token}` }),
-    ),
+  // ---- evaluator screen (CT-19): same login cookie, GRADER accounts only ----
+  graderQueue: () => http<GraderQueueResponse>('/grader/queue'),
+  graderAnswer: (answerId: string) => http<GraderAnswer>(`/grader/answers/${answerId}`),
+  submitGrade: (answerId: string, body: HumanGradeRequest) =>
+    http<HumanGradeResponse>(`/grader/answers/${answerId}/grade`, json(body)),
+  saveTermAudit: (answerId: string, body: TermAuditRequest) =>
+    http<TermAuditResponse>(`/grader/answers/${answerId}/term-audit`, json(body)),
 };

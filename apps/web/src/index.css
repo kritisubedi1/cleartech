@@ -1401,3 +1401,84 @@ audio {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- evaluator screen (CT-19) ---------- */
+
+.grade-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.grade-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+.grade-list li + li {
+  border-top: 1px solid var(--border);
+}
+.grade-list-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: 0.15rem;
+}
+.score-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.score-total {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--content);
+  font-variant-numeric: tabular-nums;
+}
+.grade-criteria .crit-head {
+  align-items: flex-start;
+}
+.crit-points {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.crit-points > span {
+  /* line "/ 2" up with the input, even when an error shows below it */
+  line-height: 2.75rem;
+}
+.crit-points .input {
+  width: 5rem;
+}
+.crit-points .field {
+  margin: 0;
+  width: 5rem;
+}
+.crit-points .field-error {
+  white-space: normal;
+}
+.grade-criteria .crit-comment {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+.term-grid {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+@media (max-width: 560px) {
+  .grade-list li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

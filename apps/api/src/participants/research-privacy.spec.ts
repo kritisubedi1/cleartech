@@ -20,10 +20,15 @@ describe('research data privacy', () => {
   });
 
   it('evaluator screens and exports never touch login data', () => {
+    // The evaluator screen may ask SessionGuard "who is logged in?" (that's how each
+    // evaluator grades as themselves), but it must never read the login tables, which
+    // are the only place a participant code could be linked back to an email.
     const dir = join(src, 'human-grading');
-    for (const f of readdirSync(dir).filter((n) => n.endsWith('.ts'))) {
+    const files = readdirSync(dir).filter((n) => n.endsWith('.ts') && !n.endsWith('.spec.ts'));
+    for (const f of files) {
       const code = readFileSync(join(dir, f), 'utf8');
-      expect(code, f).not.toMatch(/loginAccount|emailHash|authSession|from '\.\.\/auth\//);
+      expect(code, f).not.toMatch(/loginAccount|loginCode|emailHash|authSession/);
+      expect(code, f).not.toMatch(/from '\.\.\/auth\/(?!session\.guard\.js')/);
     }
   });
 

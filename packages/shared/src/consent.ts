@@ -5,6 +5,10 @@ export const CONSENT_VERSION = '2026-10-v1';
 
 // GET /me
 export const ProfileResponseSchema = z.object({
+  // students are PARTICIPANT; evaluators are GRADER (or ADMIN) and never give consent here
+  role: z.enum(['PARTICIPANT', 'GRADER', 'ADMIN']),
+  // shown in the sidebar for evaluators; always null for students
+  displayName: z.string().nullable(),
   participantCode: z.string(),
   consentVersion: z.string().nullable(),
   consentGivenAt: z.string().nullable(),

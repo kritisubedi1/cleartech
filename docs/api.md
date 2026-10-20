@@ -9,7 +9,9 @@ here must be made there first.
 - Every request body and query string is validated against its schema in `packages/shared`.
 - Student endpoints (questions, sessions, answers) need a login: the `ct_session` cookie set by
   `POST /auth/verify-code`. The web app sends it with `credentials: 'include'`.
-- Admin (evaluator and export) endpoints need `Authorization: Bearer <ADMIN_TOKEN>`.
+- Evaluator endpoints (`/grader/*`) use the same login cookie, but the account must have the
+  GRADER (or ADMIN) role. Add an evaluator with `npm run grader:add -- someone@mun.ca "Grader A"`.
+- Admin (export and recovery) endpoints need `Authorization: Bearer <ADMIN_TOKEN>`.
 
 ## Status codes we use
 
@@ -64,10 +66,11 @@ AssemblyAI or Anthropic. Those go to the API log only, under the same `requestId
 | `INVALID_LOGIN_CODE` | 400 | Login code is wrong, expired, already used, or locked after too many tries |
 | `CONSENT_REQUIRED` | 403 | Student has not accepted the current consent form; send them to the consent page |
 | `UNAUTHORIZED` | 401 | Not logged in: missing or wrong credentials (admin token today) |
-| `FORBIDDEN` | 403 | Not owner: the session, answer or report belongs to another student |
+| `FORBIDDEN` | 403 | Not owner (the session, answer or report belongs to another student), or a student opening an evaluator endpoint |
 | `NOT_FOUND` | 404 | Session, answer or other record does not exist |
 | `CONFLICT` | 409 | Request clashes with current state (generic) |
 | `SESSION_NOT_IN_PROGRESS` | 409 | Uploading to a session that has ended |
+| `ALREADY_GRADED` | 409 | This evaluator has already graded the answer (grades are final) |
 | `ALREADY_ANSWERED` | 409 | This question already has an answer in this session (double submit). Allowed again only after a `FAILED` answer. |
 | `NO_USABLE_RUBRIC` | 409 | The question has no approved rubric |
 | `REPORT_NOT_READY` | 409 | Report requested before the answer finished processing. Keep polling the status endpoint. |
@@ -120,7 +123,7 @@ Rules:
 
 | Method | Path | Request | Response | Errors |
 |---|---|---|---|---|
-| GET | `/me` 🔒 | — | `ProfileResponse` `{ participantCode, consentVersion, consentGivenAt, consentRequired }` | `UNAUTHORIZED` |
+| GET | `/me` 🔒 | — | `ProfileResponse` `{ role, displayName, participantCode, consentVersion, consentGivenAt, consentRequired }`. Evaluators (`role` GRADER/ADMIN) never need student consent. | `UNAUTHORIZED` |
 | POST | `/me/consent` 🔒 | `ConsentRequest` `{ version }` (must equal `CONSENT_VERSION`) | `ProfileResponse` | `UNAUTHORIZED`, `VALIDATION_FAILED` (old version) |
 
 ### Questions
@@ -158,14 +161,18 @@ Upload rules:
 - Rejected uploads are deleted right away. Audio is also deleted after transcription (on by default, set
   `DELETE_AUDIO_AFTER_TRANSCRIPTION=false` to keep it) and when processing fails.
 
-### Evaluator (blinded human grading; admin token required)
+### Evaluator screen (CT-19: blinded human grading)
+
+Logged in with MUN email + code like students (🔒), and the account must be an evaluator.
+The grader is always the logged-in account, never a value in the request. Nothing here returns
+the AI score or another evaluator's score.
 
 | Method | Path | Request | Response | Errors |
 |---|---|---|---|---|
-| GET | `/admin/graders` | — | `GraderSummary[]` | `UNAUTHORIZED` |
-| GET | `/admin/grading-queue?graderId=…` | `GradingQueueQuery`: `graderId` required | `GradingQueueItem[]`: completed answers this grader has not graded. Transcript and rubric only; never the AI score or another grader's score. | `UNAUTHORIZED`, `VALIDATION_FAILED` |
-| POST | `/admin/answers/:id/human-grades` | `HumanGradeRequest` | `201` `HumanGradeResponse` `{ id, totalScore }` | `UNAUTHORIZED`, `VALIDATION_FAILED`, `NOT_FOUND`, `RUBRIC_MISMATCH`, `CONFLICT` (this grader already graded the answer), `BAD_REQUEST` (unknown `graderId`) |
-| POST | `/admin/answers/:id/term-audit` | `TermAuditRequest` | `201` `TermAuditResponse` (creates or replaces the audit) | `UNAUTHORIZED`, `VALIDATION_FAILED`, `NOT_FOUND` |
+| GET | `/grader/queue` 🔒 | — | `GraderQueueResponse` `{ graded, remaining, items[] }`; each item is `{ answerId, participantCode, questionTitle, track, submittedAt }` for a finished answer this evaluator hasn't graded | `UNAUTHORIZED`, `FORBIDDEN` (student account) |
+| GET | `/grader/answers/:id` 🔒 | — | `GraderAnswer`: participant code, question (with key terms), transcript, rubric with reference answer, and the shared transcript check if one exists | `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND` (missing or not finished), `ALREADY_GRADED` |
+| POST | `/grader/answers/:id/grade` 🔒 | `HumanGradeRequest` `{ scores: [{ criterionKey, pointsAwarded (0.5 steps), comment? }], notes? }` | `201` `HumanGradeResponse` `{ id, totalScore }` | `UNAUTHORIZED`, `FORBIDDEN`, `VALIDATION_FAILED`, `NOT_FOUND`, `RUBRIC_MISMATCH`, `ALREADY_GRADED` |
+| POST | `/grader/answers/:id/term-audit` 🔒 | `TermAuditRequest` `{ missedTerms[], notes? }` | `201` `TermAuditResponse` (creates or replaces the answer's transcript check) | `UNAUTHORIZED`, `FORBIDDEN`, `VALIDATION_FAILED`, `NOT_FOUND` |
 
 ### Exports (research data; admin token required)
 
