@@ -1,0 +1,49 @@
+slug: systems-url-to-page
+track: SYSTEMS
+title: What happens when you open a URL
+difficulty: 2
+timeLimitSec: 240
+prompt: >
+  Walk me through what happens, at a high level, between typing a URL like
+  example.com into a browser and seeing the page.
+keyTerms: [DNS, IP address, TCP, TLS, HTTPS, HTTP request, response, rendering, handshake]
+author: Kriti Subedi
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 6
+    referenceAnswer: >
+      First the browser needs the server's IP address, so it checks its caches and then asks
+      a DNS resolver, which looks up the domain and returns an IP. The browser then opens a
+      TCP connection to that IP (the three-way handshake: SYN, SYN-ACK, ACK) on port 443, and
+      for HTTPS performs a TLS handshake to agree on encryption keys and verify the server's
+      certificate. It sends an HTTP GET request; the server responds with a status code and
+      the HTML. The browser parses the HTML, requests other resources like CSS, JavaScript
+      and images, builds the page and renders it on screen. Newer browsers may use HTTP/3,
+      which runs over QUIC instead of TCP; mentioning that is also correct.
+    criteria:
+      - key: dns
+        description: Explains DNS turning the domain name into an IP address
+        points: 2
+        acceptablePhrasings:
+          - the browser does a DNS lookup to find the IP address for the domain
+          - it checks the cache first, then asks a DNS server what IP example.com maps to
+        commonMisconceptions:
+          - the browser sends the request straight to example.com without needing an IP address
+      - key: connection
+        description: Describes opening a connection (TCP three-way handshake, or QUIC for HTTP/3) and, for HTTPS, a TLS handshake for encryption
+        points: 2
+        acceptablePhrasings:
+          - it opens a TCP connection with a three-way handshake, then a TLS handshake for HTTPS
+          - the browser and server set up a secure connection and check the certificate
+        commonMisconceptions:
+          - the browser sends the page request first and only sets up the connection afterwards
+      - key: request-render
+        description: Sends an HTTP request, gets a response with HTML, then loads other resources and renders the page
+        points: 2
+        acceptablePhrasings:
+          - it sends an HTTP GET request and the server returns the HTML with a 200 status
+          - the browser parses the HTML, fetches CSS, JavaScript and images, and renders the page
+        commonMisconceptions:
+          - the server sends back a finished image of the page that the browser just displays

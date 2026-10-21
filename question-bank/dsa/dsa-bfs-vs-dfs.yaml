@@ -1,0 +1,57 @@
+slug: dsa-bfs-vs-dfs
+track: DSA
+title: BFS vs DFS
+difficulty: 2
+timeLimitSec: 180
+prompt: >
+  Explain the difference between breadth-first search and depth-first search on a graph.
+  When would you choose one over the other?
+keyTerms: [breadth-first search, depth-first search, BFS, DFS, queue, stack, recursion, shortest path, graph]
+author: Kriti Subedi
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 4
+    referenceAnswer: >
+      Breadth-first search explores the graph level by level: it visits all neighbours of the
+      start node first, then their neighbours, and it uses a queue. Depth-first search goes
+      as deep as possible along one path before backtracking, using a stack or recursion.
+      Both visit every node once and run in O(V + E) time, and both need a visited set on
+      graphs with cycles. Choose BFS to find the shortest path in an unweighted graph, or the
+      closest nodes first. Choose DFS for things like detecting cycles, topological sort,
+      exploring all paths or solving mazes and puzzles with backtracking, and it often uses
+      less memory on wide graphs.
+    criteria:
+      - key: bfs
+        description: BFS explores level by level (nearest nodes first) using a queue
+        points: 1
+        acceptablePhrasings:
+          - BFS visits all the neighbours first, then the next level, using a queue
+          - breadth-first goes layer by layer outwards from the start node
+        commonMisconceptions:
+          - BFS uses a stack
+      - key: dfs
+        description: DFS goes as deep as possible down one path before backtracking, using a stack or recursion
+        points: 1
+        acceptablePhrasings:
+          - DFS follows one path all the way down and then backtracks
+          - depth-first uses recursion or an explicit stack
+        commonMisconceptions:
+          - DFS always finds the shortest path
+      - key: when-bfs
+        description: Chooses BFS for shortest path in an unweighted graph (or nearest-first problems)
+        points: 1
+        acceptablePhrasings:
+          - use BFS to find the shortest path when all edges have the same weight
+          - BFS is good for finding the closest node, like fewest steps
+        commonMisconceptions:
+          - BFS gives the shortest path in a weighted graph
+      - key: when-dfs
+        description: Chooses DFS for cycle detection, topological sort, exploring all paths or backtracking problems
+        points: 1
+        acceptablePhrasings:
+          - use DFS for cycle detection or topological sort
+          - DFS is good for exploring every path, like solving a maze with backtracking
+        commonMisconceptions:
+          - DFS and BFS have different time complexity on the same graph

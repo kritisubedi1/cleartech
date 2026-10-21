@@ -1,0 +1,50 @@
+slug: systems-mutex-vs-semaphore
+track: SYSTEMS
+title: Mutex vs semaphore
+difficulty: 2
+timeLimitSec: 180
+prompt: >
+  What is the difference between a mutex and a semaphore? Give an example of when you
+  would use each one.
+keyTerms: [mutex, semaphore, lock, counter, critical section, ownership, connection pool]
+author: Kriti Subedi
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 4
+    referenceAnswer: >
+      A mutex is a lock that lets exactly one thread into a critical section at a time, and
+      it has ownership: the thread that locked it must be the one that unlocks it. A
+      semaphore is a counter. Threads call wait (decrement) and signal (increment); if the
+      count is zero, wait blocks. A counting semaphore lets up to N threads use a resource at
+      once, and it has no owner, so one thread can signal while another waits, which makes it
+      useful for signalling between threads. Use a mutex to protect shared data, such as
+      updating a bank balance. Use a semaphore to limit access to N identical resources, such
+      as a pool of 10 database connections, or to signal in producer-consumer problems.
+    criteria:
+      - key: mutex
+        description: Mutex allows one thread at a time into a critical section and is owned by the thread that locked it
+        points: 1
+        acceptablePhrasings:
+          - a mutex is a lock, only one thread can hold it at a time
+          - the same thread that locks the mutex has to unlock it
+        commonMisconceptions:
+          - any thread can unlock a mutex that another thread locked
+      - key: semaphore
+        description: Semaphore is a counter with wait/signal that can allow up to N threads and has no owner
+        points: 2
+        acceptablePhrasings:
+          - a semaphore keeps a count, wait decrements it and blocks at zero, signal increments it
+          - a counting semaphore lets several threads in at once, up to a limit
+        commonMisconceptions:
+          - a semaphore can only ever allow one thread
+          - a semaphore and a mutex are exactly the same thing
+      - key: use-cases
+        description: Gives a sensible example for each (mutex for shared data, semaphore for a limited pool or signalling)
+        points: 1
+        acceptablePhrasings:
+          - use a mutex to protect a shared variable, use a semaphore to limit connections to a pool of 10
+          - semaphores are good for producer-consumer signalling, mutexes for protecting a critical section
+        commonMisconceptions:
+          - using a semaphore makes code free of race conditions automatically
