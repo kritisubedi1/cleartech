@@ -123,6 +123,9 @@ export const api = {
   },
 
   answerStatus: (answerId: string) => http<AnswerStatusResponse>(`/answers/${answerId}/status`),
+  // only works after a temporary failure (canRetry); the API re-runs the saved recording
+  retryAnswer: (answerId: string) =>
+    http<AnswerStatusResponse>(`/answers/${answerId}/retry`, { method: 'POST' }),
   report: (answerId: string) => http<AnswerReport>(`/answers/${answerId}/report`),
 
   // ---- evaluator screen (CT-19): same login cookie, GRADER accounts only ----

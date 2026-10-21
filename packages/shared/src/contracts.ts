@@ -72,6 +72,8 @@ export const AnswerStatusResponseSchema = z.object({
   status: z.enum(ANSWER_STATUSES),
   // set only when FAILED; controlled, participant-safe guidance
   error: z.string().nullable(),
+  // true when the student can safely press "Try again" (temporary failure, material still saved)
+  canRetry: z.boolean(),
 });
 export type AnswerStatusResponse = z.infer<typeof AnswerStatusResponseSchema>;
 
@@ -173,7 +175,9 @@ export const GraderAnswerSchema = z.object({
     ),
   }),
   // The transcription check is about the transcript, not the score, so it is shared
-  termAudit: z.object({ missedTerms: z.array(z.string()), notes: z.string().nullable() }).nullable(),
+  termAudit: z
+    .object({ missedTerms: z.array(z.string()), notes: z.string().nullable() })
+    .nullable(),
 });
 export type GraderAnswer = z.infer<typeof GraderAnswerSchema>;
 

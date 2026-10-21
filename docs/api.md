@@ -145,7 +145,8 @@ Rules:
 | Method | Path | Request | Response | Errors |
 |---|---|---|---|---|
 | POST | `/sessions/:sessionId/questions/:questionId/answers` 🔒 | `multipart/form-data`, field `audio` (webm, ogg, wav, mp3, m4a; max 25 MB) | `201` `AnswerStatusResponse` `{ answerId, status, error }` | `CONSENT_REQUIRED`, `AUDIO_REQUIRED`, `AUDIO_EMPTY`, `AUDIO_INVALID`, `UNSUPPORTED_AUDIO_TYPE`, `PAYLOAD_TOO_LARGE`, `NOT_FOUND`, `FORBIDDEN`, `SESSION_NOT_IN_PROGRESS`, `ALREADY_ANSWERED`, `NO_USABLE_RUBRIC` |
-| GET | `/answers/:id/status` 🔒 | — | `AnswerStatusResponse`. `status` moves `UPLOADED → TRANSCRIBING → TRANSCRIBED → SCORING → COMPLETE`, or `FAILED`. When `FAILED`, `error` is a fixed plain-language message ("We could not process this recording…"); the technical cause stays in the database and log. | `NOT_FOUND`, `FORBIDDEN` |
+| GET | `/answers/:id/status` 🔒 | — | `AnswerStatusResponse`. `status` moves `UPLOADED → TRANSCRIBING → TRANSCRIBED → SCORING → COMPLETE`, or `FAILED`. When `FAILED`, `error` is a fixed plain-language message ("We could not process this recording…"); the technical cause stays in the database and log. `canRetry` is `true` when the failure was temporary (timeout, service busy, scoring or processing interrupted) and the student can press Try again. | `NOT_FOUND`, `FORBIDDEN` |
+| POST | `/answers/:id/retry` 🔒 | — | 202 `AnswerStatusResponse` with `status: "UPLOADED"`. Re-runs the student's own failed answer using the saved recording or transcript. Only allowed when `canRetry` is true. | `NOT_FOUND`, `FORBIDDEN`, `CONFLICT`, `ALREADY_ANSWERED`, `AUDIO_REQUIRED` |
 | GET | `/answers/:id/report` 🔒 | — | `AnswerReport` with two independent sections, `content` and `delivery` | `NOT_FOUND`, `FORBIDDEN`, `REPORT_NOT_READY` |
 
 Upload returns as soon as the file is stored; processing continues in the background. Poll
@@ -195,9 +196,10 @@ All endpoints below use `Authorization: Bearer <ADMIN_TOKEN>`.
 | Method | Endpoint                    | Result                                                           |
 | ------ | --------------------------- | ---------------------------------------------------------------- |
 | GET    | `/admin/answers/:id/status` | Status, safe error/code, provider job ID, model and audio expiry |
-| POST   | `/admin/answers/:id/retry`  | 202 `{ answerId, status: "UPLOADED", error: null }`              |
+| POST   | `/admin/answers/:id/retry`  | 202 `{ answerId, status: "UPLOADED", error: null, canRetry: false }` |
 
-Retry returns 401 without valid admin credentials, 404 for an unknown answer, and
+Admins can retry any failed answer; students can only retry temporary failures (see `canRetry`).
+Both use the same checks. Retry returns 401 without valid admin credentials, 404 for an unknown answer, and
 409 for a non-failed answer, a superseded attempt or unavailable recording/job/
 transcript. The API preserves the answer ID and rubric and resumes from available
 results. Poll status after 202; it does not mean transcription has already succeeded.

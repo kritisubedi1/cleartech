@@ -10,6 +10,7 @@ import { LoginPage } from './pages/LoginPage.tsx';
 import { ConsentPage } from './pages/ConsentPage.tsx';
 import { SessionPage } from './pages/SessionPage.tsx';
 import { SetupPage } from './pages/SetupPage.tsx';
+import { SessionSummaryPage } from './pages/SessionSummaryPage.tsx';
 import { ReportPage } from './pages/ReportPage.tsx';
 import { GraderPage } from './pages/GraderPage.tsx';
 import { GradeAnswerPage } from './pages/GradeAnswerPage.tsx';
@@ -53,6 +54,14 @@ createRoot(document.getElementById('root')!).render(
               element={
                 <RequireAuth>
                   <SessionPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="session/:sessionId/summary"
+              element={
+                <RequireAuth>
+                  <SessionSummaryPage />
                 </RequireAuth>
               }
             />

@@ -1,6 +1,7 @@
 import {
   Controller,
   Get,
+  HttpCode,
   Param,
   Post,
   Req,
@@ -16,6 +17,7 @@ import { randomUUID } from 'node:crypto';
 import { diskStorage } from 'multer';
 import { ApiException } from '../common/api-exception.js';
 import { env } from '../config/env.js';
+import { AnswerRetryService, studentCanRetry } from '../pipeline/answer-retry.service.js';
 import { PipelineService } from '../pipeline/pipeline.service.js';
 import { SessionGuard, type AuthedRequest } from '../auth/session.guard.js';
 import { assertOwner } from '../common/ownership.js';
@@ -49,6 +51,7 @@ export class AnswersController {
   constructor(
     private readonly prisma: PrismaService,
     private readonly pipeline: PipelineService,
+    private readonly retries: AnswerRetryService,
   ) {}
 
   /** multipart/form-data with field "audio" (webm/ogg/wav/mp3/m4a, max 25 MB). */
@@ -140,14 +143,14 @@ export class AnswersController {
       return created;
     });
     this.pipeline.run(answer.id);
-    return { answerId: answer.id, status: answer.status, error: null };
+    return { answerId: answer.id, status: answer.status, error: null, canRetry: false };
   }
 
   @Get('answers/:id/status')
   async status(@Param('id') id: string, @Req() req: AuthedRequest): Promise<AnswerStatusResponse> {
     const a = await this.prisma.answer.findUnique({
       where: { id },
-      include: { session: { select: { userId: true } } },
+      include: { session: { select: { userId: true } }, transcript: { select: { id: true } } },
     });
     if (!a) throw new ApiException(404, 'NOT_FOUND', 'Answer not found');
     assertOwner(a.session.userId, req.auth!.userId);
@@ -155,7 +158,15 @@ export class AnswersController {
       answerId: a.id,
       status: a.status,
       error: a.status === 'FAILED' ? answerFailureMessage(a.errorCode) : null,
+      canRetry: studentCanRetry({ ...a, hasTranscript: a.transcript !== null }),
     };
+  }
+
+  /** CT-17: the student presses "Try again" after a temporary failure (timeout, service busy). */
+  @Post('answers/:id/retry')
+  @HttpCode(202)
+  retry(@Param('id') id: string, @Req() req: AuthedRequest): Promise<AnswerStatusResponse> {
+    return this.retries.retryForStudent(id, req.auth!.userId);
   }
 
   @Get('answers/:id/report')
