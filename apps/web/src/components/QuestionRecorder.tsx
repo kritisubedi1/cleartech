@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { AnswerStatus, QuestionSummary } from '@cleartech/shared';
 import { api, errorMessage } from '../lib/api.ts';
 import { useRecorder } from '../lib/useRecorder.ts';
+import { MicHelp } from './MicHelp.tsx';
 import { Alert, Badge, Button, Card, LinkButton } from './ui/index.ts';
 
 const STATUS: Record<AnswerStatus, { text: string; tone: 'info' | 'success' | 'danger' }> = {
@@ -165,7 +166,8 @@ export function QuestionRecorder({
           View report
         </LinkButton>
       )}
-      {(error || rec.error) && <Alert tone="error">{error ?? rec.error}</Alert>}
+      {rec.problem && <MicHelp problem={rec.problem} />}
+      {error && <Alert tone="error">{error}</Alert>}
     </Card>
   );
 }

@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { TRACK_LABELS, TRACKS, type ProfileResponse, type Track } from '@cleartech/shared';
 import { api, errorMessage } from '../lib/api.ts';
+import { MIC_CHECKED_KEY } from '../lib/microphone.ts';
 import { Wave } from '../components/Wave.tsx';
-import { Alert, Button, usePageTitle } from '../components/ui/index.ts';
+import { Alert, Button, ErrorState, Loading, usePageTitle } from '../components/ui/index.ts';
 
 // short label and one line about each topic
 const TOPIC_INFO: Record<Track, { abbr: string; about: string }> = {
@@ -20,9 +21,17 @@ export function HomePage() {
   const [starting, setStarting] = useState<Track | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const [loadError, setLoadError] = useState<string | null>(null);
+
   useEffect(() => {
-    api.profile().then(setProfile, (e) => setError(errorMessage(e)));
+    api.profile().then(setProfile, (e) => setLoadError(errorMessage(e)));
   }, []);
+
+  // first topic in this visit goes through the mic check; after that, straight in
+  function choose(track: Track) {
+    if (sessionStorage.getItem(MIC_CHECKED_KEY)) void start(track);
+    else nav(`/setup?track=${track}`);
+  }
 
   async function start(track: Track) {
     setStarting(track);
@@ -67,32 +76,47 @@ export function HomePage() {
         <span className="muted small">Each question has its own time limit</span>
       </div>
       {error && <Alert tone="error">{error}</Alert>}
-      <div className="topics">
-        {TRACKS.map((t) => (
-          <article className="topic" key={t} aria-labelledby={`topic-${t}`}>
-            <span className="topic-icon" aria-hidden="true">
-              {TOPIC_INFO[t].abbr}
-            </span>
-            <div>
-              <h3 id={`topic-${t}`}>{TRACK_LABELS[t]}</h3>
-              <p>{TOPIC_INFO[t].about}</p>
-            </div>
-            <Button
-              variant="primary"
-              size="sm"
-              busy={starting === t}
-              busyText="Starting..."
-              disabled={!profile || starting !== null}
-              onClick={() => void start(t)}
-              aria-label={`Start ${TRACK_LABELS[t]}`}
-            >
-              Start
+      {loadError && (
+        <ErrorState
+          title="We couldn't load your account"
+          message={`${loadError} Check your connection and try again.`}
+          action={
+            <Button variant="primary" onClick={() => window.location.reload()}>
+              Try again
             </Button>
-          </article>
-        ))}
-      </div>
+          }
+        />
+      )}
+      {!profile && !loadError && <Loading text="Loading topics..." />}
+      {profile && (
+        <div className="topics">
+          {TRACKS.map((t) => (
+            <article className="topic" key={t} aria-labelledby={`topic-${t}`}>
+              <span className="topic-icon" aria-hidden="true">
+                {TOPIC_INFO[t].abbr}
+              </span>
+              <div>
+                <h3 id={`topic-${t}`}>{TRACK_LABELS[t]}</h3>
+                <p>{TOPIC_INFO[t].about}</p>
+              </div>
+              <Button
+                variant="primary"
+                size="sm"
+                busy={starting === t}
+                busyText="Starting..."
+                disabled={starting !== null}
+                onClick={() => choose(t)}
+                aria-label={`Start ${TRACK_LABELS[t]}`}
+              >
+                Start
+              </Button>
+            </article>
+          ))}
+        </div>
+      )}
 
       <div className="inline-links">
+        <Link to="/setup">Test your microphone</Link>
         <Link to="/how-scoring-works">How scoring works</Link>
         <Link to="/your-data">What happens to your recordings</Link>
       </div>

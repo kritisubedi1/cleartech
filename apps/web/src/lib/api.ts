@@ -22,6 +22,7 @@ import {
   type TermAuditResponse,
   type Track,
 } from '@cleartech/shared';
+import { recordingExtension } from './microphone.ts';
 
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
@@ -114,7 +115,7 @@ export const api = {
 
   uploadAnswer(sessionId: string, questionId: string, audio: Blob) {
     const fd = new FormData();
-    fd.append('audio', audio, `answer.${audio.type.includes('ogg') ? 'ogg' : 'webm'}`);
+    fd.append('audio', audio, `answer.${recordingExtension(audio.type)}`);
     return http<AnswerStatusResponse>(`/sessions/${sessionId}/questions/${questionId}/answers`, {
       method: 'POST',
       body: fd,
