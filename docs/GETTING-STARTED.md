@@ -321,7 +321,9 @@ Check running containers and local services before changing the database configu
 
 ### Microphone is not working
 
-Check that the browser has permission to access the microphone.
+Open the mic check page at `http://localhost:5173/setup`. It shows a live level bar, lets you record a short test, and explains how to fix the most common problems (mic blocked, no mic found, another app using it).
+
+The mic only works on `https://` pages or on `localhost`.
 
 Chrome can be used for local testing at:
 

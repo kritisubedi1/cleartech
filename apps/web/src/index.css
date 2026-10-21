@@ -1482,3 +1482,48 @@ audio {
     align-items: flex-start;
   }
 }
+
+/* ---------- mic check (CT-13) ---------- */
+
+.setup {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 44rem;
+}
+.mic-check-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.mic-check-head h2 {
+  margin: 0;
+}
+.mic-meter {
+  height: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.mic-meter span {
+  display: block;
+  height: 100%;
+  background: var(--success);
+  transition: width 80ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mic-meter span {
+    transition: none;
+  }
+}
+.mic-heard {
+  color: var(--success);
+  font-weight: 700;
+}
+.mic-help {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-1);
+}
