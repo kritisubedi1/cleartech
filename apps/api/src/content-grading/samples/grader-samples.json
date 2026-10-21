@@ -116,8 +116,8 @@
       "track": "OOD",
       "label": "partial",
       "transcript": "Inheritance is is-a and composition is has-a. I know people say to prefer composition but I do not have a concrete example ready.",
-      "expectedTotalMin": 2,
-      "expectedTotalMax": 4
+      "expectedTotalMin": 1,
+      "expectedTotalMax": 3
     },
     {
       "id": "ood-misconception",
