@@ -49,7 +49,7 @@ export const EnvSchema = z
     TRANSCRIPTION_POLL_INTERVAL_MS: z.coerce.number().int().positive().default(3000),
     FAILED_AUDIO_RETENTION_HOURS: z.coerce.number().int().min(1).max(168).default(24),
     ANTHROPIC_API_KEY: z.string().optional(),
-    ANTHROPIC_MODEL: z.string().default('claude-sonnet-5'),
+    ANTHROPIC_MODEL: z.string().default('claude-sonnet-5-5'),
     GRADER_PROMPT_VERSION: z.string().default('v1'),
     // Login (CT-06)
     AUTH_SECRET: z.string().optional(),
