@@ -8,7 +8,7 @@
 import { isFiller } from '../common/text/fillers.js';
 import type { TimedWord } from '../transcription/transcription.types.js';
 
-export const DELIVERY_RULES_VERSION = 'delivery-rules-v1';
+export const DELIVERY_RULES_VERSION = 'delivery-rules-v2';
 
 /** Thresholds are versioned with DELIVERY_RULES_VERSION. Change one => bump the version. */
 export const DELIVERY_THRESHOLDS = {
@@ -18,6 +18,8 @@ export const DELIVERY_THRESHOLDS = {
   fastWpm: 170,
   frequentFillersPerMin: 4,
   frequentLongPauses: 3,
+  // below this much speech, a per-minute filler rate isn't meaningful (v2, issue #60)
+  minSpeechForRateMs: 30_000,
 } as const;
 
 export interface DeliveryMetricsResult {
@@ -84,9 +86,15 @@ export function computeDeliveryMetrics(
     );
   else observations.push(`Your pace (${wordsPerMinute} words per minute) was within the typical range.`);
 
-  if (fillerPerMinute >= t.frequentFillersPerMin)
+  const fillers = `${fillerCount} filler ${fillerCount === 1 ? 'word' : 'words'}`;
+  if (speakingTimeMs < t.minSpeechForRateMs)
+    // too short to say how often: just report the count (v2, issue #60)
     observations.push(
-      `You used ${fillerCount} filler words (about ${fillerPerMinute} per minute). Pausing silently instead of saying "um" can sound more confident.`,
+      fillerCount === 0 ? 'You used no filler words.' : `You used ${fillers} in this short answer.`,
+    );
+  else if (fillerPerMinute >= t.frequentFillersPerMin)
+    observations.push(
+      `You used ${fillers} (about ${fillerPerMinute} per minute). Pausing silently instead of saying "um" can sound more confident.`,
     );
   else observations.push(`Filler words were infrequent (${fillerCount} total).`);
 
