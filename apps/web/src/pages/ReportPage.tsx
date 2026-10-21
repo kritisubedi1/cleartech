@@ -44,7 +44,7 @@ export function ReportPage() {
       <section className="report-section content-section" aria-labelledby="content-h">
         <div className="section-head">
           <h2 id="content-h">Technical correctness</h2>
-          <p className="score">
+          <p className="score" aria-label={`Score ${r.content.score} out of ${r.content.maxScore}`}>
             {r.content.score} <span>/ {r.content.maxScore}</span>
           </p>
         </div>
@@ -53,27 +53,33 @@ export function ReportPage() {
           filler words are not part of this score.
         </p>
         <ul className="criteria">
-          {r.content.criteria.map((c) => (
-            <li
-              key={c.key}
-              className={
-                c.pointsAwarded === c.pointsPossible
-                  ? 'full'
-                  : c.pointsAwarded > 0
-                    ? 'partial'
-                    : 'none'
-              }
-            >
-              <div className="crit-head">
-                <strong>{c.description}</strong>
-                <span>
-                  {c.pointsAwarded} / {c.pointsPossible}
-                </span>
-              </div>
-              <p>{c.justification}</p>
-              {c.evidenceQuote && <blockquote>"{c.evidenceQuote}"</blockquote>}
-            </li>
-          ))}
+          {r.content.criteria.map((c) => {
+            // colour alone isn't enough for colour-blind readers, so say it in words too
+            const result =
+              c.pointsAwarded === c.pointsPossible
+                ? { cls: 'full', label: 'Full marks' }
+                : c.pointsAwarded > 0
+                  ? { cls: 'partial', label: 'Partly met' }
+                  : { cls: 'none', label: 'Not met' };
+            return (
+              <li key={c.key} className={result.cls}>
+                <div className="crit-head">
+                  <strong>{c.description}</strong>
+                  <span>
+                    <span className="crit-result">{result.label}</span>
+                    {c.pointsAwarded} / {c.pointsPossible}
+                    <span className="sr-only"> points</span>
+                  </span>
+                </div>
+                <p>{c.justification}</p>
+                {c.evidenceQuote && (
+                  <blockquote>
+                    <span className="sr-only">You said: </span>"{c.evidenceQuote}"
+                  </blockquote>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </section>
 

@@ -1,23 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AnswerStatus, QuestionSummary } from '@cleartech/shared';
 import { api, errorMessage } from '../lib/api.ts';
+import { mmss, stageIndex, timeCue } from '../lib/answer-progress.ts';
 import { useRecorder } from '../lib/useRecorder.ts';
 import { MicHelp } from './MicHelp.tsx';
+import { ProcessingSteps } from './ProcessingSteps.tsx';
 import { Alert, Badge, Button, Card, LinkButton } from './ui/index.ts';
 
-const STATUS: Record<AnswerStatus, { text: string; tone: 'info' | 'success' | 'danger' }> = {
-  UPLOADED: { text: 'Uploaded', tone: 'info' },
-  TRANSCRIBING: { text: 'Transcribing your answer...', tone: 'info' },
-  TRANSCRIBED: { text: 'Transcribed', tone: 'info' },
-  SCORING: { text: 'Scoring content and delivery...', tone: 'info' },
-  COMPLETE: { text: 'Answered', tone: 'success' },
-  FAILED: { text: 'Something went wrong', tone: 'danger' },
+// what the student sees next to the question, in plain words
+const STATUS_TEXT: Record<AnswerStatus, string> = {
+  UPLOADED: 'Sent. Waiting to transcribe...',
+  TRANSCRIBING: 'Turning your answer into text...',
+  TRANSCRIBED: 'Transcribed. Scoring next...',
+  SCORING: 'Scoring content and delivery...',
+  COMPLETE: 'Answered',
+  FAILED: 'Not finished',
 };
 
 const minutes = (s: number) =>
   s % 60 === 0 ? `${s / 60} minute${s === 60 ? '' : 's'}` : `${mmss(s)} minutes`;
-
-const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 function MicIcon() {
   return (
@@ -36,59 +37,122 @@ function StopIcon() {
   );
 }
 
+export interface SavedAnswer {
+  answerId: string;
+  status: AnswerStatus;
+}
+
 export function QuestionRecorder({
   sessionId,
   q,
   index,
   total,
+  saved,
   onDone,
+  onUnsavedChange,
 }: {
   sessionId: string;
   q: QuestionSummary;
   index: number;
   total: number;
+  /** an answer already sent for this question, so a page refresh keeps its status */
+  saved?: SavedAnswer;
   onDone?: (questionId: string) => void;
+  onUnsavedChange?: (questionId: string, unsaved: boolean) => void;
 }) {
   const rec = useRecorder(q.timeLimitSec);
-  const [answerId, setAnswerId] = useState<string | null>(null);
-  const [status, setStatus] = useState<AnswerStatus | null>(null);
+  const [answerId, setAnswerId] = useState<string | null>(saved?.answerId ?? null);
+  const [status, setStatus] = useState<AnswerStatus | null>(saved?.status ?? null);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [canRetry, setCanRetry] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [offline, setOffline] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const sending = useRef(false); // blocks a fast double click before React re-renders
   const recording = rec.state === 'recording';
+
+  // one object URL per recording, freed when it changes (otherwise the player resets on every render)
+  const playbackUrl = useMemo(() => (rec.blob ? URL.createObjectURL(rec.blob) : null), [rec.blob]);
+  useEffect(() => () => void (playbackUrl && URL.revokeObjectURL(playbackUrl)), [playbackUrl]);
+
+  const unsaved = !answerId && (recording || uploading || rec.blob !== null);
+  useEffect(() => onUnsavedChange?.(q.id, unsaved), [unsaved, onUnsavedChange, q.id]);
 
   useEffect(() => {
     if (status === 'COMPLETE') onDone?.(q.id);
   }, [status, onDone, q.id]);
 
   useEffect(() => {
-    // Keep polling a FAILED answer too: an admin retry can bring it back to life.
     if (!answerId || status === 'COMPLETE') return;
-    const id = window.setInterval(async () => {
+    let stopped = false;
+    const check = async () => {
       try {
         const s = await api.answerStatus(answerId);
+        if (stopped) return;
         setStatus(s.status);
-        setError(s.error);
-      } catch (e) {
-        setError(errorMessage(e));
+        setFailure(s.error);
+        setCanRetry(s.canRetry);
+        setOffline(false);
+      } catch {
+        if (!stopped) setOffline(true);
       }
-    }, 1500);
-    return () => window.clearInterval(id);
+    };
+    void check();
+    // a failed answer can still be fixed by the facilitator, so keep an eye on it, just less often
+    const id = window.setInterval(() => void check(), status === 'FAILED' ? 5000 : 1500);
+    return () => {
+      stopped = true;
+      window.clearInterval(id);
+    };
   }, [answerId, status]);
 
   async function submit() {
-    if (!rec.blob) return;
+    if (!rec.blob || sending.current) return;
+    sending.current = true;
     setError(null);
-    setBusy(true);
+    setUploading(true);
     try {
       const r = await api.uploadAnswer(sessionId, q.id, rec.blob);
       setAnswerId(r.answerId);
       setStatus(r.status);
+      rec.reset();
     } catch (e) {
       setError(errorMessage(e));
     } finally {
-      setBusy(false);
+      setUploading(false);
+      sending.current = false;
     }
   }
+
+  async function tryAgain() {
+    if (!answerId) return;
+    setRetrying(true);
+    setError(null);
+    try {
+      const r = await api.retryAnswer(answerId);
+      setStatus(r.status);
+      setFailure(null);
+      setCanRetry(false);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setRetrying(false);
+    }
+  }
+
+  function recordAgain() {
+    setAnswerId(null);
+    setStatus(null);
+    setFailure(null);
+    setCanRetry(false);
+    setError(null);
+    rec.reset();
+  }
+
+  const secondsLeft = q.timeLimitSec - rec.elapsed;
+  const phase = uploading ? 'UPLOADING' : status;
+  const processing = phase !== null && phase !== 'COMPLETE' && phase !== 'FAILED';
 
   return (
     <Card
@@ -101,7 +165,11 @@ export function QuestionRecorder({
           Question {index + 1} of {total}
         </Badge>
         <Badge>{minutes(q.timeLimitSec)}</Badge>
-        {status && <Badge tone={STATUS[status].tone}>{STATUS[status].text}</Badge>}
+        {status && (
+          <Badge tone={status === 'COMPLETE' ? 'success' : status === 'FAILED' ? 'danger' : 'info'}>
+            {STATUS_TEXT[status]}
+          </Badge>
+        )}
       </div>
       <h2 id={`q-${q.id}`}>{q.title}</h2>
       <p className="prompt">{q.prompt}</p>
@@ -114,9 +182,19 @@ export function QuestionRecorder({
                 <StopIcon />
                 Stop recording
               </Button>
-              <span className="rec-status" role="status">
+              <span className="rec-status">
                 <span className="rec-dot" aria-hidden="true" />
-                Recording {mmss(rec.elapsed)} of {mmss(q.timeLimitSec)}
+                Recording
+              </span>
+              <span
+                className={secondsLeft <= 30 ? 'countdown countdown-low' : 'countdown'}
+                role="timer"
+                aria-label={`${mmss(secondsLeft)} left`}
+              >
+                {mmss(secondsLeft)} left
+              </span>
+              <span className="sr-only" role="status">
+                {timeCue(secondsLeft)}
               </span>
             </>
           ) : (
@@ -124,42 +202,76 @@ export function QuestionRecorder({
               variant={rec.blob ? 'secondary' : 'primary'}
               className="btn-icon"
               onClick={rec.start}
+              disabled={uploading}
             >
               <MicIcon />
               {rec.state === 'stopped' ? 'Record again' : 'Start recording'}
             </Button>
           )}
-          {rec.blob && rec.state === 'stopped' && (
+          {playbackUrl && rec.state === 'stopped' && (
             <>
-              <audio controls src={URL.createObjectURL(rec.blob)} aria-label="Your recording" />
-              <Button variant="primary" onClick={submit} busy={busy} busyText="Sending...">
+              <audio controls src={playbackUrl} aria-label="Your recording" />
+              <Button variant="primary" onClick={submit} busy={uploading} busyText="Sending...">
                 Submit answer
               </Button>
             </>
           )}
           {rec.state === 'idle' && (
             <span className="muted small">
-              Find a quiet spot. You can listen back before you submit.
+              You have {minutes(q.timeLimitSec)}. Find a quiet spot. You can listen back before you
+              submit.
             </span>
           )}
         </div>
       )}
 
+      {rec.timedOut && rec.state === 'stopped' && !answerId && (
+        <Alert tone="info">
+          Time's up, so we stopped the recording at {mmss(q.timeLimitSec)}. Listen back, then submit
+          it or record again.
+        </Alert>
+      )}
+
+      {processing && (
+        <>
+          <ProcessingSteps current={stageIndex(phase)} />
+          <p className="muted small">
+            This usually takes under a minute. You can start the next question while you wait.
+          </p>
+        </>
+      )}
+      {offline && processing && (
+        <p className="muted small" role="status">
+          We're having trouble reaching the server. Your answer is saved, and we'll keep checking.
+        </p>
+      )}
+
       {/* read out status changes while the answer is processed */}
       <p className="sr-only" role="status">
-        {status ? STATUS[status].text : ''}
+        {status ? STATUS_TEXT[status] : ''}
       </p>
+
       {status === 'FAILED' && (
-        <Button
-          variant="secondary"
-          onClick={() => {
-            setAnswerId(null);
-            setStatus(null);
-            setError(null);
-          }}
-        >
-          Record again
-        </Button>
+        <>
+          <Alert tone="error" title="This answer didn't finish">
+            {failure ?? 'Something went wrong while processing your answer.'}
+          </Alert>
+          <div className="row">
+            {canRetry && (
+              <Button
+                variant="primary"
+                onClick={tryAgain}
+                busy={retrying}
+                busyText="Trying again..."
+              >
+                Try again
+              </Button>
+            )}
+            <Button variant={canRetry ? 'secondary' : 'primary'} onClick={recordAgain}>
+              Record again
+            </Button>
+          </div>
+        </>
       )}
       {status === 'COMPLETE' && answerId && (
         <LinkButton variant="primary" to={`/report/${answerId}`}>

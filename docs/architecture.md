@@ -243,6 +243,14 @@ as error text. Students see stage-specific guidance. Their page continues pollin
 after failure so an administrator's retry can lead to a report; they can also choose
 to record again.
 
+Students can also retry a failed answer themselves with `POST /answers/:id/retry`
+(CT-17), but only after a temporary failure (`TRANSCRIPTION_TIMEOUT`,
+`TRANSCRIPTION_UNAVAILABLE`, `SCORING_FAILED`, `PROCESS_INTERRUPTED`) and only while
+the transcript, provider job or unexpired recording is still saved. The status
+response's `canRetry` tells the page when to show the **Try again** button. Student
+and administrator retries share `AnswerRetryService`, so they go through the same
+ownership, session lock and replacement checks described below.
+
 Both endpoints below require the existing `Authorization: Bearer <ADMIN_TOKEN>`:
 
 - `GET /admin/answers/:id/status`: status, safe error, provider job ID, submitted

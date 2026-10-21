@@ -12,6 +12,8 @@ export function useRecorder(maxSeconds: number) {
   const [elapsed, setElapsed] = useState(0);
   const [blob, setBlob] = useState<Blob | null>(null);
   const [problem, setProblem] = useState<MicProblem | null>(null);
+  // true when the recording stopped because time ran out, not because the student pressed Stop
+  const [timedOut, setTimedOut] = useState(false);
   const recorder = useRef<MediaRecorder | null>(null);
   const timer = useRef<number | null>(null);
 
@@ -23,6 +25,7 @@ export function useRecorder(maxSeconds: number) {
   const start = useCallback(async () => {
     setProblem(null);
     setBlob(null);
+    setTimedOut(false);
     const unsupported = micSupportProblem();
     if (unsupported) {
       setProblem(unsupported);
@@ -54,7 +57,10 @@ export function useRecorder(maxSeconds: number) {
       timer.current = window.setInterval(() => {
         const s = Math.floor((Date.now() - startedAt) / 1000);
         setElapsed(s);
-        if (s >= maxSeconds) stop();
+        if (s >= maxSeconds) {
+          setTimedOut(true);
+          stop();
+        }
       }, 250);
     } catch {
       stream.getTracks().forEach((t) => t.stop());
@@ -67,8 +73,9 @@ export function useRecorder(maxSeconds: number) {
   const reset = useCallback(() => {
     setBlob(null);
     setElapsed(0);
+    setTimedOut(false);
     setState('idle');
   }, []);
 
-  return { state, elapsed, blob, problem, start, stop, reset };
+  return { state, elapsed, blob, problem, timedOut, start, stop, reset };
 }

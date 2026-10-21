@@ -495,6 +495,7 @@ textarea.input {
 }
 .section-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: var(--space-4);
@@ -1526,4 +1527,116 @@ audio {
   padding-left: 1.25rem;
   display: grid;
   gap: var(--space-1);
+}
+
+/* ---------- recording, processing and summary (CT-14, CT-17, CT-18) ---------- */
+
+.countdown {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.countdown-low {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+.stages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  font-size: var(--text-sm);
+}
+.stage {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+}
+.stage-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+}
+.stage-done {
+  color: var(--success);
+}
+.stage-done .stage-dot {
+  background: currentColor;
+}
+.stage-now {
+  color: var(--info);
+  font-weight: 700;
+}
+.stage-now .stage-dot {
+  animation: blink 1.2s ease-in-out infinite;
+  background: currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-now .stage-dot {
+    animation: none;
+  }
+}
+.session-end {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+.session-end h2 {
+  margin: 0;
+}
+.crit-result {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+  margin-right: var(--space-2);
+}
+.table-wrap {
+  overflow-x: auto;
+  margin-top: var(--space-3);
+}
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+.summary-table th,
+.summary-table td {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.summary-table thead th {
+  color: var(--muted);
+  font-weight: 600;
+}
+.summary-table tbody th {
+  font-weight: 600;
+  white-space: normal;
+}
+.summary-table .cell-action {
+  text-align: right;
+}
+.table-wrap:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (max-width: 560px) {
+  .crit-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

@@ -131,6 +131,64 @@ describe('transcription recovery with PostgreSQL and fake providers', () => {
     },
   );
 
+  describe('student "Try again" (CT-17)', () => {
+    const asUser = (userId: string) => ({ auth: { userId } }) as AuthedRequest;
+    async function owner(sessionId: string) {
+      return (await db.interviewSession.findUniqueOrThrow({ where: { id: sessionId } })).userId;
+    }
+
+    it('lets the student retry their own answer after a temporary failure', async () => {
+      const a = await answer();
+      provider.transcribe.mockRejectedValueOnce(
+        new TranscriptionError('TRANSCRIPTION_TIMEOUT', 'Safe failure'),
+      );
+      await pipeline.process(a.id);
+      expect((await terminal(a.id)).status).toBe('FAILED');
+
+      const answers = app.get(AnswersController);
+      const userId = await owner(a.sessionId);
+      const status = await answers.status(a.id, asUser(userId));
+      expect(status.canRetry).toBe(true);
+      expect(status.error).toMatch(/Try again/);
+
+      await expect(answers.retry(a.id, asUser(userId))).resolves.toMatchObject({
+        status: 'UPLOADED',
+      });
+      expect((await terminal(a.id)).status).toBe('COMPLETE');
+      expect((await answers.status(a.id, asUser(userId))).canRetry).toBe(false);
+    });
+
+    it("blocks retrying someone else's answer", async () => {
+      const a = await answer();
+      provider.transcribe.mockRejectedValueOnce(
+        new TranscriptionError('TRANSCRIPTION_UNAVAILABLE', 'Safe failure'),
+      );
+      await pipeline.process(a.id);
+      await terminal(a.id);
+      const stranger = await db.user.create({ data: { participantCode: `TEST-${randomUUID()}` } });
+      await expect(
+        app.get(AnswersController).retry(a.id, asUser(stranger.id)),
+      ).rejects.toMatchObject({ status: 403 });
+      expect((await db.answer.findUniqueOrThrow({ where: { id: a.id } })).status).toBe('FAILED');
+    });
+
+    it('refuses a student retry when the failure is not temporary', async () => {
+      const a = await answer();
+      provider.transcribe.mockRejectedValueOnce(
+        new TranscriptionError('TRANSCRIPTION_REJECTED', 'Bad audio'),
+      );
+      await pipeline.process(a.id);
+      await terminal(a.id);
+      const answers = app.get(AnswersController);
+      const userId = await owner(a.sessionId);
+      expect((await answers.status(a.id, asUser(userId))).canRetry).toBe(false);
+      await expect(answers.retry(a.id, asUser(userId))).rejects.toMatchObject({ status: 409 });
+      // the facilitator can still re-run it
+      await retry(a.id).expect(202);
+      expect((await terminal(a.id)).status).toBe('COMPLETE');
+    });
+  });
+
   it('resumes a saved provider job after a polling failure without requiring local audio', async () => {
     const a = await answer();
     provider.transcribe.mockImplementationOnce(async (input) => {
