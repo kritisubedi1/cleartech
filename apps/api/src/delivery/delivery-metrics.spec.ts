@@ -69,4 +69,27 @@ describe('computeDeliveryMetrics', () => {
     const keys = Object.keys(computeDeliveryMetrics(words(['a', 'b'])));
     expect(keys.some((k) => /score|correct|content|grade/i.test(k))).toBe(false);
   });
+
+  it('says "1 filler word" for one and "2 filler words" for two (#59)', () => {
+    const answer = (fillers: string[]) =>
+      computeDeliveryMetrics(
+        words([...fillers, ...Array(10).fill('x')], 300, 300),
+      ).observations.join(' ');
+    expect(answer(['um'])).toMatch(/You used 1 filler word in/);
+    expect(answer(['um'])).not.toMatch(/1 filler words/);
+    expect(answer(['um', 'uh'])).toMatch(/You used 2 filler words in/);
+  });
+
+  it('does not give a per-minute filler rate for short answers (#60)', () => {
+    // the CT-04 case: one "uh" in about 10 seconds
+    const short = computeDeliveryMetrics([
+      ...words(['uh'], 300, 0, 0),
+      ...words(Array(11).fill('x'), 300, 500, 400),
+    ]);
+    expect(short.speakingTimeMs).toBeLessThan(30_000);
+    expect(short.observations.join(' ')).toMatch(/You used 1 filler word in this short answer/);
+    expect(short.observations.join(' ')).not.toMatch(/filler.*per minute/);
+    // the number is still stored for the research export
+    expect(short.fillerPerMinute).toBeGreaterThan(0);
+  });
 });

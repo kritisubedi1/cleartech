@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { TRANSCRIPTION_PROVIDER, type TranscriptionProvider } from './transcription.types.js';
 import { AudioRetentionService } from './audio-retention.service.js';
 import { TranscriptionError } from './transcription-error.js';
+import { transcriptionKeyTerms } from './spoken-terms.js';
 
 @Injectable()
 export class TranscriptionService {
@@ -25,7 +26,7 @@ export class TranscriptionService {
 
     const r = await this.provider.transcribe({
       filePath,
-      keyTerms: answer.question.keyTerms,
+      keyTerms: transcriptionKeyTerms(answer.question.keyTerms),
       jobId: answer.transcriptionJobId,
       onJob: async (id, model) => {
         await this.prisma.answer.update({
