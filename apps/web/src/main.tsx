@@ -9,6 +9,7 @@ import { HomePage } from './pages/HomePage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
 import { ConsentPage } from './pages/ConsentPage.tsx';
 import { SessionPage } from './pages/SessionPage.tsx';
+import { SetupPage } from './pages/SetupPage.tsx';
 import { ReportPage } from './pages/ReportPage.tsx';
 import { GraderPage } from './pages/GraderPage.tsx';
 import { GradeAnswerPage } from './pages/GradeAnswerPage.tsx';
@@ -36,6 +37,14 @@ createRoot(document.getElementById('root')!).render(
               element={
                 <RequireAuth>
                   <HomePage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="setup"
+              element={
+                <RequireAuth>
+                  <SetupPage />
                 </RequireAuth>
               }
             />
