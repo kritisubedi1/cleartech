@@ -11,6 +11,7 @@ import { ConsentPage } from './pages/ConsentPage.tsx';
 import { SessionPage } from './pages/SessionPage.tsx';
 import { ReportPage } from './pages/ReportPage.tsx';
 import { GraderPage } from './pages/GraderPage.tsx';
+import { GradeAnswerPage } from './pages/GradeAnswerPage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { HowScoringWorksPage } from './pages/HowScoringWorksPage.tsx';
 import { YourDataPage } from './pages/YourDataPage.tsx';
@@ -54,8 +55,23 @@ createRoot(document.getElementById('root')!).render(
                 </RequireAuth>
               }
             />
-            {/* graders use the admin token, not student login */}
-            <Route path="grader" element={<GraderPage />} />
+            {/* evaluators log in like students; the API only lets GRADER accounts in */}
+            <Route
+              path="grader"
+              element={
+                <RequireAuth>
+                  <GraderPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="grader/:answerId"
+              element={
+                <RequireAuth>
+                  <GradeAnswerPage />
+                </RequireAuth>
+              }
+            />
             <Route
               path="how-scoring-works"
               element={

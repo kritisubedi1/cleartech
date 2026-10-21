@@ -1,173 +1,112 @@
-import { useState } from 'react';
-import type { GraderSummary } from '@cleartech/shared';
-import { api, errorMessage, type GradingQueueItem } from '../lib/api.ts';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { TRACK_LABELS, type GraderQueueResponse } from '@cleartech/shared';
+import { ApiRequestError, api, errorMessage } from '../lib/api.ts';
 import {
   Alert,
   Badge,
-  Button,
-  Card,
   EmptyState,
-  Input,
+  ErrorState,
+  LinkButton,
+  Loading,
   Page,
-  Select,
-  Textarea,
 } from '../components/ui/index.ts';
 
+const dateFmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
+
 /**
- * Blinded human grading for the research question.
- * The grader never sees the AI score or the other grader's score.
+ * Evaluator home (CT-19): the answers this evaluator still has to grade.
+ * Only participant codes are shown, and no scores of any kind.
  */
 export function GraderPage() {
-  const [token, setToken] = useState('');
-  const [graders, setGraders] = useState<GraderSummary[]>([]);
-  const [graderId, setGraderId] = useState('');
-  const [queue, setQueue] = useState<GradingQueueItem[]>([]);
-  const [points, setPoints] = useState<Record<string, number>>({});
-  const [notes, setNotes] = useState('');
-  const [msg, setMsg] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const justSaved = (useLocation().state as { saved?: boolean } | null)?.saved === true;
+  const [data, setData] = useState<GraderQueueResponse | null>(null);
+  const [error, setError] = useState<{ forbidden: boolean; text: string } | null>(null);
 
-  const current = queue[0];
+  useEffect(() => {
+    api.graderQueue().then(setData, (e) =>
+      setError({
+        forbidden: e instanceof ApiRequestError && e.status === 403,
+        text: errorMessage(e),
+      }),
+    );
+  }, []);
 
-  async function connect(e: React.FormEvent) {
-    e.preventDefault();
-    setMsg(null);
-    setBusy(true);
-    try {
-      setGraders(await api.graders(token));
-    } catch (err) {
-      setMsg({ tone: 'error', text: errorMessage(err) });
-    } finally {
-      setBusy(false);
-    }
-  }
+  if (error)
+    return (
+      <Page title="Blind grading">
+        <ErrorState
+          title={error.forbidden ? 'This page is for evaluators' : 'Could not load your answers'}
+          message={
+            error.forbidden
+              ? 'Your account is a student account. If you are on the grading team, ask the project lead to add you as an evaluator.'
+              : error.text
+          }
+          action={<LinkButton to="/">Go to the home page</LinkButton>}
+        />
+      </Page>
+    );
+  if (!data) return <Loading />;
 
-  async function load(id: string) {
-    setGraderId(id);
-    setPoints({});
-    setMsg(null);
-    try {
-      setQueue(id ? await api.gradingQueue(token, id) : []);
-    } catch (err) {
-      setMsg({ tone: 'error', text: errorMessage(err) });
-    }
-  }
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!current) return;
-    setBusy(true);
-    try {
-      await api.submitHumanGrade(token, current.id, {
-        graderId,
-        notes: notes || undefined,
-        scores: current.rubric.criteria.map((c) => ({
-          criterionKey: c.key,
-          pointsAwarded: points[c.key] ?? 0,
-        })),
-      });
-      setNotes('');
-      setPoints({});
-      setQueue(queue.slice(1));
-      setMsg({ tone: 'success', text: 'Saved.' });
-    } catch (err) {
-      setMsg({ tone: 'error', text: errorMessage(err) });
-    } finally {
-      setBusy(false);
-    }
-  }
+  const total = data.graded + data.remaining;
 
   return (
-    <Page title="Human grading">
-      <Card>
-        <form className="row" onSubmit={connect}>
-          <Input
-            label="Admin token"
-            hideLabel
-            type="password"
-            placeholder="Admin token"
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-          />
-          <Button type="submit" busy={busy && graders.length === 0} busyText="Connecting...">
-            Connect
-          </Button>
-          {graders.length > 0 && (
-            <Select
-              label="Grader"
-              hideLabel
-              value={graderId}
-              onChange={(e) => void load(e.target.value)}
-            >
-              <option value="">Choose grader...</option>
-              {graders.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.displayName ?? g.email}
-                </option>
-              ))}
-            </Select>
-          )}
-        </form>
-      </Card>
-
-      {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
-
-      {graderId && !current && (
-        <EmptyState title="Queue empty" message="Nothing left to grade. Nice work!" />
+    <Page
+      title="Blind grading"
+      intro="Score each answer against its rubric. You won't see the AI's score or the other evaluator's score, so your marks stay independent."
+    >
+      {justSaved && <Alert tone="success">Grade saved.</Alert>}
+      {total > 0 && (
+        <div className="progress">
+          <span>
+            {data.graded} of {total} graded
+          </span>
+          <div
+            className="progress-bar"
+            role="progressbar"
+            aria-label="Answers graded"
+            aria-valuemin={0}
+            aria-valuemax={total}
+            aria-valuenow={data.graded}
+          >
+            <span style={{ width: `${(data.graded / total) * 100}%` }} />
+          </div>
+        </div>
       )}
 
-      {current && (
-        <Card as="article" aria-labelledby="grade-q">
-          <div className="row">
-            <Badge>{queue.length} remaining</Badge>
-            <Badge>{current.question.track}</Badge>
-            <Badge>rubric v{current.rubric.version}</Badge>
-          </div>
-          <h2 id="grade-q">{current.question.title}</h2>
-          <p className="prompt">{current.question.prompt}</p>
-          <h3>Transcript</h3>
-          <p className="transcript">{current.transcript?.text}</p>
-          <details>
-            <summary>Reference answer</summary>
-            <p>{current.rubric.referenceAnswer}</p>
-          </details>
-          <form className="stack" onSubmit={submit}>
-            <ul className="criteria">
-              {current.rubric.criteria.map((c) => (
-                <li key={c.key}>
-                  <div className="crit-head">
-                    <strong>{c.description}</strong>
-                    <Input
-                      label={`Points for: ${c.description}`}
-                      hideLabel
-                      type="number"
-                      min={0}
-                      max={c.points}
-                      step={0.5}
-                      value={points[c.key] ?? 0}
-                      onChange={(e) => setPoints({ ...points, [c.key]: Number(e.target.value) })}
-                    />
-                    <span>/ {c.points}</span>
+      {data.items.length === 0 ? (
+        <EmptyState
+          title={total === 0 ? 'Nothing to grade yet' : 'All done'}
+          message={
+            total === 0
+              ? 'Answers appear here once students have finished them.'
+              : 'You have graded every finished answer. New ones will appear here.'
+          }
+        />
+      ) : (
+        <>
+          <Alert tone="info">
+            Grade in any order. Each answer shows the participant code only, never a name.
+          </Alert>
+          <ul className="grade-list">
+            {data.items.map((a) => (
+              <li key={a.answerId}>
+                <div>
+                  <div className="grade-list-meta">
+                    <Badge>{a.participantCode}</Badge>
+                    <span className="muted small">
+                      {TRACK_LABELS[a.track]} · {dateFmt.format(new Date(a.submittedAt))}
+                    </span>
                   </div>
-                  <p className="small muted">Accept: {c.acceptablePhrasings.join(' | ')}</p>
-                  {c.commonMisconceptions.length > 0 && (
-                    <p className="small muted">
-                      Do not accept: {c.commonMisconceptions.join(' | ')}
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ul>
-            <Textarea
-              label="Notes (optional)"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-            />
-            <Button type="submit" variant="primary" busy={busy} busyText="Saving...">
-              Save grade
-            </Button>
-          </form>
-        </Card>
+                  <strong>{a.questionTitle}</strong>
+                </div>
+                <LinkButton size="sm" variant="primary" to={`/grader/${a.answerId}`}>
+                  Grade
+                </LinkButton>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </Page>
   );

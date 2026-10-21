@@ -25,7 +25,8 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "test:transcription:e2e": "node scripts/test-transcription-e2e.mjs",
-    "format": "prettier --write \"**/*.{ts,tsx,json,md,yml,yaml}\""
+    "format": "prettier --write \"**/*.{ts,tsx,json,md,yml,yaml}\"",
+    "grader:add": "npm run grader:add -w @cleartech/api --"
   },
   "devDependencies": {
     "prettier": "^3.4.2",
