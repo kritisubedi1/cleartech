@@ -1,0 +1,60 @@
+slug: complexity-triangular-loop
+track: COMPLEXITY
+title: A nested loop with a growing inner limit
+difficulty: 2
+timeLimitSec: 180
+prompt: >
+  An outer loop takes i from 1 through n. For each i, an inner loop performs
+  exactly i constant-time operations. Explain the total operation count and its
+  tight time complexity. A teammate claims the time is linear because the inner
+  loop averages only about n divided by two iterations. Explain whether that
+  reasoning is correct. Only loop counters and a running total are stored; give
+  the extra-space complexity. Assume fixed-size arithmetic is constant time.
+keyTerms: [nested loop, arithmetic series, triangular number, quadratic, iteration count, constant space]
+author: Yixuan Liu
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 4
+    referenceAnswer: >
+      The inner operation count is 1 + 2 + ... + n = n(n + 1)/2. This is
+      Theta(n squared), with ordinary loop overhead not changing the class.
+      The average inner count is (n + 1)/2, but it is repeated for n outer
+      iterations, so multiplying still gives quadratic growth. Dividing by two
+      changes a constant factor, not the order. The counters and running total
+      occupy O(1) extra space under the fixed-size arithmetic assumption. O(n
+      squared) is acceptable when used as the tight time class.
+    criteria:
+      - key: operation-sum
+        description: Gives the sum 1 through n (0.5) and evaluates it as n(n + 1)/2 (0.5).
+        points: 1
+        acceptablePhrasings:
+          - The total is one plus two up to n, which equals n times n plus one divided by two.
+          - Add each inner-loop length; the triangular sum is n(n + 1)/2.
+        commonMisconceptions:
+          - The total is only n because that is the largest inner-loop length.
+      - key: time-class
+        description: Identifies tight quadratic time (0.5) and explains that the n-squared term dominates (0.5).
+        points: 1
+        acceptablePhrasings:
+          - Expanding gives one half n squared plus one half n, so the dominant growth is quadratic.
+          - The sum grows as n squared; lower-order terms and the factor one half do not change Theta(n squared).
+        commonMisconceptions:
+          - A factor of one half reduces quadratic growth to linear growth.
+      - key: average-argument
+        description: Explains that the average inner length must be multiplied by n outer iterations (0.5), yielding quadratic rather than linear time (0.5).
+        points: 1
+        acceptablePhrasings:
+          - About n over two operations per iteration must still be multiplied by n iterations, giving quadratic time.
+          - The teammate counts one average inner run, not all n runs; their product is order n squared.
+        commonMisconceptions:
+          - Averaging the inner length replaces the need to count outer iterations.
+      - key: extra-space
+        description: Gives O(1) extra space (0.5) because the fixed set of counters and the total are reused (0.5).
+        points: 1
+        acceptablePhrasings:
+          - Only a fixed number of variables is stored, so extra space is constant.
+          - Reusing the counters and total needs O(1) storage under the stated arithmetic assumption.
+        commonMisconceptions:
+          - The operation sum must be stored as an array of n values.

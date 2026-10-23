@@ -1,0 +1,59 @@
+slug: dsa-balanced-brackets
+track: DSA
+title: Checking balanced brackets
+difficulty: 2
+timeLimitSec: 180
+prompt: >
+  A string contains only round, square and curly brackets. Explain verbally how
+  to check that all brackets are correctly matched and nested. Include the empty
+  string, failure cases, and the worst-case time and extra-space complexity for
+  a string of length n. No code is required.
+keyTerms: [stack, opening bracket, closing bracket, nesting, matching, linear time]
+author: Yixuan Liu
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 4
+    referenceAnswer: >
+      Scan from left to right and push each opening bracket onto a stack. For a
+      closing bracket, reject if the stack is empty or its top is not the matching
+      opening type; otherwise pop. At the end accept only if the stack is empty.
+      The empty string is valid. Equal counts alone are insufficient because order
+      and bracket types matter. Each character causes constant work, so time is
+      O(n), and the stack can hold n opening brackets, so worst-case extra space
+      is O(n). An equivalent correct algorithm should receive credit for the
+      corresponding ideas and its correctly justified complexity.
+    criteria:
+      - key: pending-openers
+        description: Explains tracking unmatched opening brackets in LIFO order, normally by pushing onto a stack.
+        points: 1
+        acceptablePhrasings:
+          - Push opening brackets onto a stack so the most recent opener is checked first.
+          - Keep unmatched openers in last-in-first-out order to preserve nesting.
+        commonMisconceptions:
+          - Counting each type of bracket is sufficient to verify nesting.
+      - key: closing-bracket
+        description: Rejects a closer on an empty stack or mismatched top (0.5), and removes the top on a match (0.5).
+        points: 1
+        acceptablePhrasings:
+          - A closer must match the stack top; reject an empty stack or wrong type, otherwise pop.
+          - If there is no pending matching opener at the top, fail; when it matches, remove that opener.
+        commonMisconceptions:
+          - A closer may match any opener anywhere in the stack.
+      - key: completion
+        description: Requires no unmatched openers at the end (0.5) and accepts the empty input (0.5).
+        points: 1
+        acceptablePhrasings:
+          - Accept only when the final stack is empty, which also accepts the empty string.
+          - Leftover openers cause failure; no input and no pending brackets is valid.
+        commonMisconceptions:
+          - Reaching the end without a mismatched closer always means the input is valid.
+      - key: complexity
+        description: For the stack approach, explains O(n) time from one scan (0.5) and O(n) worst-case extra space from pending openers (0.5); accept justified costs of an equivalent correct approach.
+        points: 1
+        acceptablePhrasings:
+          - One scan is linear time, and n opening brackets may require linear stack space.
+          - Each bracket is pushed or popped at most once, so time is O(n); the stack can grow to O(n).
+        commonMisconceptions:
+          - The stack uses constant extra space regardless of nesting depth.

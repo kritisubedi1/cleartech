@@ -1,0 +1,59 @@
+slug: dsa-merge-sorted-arrays
+track: DSA
+title: Merging two sorted arrays
+difficulty: 2
+timeLimitSec: 180
+prompt: >
+  Two arrays of lengths m and n are sorted in nondecreasing order. Explain how
+  to merge them into a new sorted array in O(m + n) time without modifying the
+  inputs. Include duplicates and empty inputs. State the space used by the
+  output and the additional working space separately. No code is required.
+keyTerms: [sorted array, merge, two pointers, nondecreasing, duplicates, output space]
+author: Yixuan Liu
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 4
+    referenceAnswer: >
+      Keep one index at the first unconsumed element of each input. Compare those
+      elements, append the smaller one to the output and advance only its index.
+      On equality choose either input and advance only that index, preserving
+      both copies across iterations. Once one input is exhausted, append all
+      remaining elements of the other; this also handles an initially empty input.
+      If both are empty the output is empty. Each element is copied once, giving
+      O(m + n) time. The new output takes O(m + n) space and the iterative method
+      uses O(1) additional working space for indices beyond that output.
+    criteria:
+      - key: merge-step
+        description: Compares the two next elements (0.5), then appends the smaller and advances only its input index (0.5).
+        points: 1
+        acceptablePhrasings:
+          - Compare the unconsumed heads, copy the smaller into the result, and advance that pointer.
+          - Use two indices; choose the lower current value and move only the index that supplied it.
+        commonMisconceptions:
+          - Advance both indices after copying just one unequal element.
+      - key: duplicates
+        description: Preserves all copies when values are equal, without discarding either input element.
+        points: 1
+        acceptablePhrasings:
+          - On a tie, take either element first and leave the other to be copied later.
+          - Equal values are both retained; merging does not remove duplicates.
+        commonMisconceptions:
+          - Equal values should be merged into a single occurrence.
+      - key: exhausted-input
+        description: Appends the unconsumed suffix (0.5) and explicitly handles empty inputs, including both empty (0.5).
+        points: 1
+        acceptablePhrasings:
+          - Copy the remainder when one side runs out; an empty input gives a copy of the other, and two empty inputs give an empty result.
+          - Drain whichever input remains, including from the start if the other is empty; if neither has elements, return empty.
+        commonMisconceptions:
+          - Stop immediately when one array is exhausted and discard the other suffix.
+      - key: complexity
+        description: Gives O(m + n) time with each element copied once (0.5), and distinguishes O(m + n) output space from O(1) iterative working space (0.5).
+        points: 1
+        acceptablePhrasings:
+          - Copying each element once is O(m + n); the output is linear size and the indices need constant extra space.
+          - Time and result storage grow with the combined length, while working storage excluding the result is O(1).
+        commonMisconceptions:
+          - Total space including the new output is O(1).

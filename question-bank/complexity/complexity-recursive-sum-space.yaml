@@ -1,0 +1,61 @@
+slug: complexity-recursive-sum-space
+track: COMPLEXITY
+title: Recursive versus iterative summation space
+difficulty: 2
+timeLimitSec: 180
+prompt: >
+  To sum n array elements, a recursive function receives the array and an index.
+  At each index it adds that element to the result of recursively summing the
+  remaining suffix, stopping at the end. It passes the same array without copying
+  or slicing. Compare its time and extra-space complexity with a loop that keeps
+  a running total. Explain the role of the call stack. Assume no tail-call
+  optimization and constant-time fixed-size arithmetic; exclude input storage.
+keyTerms: [recursion, call stack, stack frame, recursion depth, auxiliary space, iteration]
+author: Yixuan Liu
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 4
+    referenceAnswer: >
+      The recursive method takes Theta(n) time because it visits each element once
+      and does constant work per call. Before returning, it has a chain of Theta(n)
+      active calls, each with constant-size local state and a pending addition,
+      so it uses Theta(n) extra stack space. Passing the same array avoids copying
+      it but does not remove stack frames. The iterative method also takes Theta(n)
+      time but only O(1) extra space for its index and running total. Space is
+      measured by peak simultaneously live storage, including the call stack,
+      rather than just the local variables in one call.
+    criteria:
+      - key: recursive-time
+        description: Gives O(n) recursive time (0.5) and explains constant work for each of n elements (0.5).
+        points: 1
+        acceptablePhrasings:
+          - Each element causes one call and a constant amount of work, so time is linear.
+          - The recursion visits n elements once, giving Theta(n) time without array copies.
+        commonMisconceptions:
+          - Every recursive algorithm takes exponential time.
+      - key: recursive-space
+        description: Gives O(n) extra stack space (0.5) and explains n simultaneously active constant-size frames (0.5).
+        points: 1
+        acceptablePhrasings:
+          - There are n pending calls before unwinding, each with constant state, so stack space is linear.
+          - Recursion depth is proportional to n and the waiting frames remain live, giving O(n) auxiliary space.
+        commonMisconceptions:
+          - Constant local storage per call makes the entire recursion O(1) space.
+      - key: iterative-costs
+        description: Gives O(n) iterative time from one pass (0.5) and O(1) extra space from the running total and index (0.5).
+        points: 1
+        acceptablePhrasings:
+          - The loop visits each element once and reuses a total and an index, so it is linear time and constant space.
+          - Iterative summation is O(n) time with O(1) working memory because it stores no chain of calls.
+        commonMisconceptions:
+          - The loop requires O(n) extra space simply because the input array has n elements.
+      - key: space-accounting
+        description: Explains that sharing the input avoids copies (0.5) but call-stack storage still counts toward peak extra memory (0.5).
+        points: 1
+        acceptablePhrasings:
+          - Passing the same array avoids copying it, but the simultaneously live stack frames still count as auxiliary space.
+          - Excluding input storage does not exclude the call stack; references share the array while each pending call needs its own state.
+        commonMisconceptions:
+          - Auxiliary space excludes the call stack because the runtime manages it.

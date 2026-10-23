@@ -1,0 +1,61 @@
+slug: complexity-sequential-vs-nested-loops
+track: COMPLEXITY
+title: Sequential and nested loops
+difficulty: 2
+timeLimitSec: 180
+prompt: >
+  Compare two procedures with independent positive input sizes n and m. Procedure
+  A performs n constant-time operations, then m constant-time operations. Procedure
+  B has n outer iterations, each of which performs m constant-time operations.
+  Give tight time bounds for both and explain the difference. What do the bounds
+  become if m is fixed at 10 as n grows? Neither procedure allocates collections
+  or recurses; state their extra-space complexity.
+keyTerms: [sequential loops, nested loops, sum, product, independent inputs, constant space]
+author: Yixuan Liu
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 4
+    referenceAnswer: >
+      A takes Theta(n + m) time because the two sequential amounts of work add.
+      B takes Theta(nm) time because all m inner operations are repeated for each
+      of the n outer iterations. Independent n and m should not be replaced by
+      one variable without a stated relationship. With m fixed at 10, A is
+      Theta(n + 10) and B is Theta(10n), so both are Theta(n). Both need O(1)
+      extra space because a fixed number of loop counters suffices; repeated
+      execution does not itself allocate growing storage. O notation is acceptable
+      when used for these tight bounds.
+    criteria:
+      - key: sequential-cost
+        description: Gives O(n + m) for A (0.5) and explains adding sequential work (0.5).
+        points: 1
+        acceptablePhrasings:
+          - A is n plus m work because the second loop runs after the first.
+          - The sequential sections add, so A takes O(n + m).
+        commonMisconceptions:
+          - A takes O(nm) just because it contains two loops.
+      - key: nested-cost
+        description: Gives O(nm) for B (0.5) and explains m operations for each of n iterations (0.5).
+        points: 1
+        acceptablePhrasings:
+          - B repeats m operations n times, giving O(nm).
+          - Every outer iteration runs the whole inner loop, so the counts multiply.
+        commonMisconceptions:
+          - B is always O(n squared) even when m is independent of n.
+      - key: fixed-inner-size
+        description: Simplifies A and B to O(n) when m is fixed at 10; 0.5 for each with the constant-term or constant-factor explanation.
+        points: 1
+        acceptablePhrasings:
+          - n plus 10 and 10n both grow linearly, so both become O(n).
+          - Fixing m makes the added work constant in A and the inner repetition a constant multiplier in B.
+        commonMisconceptions:
+          - Any nested loop must be quadratic even with a fixed inner length.
+      - key: working-space
+        description: Gives O(1) extra space for both (0.5) and explains that only a fixed number of counters is stored (0.5).
+        points: 1
+        acceptablePhrasings:
+          - Both use constant extra space because loop counters are reused.
+          - Iterations increase time but not stored data here; a fixed set of counters is O(1) space.
+        commonMisconceptions:
+          - B requires O(nm) space because it performs nm operations.

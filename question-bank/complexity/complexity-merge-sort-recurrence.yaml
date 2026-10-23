@@ -1,0 +1,62 @@
+slug: complexity-merge-sort-recurrence
+track: COMPLEXITY
+title: Explaining merge sort's time recurrence
+difficulty: 3
+timeLimitSec: 240
+prompt: >
+  Consider merge sort on n elements, where n is a power of two. Each call sorts
+  both halves recursively and then does linear work to merge them; a size-one
+  call takes constant time. State the time recurrence and explain the tight
+  total time using a recursion tree. Include the number of levels and the total
+  merge work at a level. Why does making two recursive calls not imply
+  exponential time here? No code or drawing is required.
+keyTerms: [merge sort, recurrence, recursion tree, halving, level, n log n, subproblem]
+author: Yixuan Liu
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 6
+    referenceAnswer: >
+      T(n) = 2T(n/2) + Theta(n), with T(1) = Theta(1). At depth d there are
+      2 to the d subproblems of size n divided by 2 to the d. Their merge work
+      sums to Theta(n) at each internal level. Halving reaches size one after
+      log base two n splits, so there are log base two n internal levels and
+      one leaf level. Summing the internal work gives Theta(n log n), and the
+      n constant-work leaves add Theta(n). Two calls do not imply exponential
+      growth in n because their inputs halve at every level: the depth is
+      logarithmic, and there are n leaves, not 2 to the n. Equivalent verbal
+      recurrences and O notation used for tight bounds are acceptable.
+    criteria:
+      - key: recurrence
+        description: States two half-size recursive costs plus linear merge work (0.5) and a constant size-one base case (0.5).
+        points: 1
+        acceptablePhrasings:
+          - T(n) is two T(n over two) plus linear work, with constant time at n equal to one.
+          - Solve both halves and pay proportional to n for merging; a single element is the constant base case.
+        commonMisconceptions:
+          - The recurrence is two T(n minus one) plus linear work.
+      - key: work-per-level
+        description: Explains the growing number of subproblems and shrinking sizes (1 point), and why their merge work totals Theta(n) per internal level (1 point).
+        points: 2
+        acceptablePhrasings:
+          - At depth d there are 2 to the d problems of size n over 2 to the d, so their linear merge costs sum to order n.
+          - Each level doubles the number of calls but halves each input size; the total elements merged across that level remains n.
+        commonMisconceptions:
+          - Every node at every depth still merges n elements.
+      - key: levels-and-total
+        description: Gives logarithmically many internal levels from halving (1 point), then sums linear work over them to Theta(n log n), with leaves contributing only Theta(n) (1 point).
+        points: 2
+        acceptablePhrasings:
+          - Halving takes log base two n steps; n work on each internal level gives n log n, and n constant-time leaves add only linear work.
+          - There are log n merge levels and a linear-cost leaf level, so the total is Theta(n log n).
+        commonMisconceptions:
+          - The tree has n levels because the input has n elements.
+      - key: not-exponential
+        description: Explains that two-way branching has logarithmic depth (0.5), producing n leaves rather than 2 to the n (0.5).
+        points: 1
+        acceptablePhrasings:
+          - Branching twice for log base two n levels produces n leaves, not 2 to the n.
+          - The inputs shrink by half, so branching depth is logarithmic and the leaf count is linear in n.
+        commonMisconceptions:
+          - Any function with two recursive calls has exponential time in its input size.
