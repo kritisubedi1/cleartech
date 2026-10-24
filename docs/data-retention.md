@@ -46,9 +46,17 @@ Steps (one team member does this and notes the date in the final report):
 3. Check the output says the login accounts were deleted and the participants were kept.
 4. Write the date in the project log.
 
-If a participant asks to withdraw before this date, the team can find their participant code through their
-login and delete that participant's research rows. After the login data is deleted, this is no longer possible,
-which is why the consent form says to ask during the session.
+If a participant asks to withdraw before this date, find their participant code (from the offline session log,
+or through their login) and run:
+
+```bash
+npm run privacy:delete-participant -w @cleartech/api -- P07          # shows what will be deleted
+npm run privacy:delete-participant -w @cleartech/api -- P07 --yes    # deletes it
+```
+
+This removes their sessions, answers, audio, transcripts, AI grades, delivery metrics, human grades and login.
+Write the date and code in the session log. After the login data is deleted, a participant can no longer be
+found by identity, which is why the consent form says to ask during the session.
 
 ## Changing the consent form
 
