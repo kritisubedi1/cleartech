@@ -104,19 +104,17 @@ export class AssemblyAiProvider implements TranscriptionProvider {
           if (signal.aborted) throw e;
           throw new TranscriptionError('AUDIO_UNAVAILABLE', 'Cannot read the recording');
         }
-        const upload = z
-          .object({ upload_url: z.string().url() })
-          .parse(
-            await this.request(
-              '/upload',
-              {
-                method: 'POST',
-                body: new Uint8Array(audio),
-                headers: { 'Content-Type': 'application/octet-stream' },
-              },
-              signal,
-            ),
-          );
+        const upload = z.object({ upload_url: z.string().url() }).parse(
+          await this.request(
+            '/upload',
+            {
+              method: 'POST',
+              body: new Uint8Array(audio),
+              headers: { 'Content-Type': 'application/octet-stream' },
+            },
+            signal,
+          ),
+        );
         const submitted = jobSchema.parse(
           await this.request(
             '/transcript',
@@ -201,6 +199,29 @@ export class AssemblyAiProvider implements TranscriptionProvider {
       if (e instanceof z.ZodError || e instanceof SyntaxError)
         throw new TranscriptionError('TRANSCRIPTION_INVALID_RESULT', 'Invalid provider response');
       throw e; // Persistence errors propagate to the pipeline.
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async deleteJob(jobId: string): Promise<void> {
+    const controller = new AbortController();
+    // Same overall deadline as a transcription, so retry backoff fits inside it.
+    const timer = setTimeout(() => controller.abort(), this.options.timeoutMs);
+    try {
+      // DELETE is idempotent, so transient failures are retried like GET.
+      await this.request(
+        `/transcript/${encodeURIComponent(jobId)}`,
+        { method: 'DELETE' },
+        controller.signal,
+      );
+    } catch (e) {
+      if (e instanceof HttpError && e.status === 404) return; // already deleted
+      if (controller.signal.aborted)
+        throw new TranscriptionError('TRANSCRIPTION_TIMEOUT', 'Delete request timed out');
+      if (e instanceof HttpError)
+        throw new TranscriptionError('TRANSCRIPTION_UNAVAILABLE', e.message);
+      throw e;
     } finally {
       clearTimeout(timer);
     }

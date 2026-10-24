@@ -2,6 +2,7 @@ import { TranscriptionService } from './transcription.service.js';
 import { FakeTranscriptionProvider } from './fake.provider.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import type { AudioRetentionService } from './audio-retention.service.js';
+import type { ProviderCleanupService } from './provider-cleanup.service.js';
 import type { TranscriptionInput } from './transcription.types.js';
 
 vi.mock('../config/env.js', () => ({ env: () => ({ DELETE_AUDIO_AFTER_TRANSCRIPTION: true }) }));
@@ -15,10 +16,11 @@ describe('transcription persistence', () => {
           .mockResolvedValue({ audioPath: 'a.webm', question: { keyTerms: ['list'] }, ...saved }),
         update: vi.fn().mockResolvedValue({}),
       },
-      transcript: { upsert: vi.fn().mockResolvedValue({}) },
+      transcript: { upsert: vi.fn().mockResolvedValue({ id: 't1' }) },
       $transaction: vi.fn(async (ops: Promise<unknown>[]) => Promise.all(ops)),
     };
     const audio = { filePath: vi.fn((p: string) => p), remove: vi.fn().mockResolvedValue(true) };
+    const cleanup = { deleteHostedCopy: vi.fn().mockResolvedValue(true) };
     const provider = {
       transcribe: vi.fn(async (input: TranscriptionInput) => {
         await input.onJob?.('fake', 'fake');
@@ -29,8 +31,9 @@ describe('transcription persistence', () => {
       db as unknown as PrismaService,
       provider,
       audio as unknown as AudioRetentionService,
+      cleanup as unknown as ProviderCleanupService,
     );
-    return { db, audio, provider, service };
+    return { db, audio, cleanup, provider, service };
   }
 
   it('saves job, confidence and word timings before deleting successful audio', async () => {
@@ -61,6 +64,16 @@ describe('transcription persistence', () => {
     await expect(s.service.transcribeAnswer('a')).rejects.toThrow('failure');
     expect(s.audio.remove).not.toHaveBeenCalled();
     expect(s.db.transcript.upsert).not.toHaveBeenCalled();
+    expect(s.cleanup.deleteHostedCopy).not.toHaveBeenCalled();
+  });
+
+  it("deletes the provider's hosted copy only after our transcript is saved", async () => {
+    const s = setup();
+    await s.service.transcribeAnswer('a');
+    expect(s.cleanup.deleteHostedCopy).toHaveBeenCalledWith('t1', 'fake');
+    expect(s.db.$transaction.mock.invocationCallOrder[0]).toBeLessThan(
+      s.cleanup.deleteHostedCopy.mock.invocationCallOrder[0],
+    );
   });
 
   it('reuses saved transcript without calling the provider', async () => {

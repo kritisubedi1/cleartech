@@ -1,6 +1,6 @@
 # ClearTech Pilot Protocol
 
-**Status:** Draft for team review — **do not recruit or collect pilot data until consent text is approved and the single-participant deletion tool is available on the pilot build.**  
+**Status:** Draft for team review — **do not recruit or collect pilot data until consent text is approved and the withdrawal command has been tested on the pilot machine.**  
 **Ethics (confirmed with Dr. Wang):** This is a **course project**. A **separate ICEHR application is not required.** Follow the course/supervisor guidance, keep consent clear, and handle data as in `docs/data-retention.md`.  
 **Owners:** Swapnali (recruitment & logistics), whole team (review & facilitation)  
 **Related:** `docs/data-retention.md`, `docs/login-backup-plan.md`, `apps/web/src/pages/ConsentPage.tsx`
@@ -21,7 +21,7 @@ This document is the single script for running every pilot session the same way.
 - [ ] At least **12** participant slots confirmed (after consent text approved)
 - [ ] Whole team has reviewed this protocol
 - [ ] Information sheet + consent text approved by Dr. Wang
-- [ ] Single-participant deletion available on the pilot machine (withdrawal path)
+- [ ] Withdrawal command (`npm run privacy:delete-participant`) tested on the pilot machine
 
 ---
 
@@ -48,7 +48,7 @@ Never leave a participant alone with a failing system and no facilitator.
 ### Software (operator checklist — morning of)
 
 - [ ] `git checkout` the **pilot tag / freeze** commit (when CT-30 is done); until then use the agreed pilot branch
-- [ ] `.env`: `USE_FAKE_PROVIDERS=false`, real AssemblyAI + Anthropic keys, `DELETE_AUDIO_AFTER_TRANSCRIPTION=true`, `ALLOW_UNLOCKED_RUBRICS=false` for the real pilot
+- [ ] `.env`: `USE_FAKE_PROVIDERS=false`, real AssemblyAI + Anthropic keys, `DELETE_AUDIO_AFTER_TRANSCRIPTION=true`, `DELETE_PROVIDER_TRANSCRIPTS=true`, `ALLOW_UNLOCKED_RUBRICS=false` for the real pilot
 - [ ] Postgres up, migrations applied, question bank seeded
 - [ ] API and web running; open `http://localhost:5173` (or the pilot URL)
 - [ ] Send a **test login code** to a team `@mun.ca` address (see `docs/login-backup-plan.md`)
@@ -120,7 +120,7 @@ Hand them the **information sheet** (Section 10 / printed copy) if they want pap
 ### 5.2 After consent, before first question
 
 > Your results are stored under an anonymous code, not your name. You will answer questions on **[track label]**.  
-> For each question: read it, then record your answer. You can re-record before submitting if the UI allows it. When you submit, please wait until processing finishes before the next question.  
+> For each question: read it, then record your answer. You can record again before submitting. When you submit, please wait until processing finishes before the next question.  
 > If processing fails, the screen may offer **Try again** — press that first. If it still fails or there is no Try again button, tell me and we will skip or reschedule. Ready?
 
 ### 5.3 Closing
@@ -163,24 +163,29 @@ Never invent scores or paste transcripts by hand into the database during the pi
 
 ## 8. Withdrawal and data handling
 
-### Pilot prerequisite: delete one participant
+### Deleting one participant
 
-As of the first protocol draft, **the app could not delete a single participant’s research data**. That capability is required before the first real pilot session (team work in progress, e.g. `feat/delete-participant` / participant withdrawal script).
+The operator deletes one participant's data with:
 
-**Do not run a real pilot session until** the operator can delete one participant by code (or linked login) on the pilot machine, and the steps are written in `docs/data-retention.md`.
+```bash
+npm run privacy:delete-participant -w @cleartech/api -- P07          # shows what will be deleted
+npm run privacy:delete-participant -w @cleartech/api -- P07 --yes    # deletes it
+```
+
+Run it without `--yes` first and check the code is right. It removes ClearTech's copies: sessions, answers, audio, transcripts, AI grades, delivery metrics, human grades and login. It also deletes any AssemblyAI copy that is still pending; Anthropic's copy follows Anthropic's retention policy (see `docs/data-retention.md`). Test it on the pilot machine during the dry run.
 
 ### Withdrawal during the session
 
 1. Stop recording / stop the session immediately.  
 2. Thank them; no pressure to continue.  
 3. Ask: “Do you want us to delete the answers already collected in this session?”  
-4. If yes: operator runs the **single-participant deletion** tool for that participant code (once available), then confirms verbally.  
+4. If yes: operator runs the withdrawal command above for that participant code (preview first, then `--yes`), then confirms verbally.  
 5. Record withdrawal in the session log (code + time + deleted yes/no). **Do not** put the person’s name in git.
 
 ### Withdrawal after the session (before login purge)
 
 - Participant contacts the team (email on the info sheet).  
-- Team finds their participant code via the login link and runs the same **single-participant deletion** path.  
+- Team finds their participant code via the login link and runs the same withdrawal command.  
 - After login data is purged (≤30 days after final report, no later than **31 Dec 2026**), individual deletion by identity is no longer possible — this must stay clear on the consent / info sheet.
 
 ### Data handling summary (facilitator must know this)
@@ -193,13 +198,13 @@ As of the first protocol draft, **the app could not delete a single participant�
 | MUN email | Login only; not stored in readable form |
 | Name ↔ code list | Offline only; never commit |
 
-Details: `docs/data-retention.md`. Third-party processors: AssemblyAI (STT), Anthropic (grading).
+Details: `docs/data-retention.md`. Third-party processors: AssemblyAI (STT), Anthropic (grading). AssemblyAI's copy is deleted automatically after transcription; Anthropic deletes API data within 30 days under its own policy. Details in `docs/data-retention.md`.
 
 ---
 
 ## 9. Recruitment and scheduling
 
-**Gate:** Dr. Wang confirmed **no separate ICEHR application** is needed for this course project. Start recruitment only after: (1) this protocol is team-approved, (2) consent / info sheet wording is approved by Dr. Wang, and (3) **single-participant deletion** works on the pilot build.
+**Gate:** Dr. Wang confirmed **no separate ICEHR application** is needed for this course project. Start recruitment only after: (1) this protocol is team-approved, (2) consent / info sheet wording is approved by Dr. Wang, and (3) the withdrawal command has been tested on the pilot machine.
 
 ### Who to recruit
 
@@ -284,7 +289,7 @@ Current on-screen points (summary):
 2. Spoken answers recorded; audio → text then audio deleted; text, scores, timing kept.  
 3. Processors: AssemblyAI, Anthropic Claude; possible human grading.  
 4. Identified only by anonymous participant code; email for login only, not stored readable.  
-5. Voluntary; stop anytime; ask facilitator to remove answers (requires single-participant deletion on the pilot build).
+5. Voluntary; stop anytime; ask facilitator to remove answers.
 
 **Before pilot:** Dr. Wang must OK this text. If wording changes, bump `CONSENT_VERSION`. Align the consent screen with the course-project ethics wording above when you bump the version.
 
@@ -299,7 +304,7 @@ Before marking this issue done:
 - [ ] Yixuan reviewed this protocol  
 - [ ] Dr. Wang: no separate ICEHR needed (course project) — recorded  
 - [ ] Consent + info sheet wording match and are approved  
-- [ ] Single-participant deletion tool merged and tested on the pilot machine  
+- [ ] Withdrawal command tested on the pilot machine (during the dry run)  
 - [ ] Dry run: one team member does a full fake-or-real session using this script (including student **Try again**)  
 - [ ] ≥12 slots confirmed on the offline schedule (after consent approved)
 
@@ -311,3 +316,4 @@ Before marking this issue done:
 |---|---|
 | 2026-10-18 | Initial draft for team review (pilot logistics issue) |
 | 2026-10-24 | Review fixes: course-project ethics (no ICEHR), pilot blocked until single-participant delete exists, student **Try again** for failed answers (PR #64) |
+| 2026-10-24 | Withdrawal steps use `npm run privacy:delete-participant` (PR #67); AssemblyAI copies deleted automatically; Anthropic retention noted |

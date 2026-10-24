@@ -33,6 +33,11 @@ export const EnvSchema = z
       .string()
       .optional()
       .transform((v) => v === undefined || v === 'true' || v === '1'),
+    // also on by default: remove the provider's hosted transcript and uploaded audio once saved
+    DELETE_PROVIDER_TRANSCRIPTS: z
+      .string()
+      .optional()
+      .transform((v) => v === undefined || v === 'true' || v === '1'),
     ADMIN_TOKEN: z.string().min(8),
     USE_FAKE_PROVIDERS: bool,
     // Unset overrides inherit the original switch for existing development setups.

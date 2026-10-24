@@ -62,7 +62,13 @@ describe('deleteParticipant (withdrawal)', () => {
   it('only previews without confirm', async () => {
     const p = await participantWithAnswer();
     const result = await deleteParticipant(prisma, p.code, { confirm: false, audioRoot });
-    expect(result).toEqual({ status: 'PREVIEW', sessions: 1, answers: 1, audioFiles: 1 });
+    expect(result).toEqual({
+      status: 'PREVIEW',
+      sessions: 1,
+      answers: 1,
+      audioFiles: 1,
+      providerCopies: 0,
+    });
     expect(await prisma.user.findUnique({ where: { id: p.id } })).not.toBeNull();
     expect(existsSync(join(audioRoot, p.audioPath))).toBe(true);
   });
@@ -73,7 +79,13 @@ describe('deleteParticipant (withdrawal)', () => {
 
     const result = await deleteParticipant(prisma, leaving.code, { confirm: true, audioRoot });
 
-    expect(result).toEqual({ status: 'DELETED', sessions: 1, answers: 1, audioFiles: 1 });
+    expect(result).toEqual({
+      status: 'DELETED',
+      sessions: 1,
+      answers: 1,
+      audioFiles: 1,
+      providerCopies: 0,
+    });
     expect(await prisma.user.findUnique({ where: { id: leaving.id } })).toBeNull();
     expect(await prisma.answer.findUnique({ where: { id: leaving.answerId } })).toBeNull();
     expect(await prisma.transcript.count({ where: { answerId: leaving.answerId } })).toBe(0);
@@ -84,6 +96,47 @@ describe('deleteParticipant (withdrawal)', () => {
     expect(await prisma.answer.findUnique({ where: { id: staying.answerId } })).not.toBeNull();
     expect(await prisma.loginAccount.count({ where: { emailHash: staying.emailHash } })).toBe(1);
     expect(existsSync(join(audioRoot, staying.audioPath))).toBe(true);
+  });
+
+  it('deletes pending AssemblyAI copies first, and stops if that fails', async () => {
+    const p = await participantWithAnswer();
+    await prisma.transcript.update({
+      where: { answerId: p.answerId },
+      data: { providerJobId: `job-${p.id}` },
+    });
+
+    const failing = vi.fn().mockRejectedValue(new Error('provider down'));
+    await expect(
+      deleteParticipant(prisma, p.code, { confirm: true, audioRoot, deleteProviderCopy: failing }),
+    ).rejects.toThrow('provider down');
+    expect(await prisma.user.findUnique({ where: { id: p.id } })).not.toBeNull();
+    expect(existsSync(join(audioRoot, p.audioPath))).toBe(true);
+
+    const deleteProviderCopy = vi.fn().mockResolvedValue(undefined);
+    const result = await deleteParticipant(prisma, p.code, {
+      confirm: true,
+      audioRoot,
+      deleteProviderCopy,
+    });
+    expect(deleteProviderCopy).toHaveBeenCalledWith(`job-${p.id}`);
+    expect(result).toMatchObject({ status: 'DELETED', providerCopies: 1 });
+    expect(await prisma.user.findUnique({ where: { id: p.id } })).toBeNull();
+  });
+
+  it('skips AssemblyAI copies that were already deleted', async () => {
+    const p = await participantWithAnswer();
+    await prisma.transcript.update({
+      where: { answerId: p.answerId },
+      data: { providerJobId: `job-${p.id}`, providerDeletedAt: new Date() },
+    });
+    const deleteProviderCopy = vi.fn();
+    const result = await deleteParticipant(prisma, p.code, {
+      confirm: true,
+      audioRoot,
+      deleteProviderCopy,
+    });
+    expect(deleteProviderCopy).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ status: 'DELETED', providerCopies: 0 });
   });
 
   it('refuses graders and unknown codes', async () => {

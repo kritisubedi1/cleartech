@@ -232,6 +232,9 @@ once submission cannot be guaranteed when the response containing the ID is lost
 polling that ID even without local audio. A terminal provider error or deleted job
 clears it, permitting a subsequent explicit retry to submit the retained recording.
 `transcripts.providerJobId`, confidence and words remain part of the final result.
+Once the transcript is saved, `ProviderCleanupService` deletes AssemblyAI's hosted copy
+(transcript and uploaded audio) and sets `transcripts.providerDeletedAt`. A failed delete
+never fails the answer; a background sweep retries pending copies every 10 minutes.
 `answers.transcriptionModel` records the submitted model. The answer pins its rubric
 as before; retry does not select a newer rubric.
 
