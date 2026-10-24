@@ -1,0 +1,48 @@
+slug: systems-tcp-vs-udp
+track: SYSTEMS
+title: TCP vs UDP
+difficulty: 1
+timeLimitSec: 150
+prompt: >
+  What is the difference between TCP and UDP? Give an example of an application that
+  would use each one.
+keyTerms: [TCP, UDP, connection, reliable, ordered, handshake, packet loss, latency]
+author: Kriti Subedi
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 4
+    referenceAnswer: >
+      TCP is connection-oriented: it sets up a connection with a handshake and guarantees
+      reliable, ordered delivery, resending lost packets and using flow and congestion
+      control. UDP is connectionless: it just sends datagrams with no guarantee they arrive
+      or arrive in order, so it has less overhead and lower latency. Use TCP when every byte
+      must arrive correctly, such as web pages, email or file transfer. Use UDP when speed
+      matters more than perfect delivery, such as video calls, live streaming, online games
+      or DNS lookups.
+    criteria:
+      - key: tcp-reliable
+        description: TCP is connection-oriented and gives reliable, ordered delivery with retransmission
+        points: 2
+        acceptablePhrasings:
+          - TCP sets up a connection first and makes sure everything arrives in order
+          - TCP resends lost packets, so the data is reliable
+        commonMisconceptions:
+          - TCP is always faster than UDP
+      - key: udp-lightweight
+        description: UDP is connectionless with no delivery or ordering guarantee, so it is lighter and lower latency
+        points: 1
+        acceptablePhrasings:
+          - UDP just sends packets without a connection and doesn't check they arrive
+          - UDP has less overhead, so it's faster, but packets can be lost or out of order
+        commonMisconceptions:
+          - UDP is insecure and TCP is secure
+      - key: examples
+        description: Gives a suitable application for each protocol
+        points: 1
+        acceptablePhrasings:
+          - TCP for web browsing or file downloads, UDP for video calls or games
+          - UDP for live streaming and DNS, TCP for email
+        commonMisconceptions:
+          - using UDP for a bank transfer because it is faster

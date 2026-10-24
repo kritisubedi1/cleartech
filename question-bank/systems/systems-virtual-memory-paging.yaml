@@ -1,0 +1,60 @@
+slug: systems-virtual-memory-paging
+track: SYSTEMS
+title: Virtual memory and paging
+difficulty: 3
+timeLimitSec: 240
+prompt: >
+  What is virtual memory, and how does paging work? Explain what happens on a page fault
+  and why operating systems use virtual memory at all.
+keyTerms: [virtual memory, physical memory, paging, page table, page fault, frame, address translation, TLB]
+author: Kriti Subedi
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 6
+    referenceAnswer: >
+      Virtual memory gives each process its own private address space that looks large and
+      contiguous, separate from the real physical RAM. The address space is split into
+      fixed-size pages, and physical memory into frames of the same size. A page table maps
+      each virtual page to a physical frame; the hardware (MMU) translates addresses on every
+      access, and the TLB caches recent translations to make this fast. If a process touches
+      a page that is not in RAM, the CPU raises a page fault; the OS gets the page (usually
+      from disk), loads it into a free frame (evicting another page if needed), updates the page table
+      and restarts the instruction. Benefits are isolation between processes, programs can
+      use more memory than physically exists, and memory can be shared or loaded lazily.
+    criteria:
+      - key: virtual-address-space
+        description: Explains that each process sees its own virtual address space, separate from physical memory
+        points: 2
+        acceptablePhrasings:
+          - every process thinks it has its own big block of memory, and the OS maps it onto real RAM
+          - programs use virtual addresses that get translated to physical addresses
+        commonMisconceptions:
+          - saying virtual memory is just the swap file on disk
+          - saying processes share one address space and read each other's memory directly
+      - key: paging-translation
+        description: Describes pages, frames and the page table used to translate virtual to physical addresses
+        points: 2
+        acceptablePhrasings:
+          - memory is split into fixed-size pages, and a page table maps each page to a frame in RAM
+          - the MMU looks up the page table, and the TLB caches recent translations
+        commonMisconceptions:
+          - pages are variable-sized like segments
+          - the program itself does the address translation
+      - key: page-fault
+        description: Explains a page fault - the page is not in RAM, the OS brings it in (often from disk), updates the page table and retries
+        points: 1
+        acceptablePhrasings:
+          - if the page isn't in memory, a page fault happens and the OS brings it in from disk
+          - the OS may evict another page to make room, then the instruction runs again
+        commonMisconceptions:
+          - a page fault always means the program crashed
+      - key: benefits
+        description: Gives at least one real benefit (isolation/protection, using more memory than RAM, sharing or lazy loading)
+        points: 1
+        acceptablePhrasings:
+          - processes are isolated, so one can't overwrite another's memory
+          - you can run programs bigger than physical RAM because not every page has to be loaded
+        commonMisconceptions:
+          - virtual memory makes memory access faster than using RAM directly

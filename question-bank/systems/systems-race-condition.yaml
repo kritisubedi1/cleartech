@@ -1,0 +1,49 @@
+slug: systems-race-condition
+track: SYSTEMS
+title: Race conditions
+difficulty: 2
+timeLimitSec: 180
+prompt: >
+  What is a race condition? Give a simple example, and explain how you would prevent it.
+keyTerms: [race condition, shared data, critical section, atomic, lock, mutex, synchronization]
+author: Kriti Subedi
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 4
+    referenceAnswer: >
+      A race condition happens when two or more threads access shared data at the same time,
+      at least one of them writes, and the result depends on the timing of how they are
+      scheduled. A classic example is two threads doing count++ on the same counter. count++
+      is really read, add one, write back, so both threads can read 5 and both write 6, losing
+      one update. To prevent it, make the critical section run by one thread at a time with a
+      mutex or lock, use an atomic operation like an atomic increment, or avoid shared mutable
+      state entirely.
+    criteria:
+      - key: definition
+        description: Shared data accessed concurrently (with at least one write) so the result depends on timing
+        points: 2
+        acceptablePhrasings:
+          - two threads touch the same data at the same time and the result depends on which one runs first
+          - the outcome changes depending on how the threads are scheduled
+        commonMisconceptions:
+          - a race condition is the same as a deadlock
+          - two threads only reading the same data is a race condition
+      - key: example
+        description: Gives a concrete example such as two threads incrementing a shared counter and losing an update
+        points: 1
+        acceptablePhrasings:
+          - two threads both do count plus plus, both read 5 and write 6, so one increment is lost
+          - two people withdraw from the same bank account at once and the balance comes out wrong
+        commonMisconceptions:
+          - an example with only one thread
+      - key: prevention
+        description: Prevents it with mutual exclusion (lock/mutex), atomic operations or avoiding shared mutable state
+        points: 1
+        acceptablePhrasings:
+          - put a lock around the critical section so only one thread updates it at a time
+          - use an atomic increment, or don't share the data between threads
+        commonMisconceptions:
+          - adding a sleep or delay fixes it
+          - marking the variable volatile makes count plus plus safe
