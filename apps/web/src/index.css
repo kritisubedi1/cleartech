@@ -495,6 +495,7 @@ textarea.input {
 }
 .section-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: var(--space-4);
@@ -1399,5 +1400,243 @@ audio {
   }
   .topics {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- evaluator screen (CT-19) ---------- */
+
+.grade-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.grade-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+.grade-list li + li {
+  border-top: 1px solid var(--border);
+}
+.grade-list-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: 0.15rem;
+}
+.score-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.score-total {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--content);
+  font-variant-numeric: tabular-nums;
+}
+.grade-criteria .crit-head {
+  align-items: flex-start;
+}
+.crit-points {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.crit-points > span {
+  /* line "/ 2" up with the input, even when an error shows below it */
+  line-height: 2.75rem;
+}
+.crit-points .input {
+  width: 5rem;
+}
+.crit-points .field {
+  margin: 0;
+  width: 5rem;
+}
+.crit-points .field-error {
+  white-space: normal;
+}
+.grade-criteria .crit-comment {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+.term-grid {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-2) var(--space-4);
+}
+@media (max-width: 560px) {
+  .grade-list li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ---------- mic check (CT-13) ---------- */
+
+.setup {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 44rem;
+}
+.mic-check-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.mic-check-head h2 {
+  margin: 0;
+}
+.mic-meter {
+  height: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.mic-meter span {
+  display: block;
+  height: 100%;
+  background: var(--success);
+  transition: width 80ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mic-meter span {
+    transition: none;
+  }
+}
+.mic-heard {
+  color: var(--success);
+  font-weight: 700;
+}
+.mic-help {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* ---------- recording, processing and summary (CT-14, CT-17, CT-18) ---------- */
+
+.countdown {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.countdown-low {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+.stages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  font-size: var(--text-sm);
+}
+.stage {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+}
+.stage-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+}
+.stage-done {
+  color: var(--success);
+}
+.stage-done .stage-dot {
+  background: currentColor;
+}
+.stage-now {
+  color: var(--info);
+  font-weight: 700;
+}
+.stage-now .stage-dot {
+  animation: blink 1.2s ease-in-out infinite;
+  background: currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-now .stage-dot {
+    animation: none;
+  }
+}
+.session-end {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+.session-end h2 {
+  margin: 0;
+}
+.crit-result {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+  margin-right: var(--space-2);
+}
+.table-wrap {
+  overflow-x: auto;
+  margin-top: var(--space-3);
+}
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+.summary-table th,
+.summary-table td {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.summary-table thead th {
+  color: var(--muted);
+  font-weight: 600;
+}
+.summary-table tbody th {
+  font-weight: 600;
+  white-space: normal;
+}
+.summary-table .cell-action {
+  text-align: right;
+}
+.table-wrap:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (max-width: 560px) {
+  .crit-head {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

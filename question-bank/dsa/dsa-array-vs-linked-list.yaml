@@ -1,0 +1,59 @@
+slug: dsa-array-vs-linked-list
+track: DSA
+title: Arrays versus singly linked lists
+difficulty: 1
+timeLimitSec: 180
+prompt: >
+  Compare an array with a singly linked list of n elements. Explain their memory
+  layout and the cost of reading an element by index. For insertion, compare
+  inserting at the front of an array with spare capacity to inserting after a
+  linked-list node whose reference you already have. When would you choose each?
+keyTerms: [array, singly linked list, index, contiguous memory, node, pointer, shifting]
+author: Yixuan Liu
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 4
+    referenceAnswer: >
+      An array stores elements in contiguous slots; a linked list stores nodes
+      connected by next references, which need not be adjacent in memory. Array
+      indexing takes O(1), while reaching an arbitrary index in a linked list takes
+      O(n) in the worst case. Inserting at the front of the array requires shifting
+      n elements, so takes O(n) even with spare capacity. Inserting after a known
+      list node changes a fixed number of references and takes O(1), assuming
+      constant-time node allocation. Choose an array for frequent indexed access;
+      choose a list for frequent insertions after nodes already located.
+    criteria:
+      - key: layout
+        description: Describes contiguous array slots and linked nodes that need not be adjacent; 0.5 points for each.
+        points: 1
+        acceptablePhrasings:
+          - Array slots are contiguous, while list nodes are connected by references and may be scattered.
+          - An array uses consecutive storage; a linked list follows next pointers between separately located nodes.
+        commonMisconceptions:
+          - Linked-list nodes must be contiguous in memory.
+      - key: indexed-access
+        description: Gives O(1) array indexing and O(n) worst-case linked-list indexing; 0.5 points for each.
+        points: 1
+        acceptablePhrasings:
+          - An array computes the slot directly in constant time; a list may traverse n nodes.
+          - Index lookup is O(1) in the array and O(n) in the list in the worst case.
+        commonMisconceptions:
+          - Knowing the index gives constant-time access in a linked list.
+      - key: insertion
+        description: Gives O(n) front insertion with shifting for the array and O(1) insertion after a known list node with relinking; 0.5 points for each explained cost.
+        points: 1
+        acceptablePhrasings:
+          - Front insertion shifts the array in linear time; after a known node, the list only changes a few links.
+          - The array takes O(n) to move existing elements, while the known-node list insertion takes O(1) pointer updates.
+        commonMisconceptions:
+          - Spare array capacity makes insertion at the front O(1).
+      - key: choice
+        description: Gives a suitable use case for each structure; 0.5 for frequent indexed access with arrays and 0.5 for insertion after already located nodes with lists.
+        points: 1
+        acceptablePhrasings:
+          - Use arrays for random access and lists when inserting after nodes you already hold references to.
+          - Indexed reads favor arrays; frequent local insertions at known nodes favor linked lists.
+        commonMisconceptions:
+          - Linked lists always insert at an arbitrary index in constant time, including locating that index.

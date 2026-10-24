@@ -1,0 +1,60 @@
+slug: systems-context-switch
+track: SYSTEMS
+title: Context switching
+difficulty: 3
+timeLimitSec: 210
+prompt: >
+  What is a context switch? What causes one, and why are context switches considered
+  expensive?
+keyTerms: [context switch, scheduler, registers, program counter, kernel mode, interrupt, cache, TLB]
+author: Kriti Subedi
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 6
+    referenceAnswer: >
+      A context switch is when the CPU stops running one thread or process and starts
+      another. The OS saves the current one's state, its registers, program counter and
+      stack pointer, and restores the saved state of the next one. It is triggered by the
+      scheduler, for example when a timer interrupt says the time slice is used up, when a
+      thread blocks on I/O or a lock, or when a higher-priority task becomes ready. It is
+      expensive because of the direct cost of entering the kernel and saving and restoring
+      state, during which no useful work is done, and the indirect cost that the CPU caches
+      and TLB are full of the old task's data, so the new task starts with cache misses.
+      Switching between threads of the same process is cheaper than between processes,
+      because the address space stays the same, so the page table does not change and
+      cached translations stay useful.
+    criteria:
+      - key: definition
+        description: Saving the state (registers, program counter, stack pointer) of the running task and restoring another's
+        points: 2
+        acceptablePhrasings:
+          - the OS saves the registers and program counter of the current process and loads the next one's
+          - the CPU switches from one thread to another by storing and restoring their state
+        commonMisconceptions:
+          - a context switch is when a program switches between two functions
+      - key: triggers
+        description: Names what causes one (timer interrupt or time slice ending, blocking on I/O or a lock, a higher-priority task)
+        points: 1
+        acceptablePhrasings:
+          - the scheduler switches when the time slice runs out
+          - it happens when a thread blocks waiting for I/O
+        commonMisconceptions:
+          - context switches only happen when a program finishes
+      - key: cost
+        description: Explains the cost - kernel work saving/restoring state, plus cache and TLB misses afterwards
+        points: 2
+        acceptablePhrasings:
+          - saving and restoring state takes time where no useful work gets done
+          - the caches and TLB have the old task's data, so the new task gets lots of cache misses
+        commonMisconceptions:
+          - context switches are free on modern CPUs
+      - key: thread-vs-process
+        description: Notes that switching between threads of the same process is cheaper than between processes
+        points: 1
+        acceptablePhrasings:
+          - switching threads in the same process is cheaper because they share the address space
+          - a process switch changes the page table and can flush the TLB, a thread switch doesn't
+        commonMisconceptions:
+          - thread and process switches always cost exactly the same

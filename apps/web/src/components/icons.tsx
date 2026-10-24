@@ -42,3 +42,12 @@ export function StopIcon() {
     </svg>
   );
 }
+
+export function ClipboardIcon() {
+  return (
+    <svg {...base}>
+      <rect x="6" y="4" width="12" height="17" rx="2" />
+      <path d="M9 4.5V3h6v1.5M9 11l2 2 4-4M9 17h6" />
+    </svg>
+  );
+}

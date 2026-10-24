@@ -76,4 +76,13 @@ describe('transcription persistence', () => {
       expect.objectContaining({ filePath: null, jobId: 'job' }),
     );
   });
+
+  it('sends the question key terms plus spoken Big-O forms to the provider (#58)', async () => {
+    const s = setup();
+    await s.service.transcribeAnswer('a');
+    const sent = s.provider.transcribe.mock.calls[0][0].keyTerms;
+    expect(sent[0]).toBe('list');
+    expect(sent).toContain('O of one');
+    expect(sent.every((t: string) => t.split(/\s+/).length <= 6)).toBe(true);
+  });
 });

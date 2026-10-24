@@ -13,13 +13,23 @@ stripped before grading so delivery habits cannot change the technical score.
 
 ## Decision
 
-1. Use tool-forced structured output (`submit_grade`) plus Zod validation.
+1. Pin the model to `claude-sonnet-5-5` (`ANTHROPIC_MODEL`) and ask for the grade as
+   **structured output**: a JSON schema sent in `output_config.format`, so the reply
+   always has the right shape, then validated again with Zod.
+   - We first used a forced `submit_grade` tool (`tool_choice: tool`) with
+     `temperature: 0`. The CT-04 real-provider test showed Claude Sonnet 5.5 rejects
+     both with a 400 error, which its migration guide confirms.
+   - Sonnet 5.5 thinks before answering by default. We use `effort: medium` and
+     `max_tokens: 8000` so thinking can't cut the grade off; a refusal or a cut-off
+     reply fails without retrying.
+   - With no `temperature` setting, the same answer can get slightly different grades
+     on different runs. The sample review below should note any instability.
 2. Clamp and snap points in `normalizeGrade` so a bad model response can never
    store a score outside the rubric.
 3. Retry in two layers that never stack (`grader-retry.ts`):
    - the Anthropic SDK retries rate limits, overload, network errors and timeouts
      (`maxRetries: 2`, `timeout: 60s`, so a slow request is cancelled, not abandoned);
-   - our code retries bad model output (refusal, no tool call, invalid payload) up to
+   - our code retries bad model output (no text, not JSON, wrong shape) up to
      3 attempts.
    Setup mistakes such as a wrong API key or model name (400/401/403/404) fail at once.
 4. Persist `model`, `promptVersion` (`GRADER_PROMPT_VERSION`), `latencyMs`, and

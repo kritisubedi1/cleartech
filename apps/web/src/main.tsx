@@ -9,8 +9,11 @@ import { HomePage } from './pages/HomePage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
 import { ConsentPage } from './pages/ConsentPage.tsx';
 import { SessionPage } from './pages/SessionPage.tsx';
+import { SetupPage } from './pages/SetupPage.tsx';
+import { SessionSummaryPage } from './pages/SessionSummaryPage.tsx';
 import { ReportPage } from './pages/ReportPage.tsx';
 import { GraderPage } from './pages/GraderPage.tsx';
+import { GradeAnswerPage } from './pages/GradeAnswerPage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { HowScoringWorksPage } from './pages/HowScoringWorksPage.tsx';
 import { YourDataPage } from './pages/YourDataPage.tsx';
@@ -39,10 +42,26 @@ createRoot(document.getElementById('root')!).render(
               }
             />
             <Route
+              path="setup"
+              element={
+                <RequireAuth>
+                  <SetupPage />
+                </RequireAuth>
+              }
+            />
+            <Route
               path="session/:sessionId"
               element={
                 <RequireAuth>
                   <SessionPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="session/:sessionId/summary"
+              element={
+                <RequireAuth>
+                  <SessionSummaryPage />
                 </RequireAuth>
               }
             />
@@ -54,8 +73,23 @@ createRoot(document.getElementById('root')!).render(
                 </RequireAuth>
               }
             />
-            {/* graders use the admin token, not student login */}
-            <Route path="grader" element={<GraderPage />} />
+            {/* evaluators log in like students; the API only lets GRADER accounts in */}
+            <Route
+              path="grader"
+              element={
+                <RequireAuth>
+                  <GraderPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="grader/:answerId"
+              element={
+                <RequireAuth>
+                  <GradeAnswerPage />
+                </RequireAuth>
+              }
+            />
             <Route
               path="how-scoring-works"
               element={

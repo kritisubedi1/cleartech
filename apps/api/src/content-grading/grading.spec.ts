@@ -67,3 +67,22 @@ describe('normalizeGrade', () => {
     expect(r.totalScore).toBe(2);
   });
 });
+
+describe('GRADE_OUTPUT_SCHEMA', () => {
+  // Structured outputs reject unsupported JSON Schema keywords with a 400, so keep it to the subset
+  it('only uses keywords structured outputs accept', async () => {
+    const { GRADE_OUTPUT_SCHEMA } = await import('./grading-prompt.js');
+    const json = JSON.stringify(GRADE_OUTPUT_SCHEMA);
+    expect(json).not.toMatch(/"(minimum|maximum|multipleOf|minLength|maxLength|pattern)"/);
+    const objects: Array<Record<string, unknown>> = [];
+    const walk = (n: unknown) => {
+      if (!n || typeof n !== 'object') return;
+      const o = n as Record<string, unknown>;
+      if (o.type === 'object') objects.push(o);
+      Object.values(o).forEach(walk);
+    };
+    walk(GRADE_OUTPUT_SCHEMA);
+    expect(objects.length).toBeGreaterThan(1);
+    for (const o of objects) expect(o.additionalProperties).toBe(false);
+  });
+});

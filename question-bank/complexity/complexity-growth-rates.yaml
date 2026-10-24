@@ -1,0 +1,60 @@
+slug: complexity-growth-rates
+track: COMPLEXITY
+title: Comparing asymptotic growth rates
+difficulty: 1
+timeLimitSec: 180
+prompt: >
+  An algorithm takes exactly 3n squared plus 5n plus 7 basic operations on an
+  input of size n. Give its tight asymptotic growth rate and explain which terms
+  can be ignored and why. Order log n, n, n log n and n squared from slowest to
+  fastest growth. Does a better asymptotic growth rate guarantee a faster program
+  for every small input? Explain verbally.
+keyTerms: [asymptotic, dominant term, constant factor, quadratic, logarithmic, Theta]
+author: Yixuan Liu
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 4
+    referenceAnswer: >
+      The tight growth rate is Theta(n squared), since the quadratic term dominates
+      for sufficiently large n. Constant factors such as 3 and lower-order terms
+      such as 5n and 7 do not change that asymptotic class. The order is log n,
+      then n, then n log n, then n squared, for a fixed logarithm base greater
+      than one. Better asymptotic growth need not mean faster execution on every
+      small input, because constants and overhead can dominate there. Saying
+      quadratic or O(n squared) as the intended tight class is acceptable; exact
+      notation pronunciation is not required in a spoken answer.
+    criteria:
+      - key: quadratic-class
+        description: Identifies the tight growth as quadratic, Theta(n squared), or O(n squared) used to describe the tight class.
+        points: 1
+        acceptablePhrasings:
+          - The growth is quadratic, Theta of n squared.
+          - It scales as n squared, so the tight order is O of n squared.
+        commonMisconceptions:
+          - The tight growth is linear because constants are ignored.
+      - key: dominance
+        description: Explains that constant factors do not change the class (0.5) and that lower-order terms are dominated for large n (0.5).
+        points: 1
+        acceptablePhrasings:
+          - Drop the constant multiplier and lower-order terms because the quadratic term dominates as n grows.
+          - Three changes the scale, not the growth class, and 5n plus 7 becomes negligible relative to n squared.
+        commonMisconceptions:
+          - Dropping constants means 3n squared becomes a constant.
+      - key: growth-order
+        description: Orders all four rates as log n, n, n log n, n squared from slowest to fastest growth.
+        points: 1
+        acceptablePhrasings:
+          - Logarithmic grows slowest, followed by linear, linearithmic, and quadratic.
+          - The order is log n, then n, then n times log n, then n squared.
+        commonMisconceptions:
+          - n log n eventually grows faster than n squared.
+      - key: small-inputs
+        description: Says better asymptotic growth does not guarantee faster small-input execution (0.5) and explains constants or overhead (0.5).
+        points: 1
+        acceptablePhrasings:
+          - No; a lower-growth algorithm may have large startup overhead and lose on small inputs.
+          - Constants matter for small n, so better asymptotic scaling does not guarantee a lower runtime there.
+        commonMisconceptions:
+          - A linear algorithm is always faster than a quadratic one for every input size.

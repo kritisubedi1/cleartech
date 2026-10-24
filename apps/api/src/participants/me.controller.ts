@@ -36,14 +36,19 @@ export class MeController {
 }
 
 function toProfile(u: {
+  role: 'PARTICIPANT' | 'GRADER' | 'ADMIN';
+  displayName: string | null;
   participantCode: string | null;
   consentVersion: string | null;
   consentGivenAt: Date | null;
 }): ProfileResponse {
   return {
+    role: u.role,
+    displayName: u.role === 'PARTICIPANT' ? null : u.displayName,
     participantCode: u.participantCode ?? '',
     consentVersion: u.consentVersion,
     consentGivenAt: u.consentGivenAt?.toISOString() ?? null,
-    consentRequired: !hasCurrentConsent(u),
+    // evaluators are research staff, not participants, so the student consent form isn't theirs
+    consentRequired: u.role === 'PARTICIPANT' && !hasCurrentConsent(u),
   };
 }

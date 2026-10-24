@@ -3,7 +3,8 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import { api } from '../lib/api.ts';
 import { useAuth } from '../lib/auth-context.ts';
 import { BrandMark } from './BrandMark.tsx';
-import { BookIcon, MicIcon, ShieldIcon } from './icons.tsx';
+import type { ProfileResponse } from '@cleartech/shared';
+import { BookIcon, ClipboardIcon, MicIcon, ShieldIcon } from './icons.tsx';
 import { Button } from './ui/index.ts';
 
 function Footer() {
@@ -21,15 +22,14 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 
 export function Layout() {
   const { status, logout } = useAuth();
-  const [code, setCode] = useState<string | null>(null);
+  const [profile, setProfile] = useState<ProfileResponse | null>(null);
 
   useEffect(() => {
     if (status !== 'in') return;
-    api.profile().then(
-      (p) => setCode(p.participantCode),
-      () => setCode(null),
-    );
+    api.profile().then(setProfile, () => setProfile(null));
   }, [status]);
+
+  const evaluator = profile !== null && profile.role !== 'PARTICIPANT';
 
   // logged out (login page): no sidebar
   if (status !== 'in')
@@ -51,31 +51,49 @@ export function Layout() {
         Skip to content
       </a>
       <aside className="sidebar">
-        <Link to="/" className="brand">
+        <Link to={evaluator ? '/grader' : '/'} className="brand">
           <BrandMark />
           ClearTech
         </Link>
-        <nav className="side-group" aria-label="Practice">
-          <span className="side-label">Practice</span>
-          <NavLink to="/" end className={linkClass}>
-            <MicIcon />
-            New interview
-          </NavLink>
-        </nav>
-        <nav className="side-group" aria-label="Learn">
-          <span className="side-label">Learn</span>
-          <NavLink to="/how-scoring-works" className={linkClass}>
-            <BookIcon />
-            How scoring works
-          </NavLink>
-          <NavLink to="/your-data" className={linkClass}>
-            <ShieldIcon />
-            Your data
-          </NavLink>
-        </nav>
+        {evaluator ? (
+          <nav className="side-group" aria-label="Grading">
+            <span className="side-label">Grading</span>
+            <NavLink to="/grader" className={linkClass}>
+              <ClipboardIcon />
+              Answers to grade
+            </NavLink>
+          </nav>
+        ) : (
+          <>
+            <nav className="side-group" aria-label="Practice">
+              <span className="side-label">Practice</span>
+              <NavLink to="/" end className={linkClass}>
+                <MicIcon />
+                New interview
+              </NavLink>
+            </nav>
+            <nav className="side-group" aria-label="Learn">
+              <span className="side-label">Learn</span>
+              <NavLink to="/how-scoring-works" className={linkClass}>
+                <BookIcon />
+                How scoring works
+              </NavLink>
+              <NavLink to="/your-data" className={linkClass}>
+                <ShieldIcon />
+                Your data
+              </NavLink>
+            </nav>
+          </>
+        )}
         <div className="side-foot">
-          <span className="muted">Participant code</span>
-          <span className="code">{code ?? '...'}</span>
+          <span className="muted">{evaluator ? 'Evaluator' : 'Participant code'}</span>
+          <span className="code">
+            {profile
+              ? evaluator
+                ? (profile.displayName ?? 'Evaluator')
+                : profile.participantCode
+              : '...'}
+          </span>
           <Button size="sm" onClick={() => void logout()}>
             Log out
           </Button>

@@ -72,6 +72,8 @@ export const AnswerStatusResponseSchema = z.object({
   status: z.enum(ANSWER_STATUSES),
   // set only when FAILED; controlled, participant-safe guidance
   error: z.string().nullable(),
+  // true when the student can safely press "Try again" (temporary failure, material still saved)
+  canRetry: z.boolean(),
 });
 export type AnswerStatusResponse = z.infer<typeof AnswerStatusResponseSchema>;
 
@@ -125,47 +127,39 @@ export const AnswerReportSchema = z.object({
 });
 export type AnswerReport = z.infer<typeof AnswerReportSchema>;
 
-// ---------- Human grading (blinded) ----------
-export const HumanGradeRequestSchema = z.object({
-  graderId: z.string(),
-  notes: z.string().max(2000).optional(),
-  scores: z
-    .array(
-      z.object({
-        criterionKey: z.string(),
-        pointsAwarded: z.number().min(0),
-        comment: z.string().max(1000).optional(),
-      }),
-    )
-    .min(1),
+// ---------- Human grading (blinded, CT-19) ----------
+// Evaluators log in with their MUN email like students do. Their account has the GRADER role,
+// and the grader id always comes from the login session, never from the request body.
+// Nothing in this section ever carries the AI score or another evaluator's score.
+
+// GET /grader/queue
+export const GraderQueueItemSchema = z.object({
+  answerId: z.string(),
+  participantCode: z.string(),
+  questionTitle: z.string(),
+  track: z.enum(TRACKS),
+  submittedAt: z.string(),
 });
-export type HumanGradeRequest = z.infer<typeof HumanGradeRequestSchema>;
+export type GraderQueueItem = z.infer<typeof GraderQueueItemSchema>;
 
-export const HumanGradeResponseSchema = z.object({ id: z.string(), totalScore: z.number() });
-export type HumanGradeResponse = z.infer<typeof HumanGradeResponseSchema>;
-
-export const GraderSummarySchema = z.object({
-  id: z.string(),
-  displayName: z.string().nullable(),
-  email: z.string().nullable(),
-  role: z.enum(['GRADER', 'ADMIN']),
+export const GraderQueueResponseSchema = z.object({
+  graded: z.number().int(),
+  remaining: z.number().int(),
+  items: z.array(GraderQueueItemSchema),
 });
-export type GraderSummary = z.infer<typeof GraderSummarySchema>;
+export type GraderQueueResponse = z.infer<typeof GraderQueueResponseSchema>;
 
-// GET /admin/grading-queue
-export const GradingQueueQuerySchema = z.object({ graderId: z.string().min(1) });
-export type GradingQueueQuery = z.infer<typeof GradingQueueQuerySchema>;
-
-// blinded: no AI score, no other grader's score
-export const GradingQueueItemSchema = z.object({
-  id: z.string(),
+// GET /grader/answers/:id
+export const GraderAnswerSchema = z.object({
+  answerId: z.string(),
+  participantCode: z.string(),
   question: z.object({
-    slug: z.string(),
     title: z.string(),
     prompt: z.string(),
     track: z.enum(TRACKS),
+    keyTerms: z.array(z.string()),
   }),
-  transcript: z.object({ text: z.string() }).nullable(),
+  transcript: z.string(),
   rubric: z.object({
     version: z.number().int(),
     maxScore: z.number(),
@@ -180,13 +174,35 @@ export const GradingQueueItemSchema = z.object({
       }),
     ),
   }),
+  // The transcription check is about the transcript, not the score, so it is shared
+  termAudit: z
+    .object({ missedTerms: z.array(z.string()), notes: z.string().nullable() })
+    .nullable(),
 });
-export type GradingQueueItem = z.infer<typeof GradingQueueItemSchema>;
+export type GraderAnswer = z.infer<typeof GraderAnswerSchema>;
 
+// POST /grader/answers/:id/grade
+export const HumanGradeRequestSchema = z.object({
+  notes: z.string().trim().max(2000).optional(),
+  scores: z
+    .array(
+      z.object({
+        criterionKey: z.string(),
+        pointsAwarded: z.number().min(0).multipleOf(0.5),
+        comment: z.string().trim().max(1000).optional(),
+      }),
+    )
+    .min(1),
+});
+export type HumanGradeRequest = z.infer<typeof HumanGradeRequestSchema>;
+
+export const HumanGradeResponseSchema = z.object({ id: z.string(), totalScore: z.number() });
+export type HumanGradeResponse = z.infer<typeof HumanGradeResponseSchema>;
+
+// POST /grader/answers/:id/term-audit
 export const TermAuditRequestSchema = z.object({
-  missedTerms: z.array(z.string()),
-  notes: z.string().max(2000).optional(),
-  auditedById: z.string().optional(),
+  missedTerms: z.array(z.string().trim().min(1).max(100)).max(50),
+  notes: z.string().trim().max(2000).optional(),
 });
 export type TermAuditRequest = z.infer<typeof TermAuditRequestSchema>;
 

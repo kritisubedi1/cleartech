@@ -11,6 +11,7 @@ import { CONSENT_VERSION } from '@cleartech/shared';
 import { AppModule } from '../src/app.module.js';
 import { MAILER, type Mailer } from '../src/auth/mailer.js';
 import { env } from '../src/config/env.js';
+import { PrismaService } from '../src/prisma/prisma.service.js';
 
 const sentCodes: string[] = [];
 const captureMailer: Mailer = {
@@ -104,6 +105,76 @@ describe('ClearTech flow (e2e)', () => {
     expect(report.body.content.maxScore).toBeGreaterThan(0);
     expect(report.body.delivery.fillerCount).toBeGreaterThan(0);
     expect(Object.keys(report.body.delivery).some((k) => /score/i.test(k))).toBe(false);
+  });
+
+  // ---- CT-19: blind evaluator screen ----
+
+  async function evaluator() {
+    const agent = await student();
+    const code = (await agent.get('/me').expect(200)).body.participantCode as string;
+    // what `npm run grader:add` does, minus the email lookup
+    await app.get(PrismaService).user.update({
+      where: { participantCode: code },
+      data: { role: 'GRADER', displayName: `Grader ${code}`, participantCode: null },
+    });
+    return agent;
+  }
+
+  async function completedAnswer() {
+    const s = await student();
+    const { sessionId, questionId } = await newSession(s);
+    const answerId = (await upload(s, sessionId, questionId).expect(201)).body.answerId as string;
+    let status = 'UPLOADED';
+    for (let i = 0; i < 50 && status !== 'COMPLETE'; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      status = (await s.get(`/answers/${answerId}/status`)).body.status;
+    }
+    expect(status).toBe('COMPLETE');
+    return { student: s, answerId };
+  }
+
+  it('two evaluators grade the same answer independently, without seeing any score', async () => {
+    const { student: s, answerId } = await completedAnswer();
+    const a = await evaluator();
+    const b = await evaluator();
+
+    await s.get('/grader/queue').expect(403); // students can't open the evaluator screen
+    const me = (await a.get('/me').expect(200)).body;
+    expect(me).toMatchObject({ role: 'GRADER', consentRequired: false });
+
+    const queue = (await a.get('/grader/queue').expect(200)).body;
+    const item = queue.items.find((i: { answerId: string }) => i.answerId === answerId);
+    expect(item.participantCode).toMatch(/^P\d+$/);
+
+    const detail = (await a.get(`/grader/answers/${answerId}`).expect(200)).body;
+    expect(detail.transcript.length).toBeGreaterThan(0);
+    expect(detail.rubric.criteria.length).toBeGreaterThan(0);
+    // blind: no AI score and no other evaluator's score anywhere in what the screen receives
+    expect(JSON.stringify([queue, detail])).not.toMatch(/pointsAwarded|totalScore|"content"/);
+
+    const full = detail.rubric.criteria.map((c: { key: string; points: number }) => ({
+      criterionKey: c.key,
+      pointsAwarded: c.points,
+    }));
+    await a.post(`/grader/answers/${answerId}/grade`).send({ scores: full }).expect(201);
+    const again = await a.post(`/grader/answers/${answerId}/grade`).send({ scores: full }).expect(409);
+    expect(again.body.error.code).toBe('ALREADY_GRADED');
+    await a.get(`/grader/answers/${answerId}`).expect(409);
+    const after = (await a.get('/grader/queue').expect(200)).body;
+    expect(after.items.some((i: { answerId: string }) => i.answerId === answerId)).toBe(false);
+    expect(after.graded).toBe(queue.graded + 1);
+
+    // B still has it, and still can't see A's grade
+    const bDetail = (await b.get(`/grader/answers/${answerId}`).expect(200)).body;
+    expect(JSON.stringify(bDetail)).not.toMatch(/pointsAwarded|totalScore/);
+    const zero = full.map((x: { criterionKey: string }) => ({ ...x, pointsAwarded: 0 }));
+    await b.post(`/grader/answers/${answerId}/grade`).send({ scores: zero }).expect(201);
+
+    const audit = await a
+      .post(`/grader/answers/${answerId}/term-audit`)
+      .send({ missedTerms: ['hare'], notes: 'heard "hair"' })
+      .expect(201);
+    expect(audit.body.missedTerms).toEqual(['hare']);
   });
 
   // ---- CT-08 ----

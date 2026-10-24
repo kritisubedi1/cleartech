@@ -1,0 +1,54 @@
+slug: dsa-hash-table-collisions
+track: DSA
+title: Hash tables and collisions
+difficulty: 2
+timeLimitSec: 180
+prompt: >
+  How does a hash table work? What is a collision, how can it be handled, and what is
+  the time complexity of lookups?
+keyTerms: [hash table, hash function, bucket, collision, chaining, open addressing, load factor, resize]
+author: Kriti Subedi
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 6
+    referenceAnswer: >
+      A hash table stores key-value pairs in an array of buckets. A hash function turns the
+      key into a number, which is mapped to an array index, so you can go straight to the
+      right bucket. A collision is when two different keys map to the same index. With
+      separate chaining, each bucket holds a list of entries; with open addressing, you probe
+      for the next free slot, for example linear probing. Lookups, inserts and deletes are
+      O(1) on average if the hash spreads keys well and the load factor is kept low by
+      resizing and rehashing when the table gets too full. The worst case is O(n), when many
+      keys collide into the same bucket.
+    criteria:
+      - key: hashing
+        description: A hash function maps the key to an array index (bucket) so the value can be found directly
+        points: 2
+        acceptablePhrasings:
+          - the key goes through a hash function, which gives an index into an array
+          - you compute the hash of the key, take it mod the array size, and that's the bucket
+        commonMisconceptions:
+          - a hash table keeps keys in sorted order
+          - the hash table searches through every key to find a match
+      - key: collisions
+        description: Defines a collision and gives a handling method (separate chaining or open addressing/probing)
+        points: 2
+        acceptablePhrasings:
+          - a collision is two keys landing in the same bucket, and chaining keeps a linked list there
+          - with open addressing you probe for the next empty slot
+        commonMisconceptions:
+          - a good hash function means collisions never happen
+          - the new value just overwrites the old one when keys collide
+      - key: complexity
+        description: >
+          Average O(1), worst case O(n); keeps it fast by managing the load factor and resizing.
+          A worst case of O(log n) is also correct if they explain tree buckets (like Java 8 HashMap).
+        points: 2
+        acceptablePhrasings:
+          - lookups are O of one on average but O of n in the worst case if everything collides
+          - when the load factor gets too high, the table resizes and rehashes to stay fast
+        commonMisconceptions:
+          - lookups are always O of one with no exceptions
+          - lookups are O of log n on average, like a binary search tree
