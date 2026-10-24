@@ -10,8 +10,8 @@ keyTerms: [open/closed principle, open for extension, closed for modification, S
 author: Swapnali Subhash Kudale
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Kriti Subedi
     maxScore: 10
     referenceAnswer: >
       The Open/Closed Principle says classes should be open to extension but closed to

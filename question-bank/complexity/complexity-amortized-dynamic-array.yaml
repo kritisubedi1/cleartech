@@ -11,8 +11,8 @@ keyTerms: [dynamic array, amortized analysis, aggregate method, potential method
 author: Swapnali Subhash Kudale
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Kriti Subedi
     maxScore: 10
     referenceAnswer: >
       A single append that hits capacity allocates a larger array and copies all n elements,
