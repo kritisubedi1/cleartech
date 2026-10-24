@@ -11,8 +11,8 @@ keyTerms: [stack, queue, LIFO, FIFO, push, pop, enqueue, dequeue]
 author: Yixuan Liu
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Swapnali Subhash Kudale
     maxScore: 4
     referenceAnswer: >
       A stack is last in, first out. Push adds to the top and pop removes from

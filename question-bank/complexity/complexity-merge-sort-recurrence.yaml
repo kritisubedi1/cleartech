@@ -14,8 +14,8 @@ keyTerms: [merge sort, recurrence, recursion tree, halving, level, n log n, subp
 author: Yixuan Liu
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Swapnali Subhash Kudale
     maxScore: 6
     referenceAnswer: >
       T(n) = 2T(n/2) + Theta(n), with T(1) = Theta(1). At depth d there are

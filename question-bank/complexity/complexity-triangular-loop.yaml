@@ -14,8 +14,8 @@ keyTerms: [nested loop, arithmetic series, triangular number, quadratic, iterati
 author: Yixuan Liu
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Swapnali Subhash Kudale
     maxScore: 4
     referenceAnswer: >
       The inner operation count is 1 + 2 + ... + n = n(n + 1)/2. This is

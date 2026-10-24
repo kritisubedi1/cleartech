@@ -12,8 +12,8 @@ keyTerms: [sorted array, merge, two pointers, nondecreasing, duplicates, output 
 author: Yixuan Liu
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Swapnali Subhash Kudale
     maxScore: 4
     referenceAnswer: >
       Keep one index at the first unconsumed element of each input. Compare those

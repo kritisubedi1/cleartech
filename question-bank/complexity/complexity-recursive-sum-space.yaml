@@ -14,8 +14,8 @@ keyTerms: [recursion, call stack, stack frame, recursion depth, auxiliary space,
 author: Yixuan Liu
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Swapnali Subhash Kudale
     maxScore: 4
     referenceAnswer: >
       The recursive method takes Theta(n) time because it visits each element once
