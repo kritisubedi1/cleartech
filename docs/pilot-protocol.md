@@ -1,6 +1,7 @@
 # ClearTech Pilot Protocol
 
-**Status:** Draft for team review — **do not recruit participants or collect pilot data until ethics is confirmed with Dr. Wang** (depends on GitHub issue #4 / ICEHR–TCPS confirmation).  
+**Status:** Draft for team review — **do not recruit or collect pilot data until consent text is approved and the single-participant deletion tool is available on the pilot build.**  
+**Ethics (confirmed with Dr. Wang):** This is a **course project**. A **separate ICEHR application is not required.** Follow the course/supervisor guidance, keep consent clear, and handle data as in `docs/data-retention.md`.  
 **Owners:** Swapnali (recruitment & logistics), whole team (review & facilitation)  
 **Related:** `docs/data-retention.md`, `docs/login-backup-plan.md`, `apps/web/src/pages/ConsentPage.tsx`
 
@@ -17,9 +18,10 @@ This document is the single script for running every pilot session the same way.
 
 **Definition of done for this task (logistics):**
 
-- [ ] At least **12** participant slots confirmed (only after ethics OK)
+- [ ] At least **12** participant slots confirmed (after consent text approved)
 - [ ] Whole team has reviewed this protocol
-- [ ] Information sheet + consent text approved (Dr. Wang / ethics path)
+- [ ] Information sheet + consent text approved by Dr. Wang
+- [ ] Single-participant deletion available on the pilot machine (withdrawal path)
 
 ---
 
@@ -28,7 +30,7 @@ This document is the single script for running every pilot session the same way.
 | Role | Who | Responsibilities |
 |---|---|---|
 | **Facilitator** | One team member | Greets participant, reads script, assigns track, watches the session |
-| **Operator** | Second team member | Watches API/web, login codes, retries failed answers, session log |
+| **Operator** | Second team member | Watches API/web, login codes, helps if “Try again” fails, runs withdrawal deletion if needed, session log |
 | **On call** | Third member (optional) | Backup if something breaks |
 
 Never leave a participant alone with a failing system and no facilitator.
@@ -119,7 +121,7 @@ Hand them the **information sheet** (Section 10 / printed copy) if they want pap
 
 > Your results are stored under an anonymous code, not your name. You will answer questions on **[track label]**.  
 > For each question: read it, then record your answer. You can re-record before submitting if the UI allows it. When you submit, please wait until processing finishes before the next question.  
-> If something fails, tell me — we will retry or skip according to our protocol. Ready?
+> If processing fails, the screen may offer **Try again** — press that first. If it still fails or there is no Try again button, tell me and we will skip or reschedule. Ready?
 
 ### 5.3 Closing
 
@@ -149,7 +151,8 @@ Hand them the **information sheet** (Section 10 / printed copy) if they want pap
 | Login code email not received (5+ min) | Use `docs/login-backup-plan.md`: read code from API terminal; note it in the session log |
 | Mic permission denied | Help them allow the mic; refresh; try Chrome/Edge |
 | Upload fails / network error | Retry once; if still failing, switch network or reschedule |
-| Answer status `FAILED` | Operator retries via the failed-answer recovery flow (CT-09); if still failing after one retry, skip that question and continue |
+| Answer status `FAILED` (temporary) | **Student presses Try again** on screen (student-initiated retry from PR #64 / CT-17). Do not ask the operator to reprocess first. If Try again fails once more, skip that question, note it in the log, and continue |
+| Answer `FAILED` with no Try again (permanent failure) | Ask them to **record again** for that question if time allows; otherwise skip and continue. Operator/admin retry is only a last resort for recoverable backend cases |
 | API or DB down | Stop the session; do **not** collect answers another way; reschedule |
 | Participant upset / wants to leave | Stop immediately; follow withdrawal (Section 8) |
 | Wrong track selected | Do not continue; end session and reschedule with correct track if data was already saved — note in log |
@@ -160,18 +163,24 @@ Never invent scores or paste transcripts by hand into the database during the pi
 
 ## 8. Withdrawal and data handling
 
+### Pilot prerequisite: delete one participant
+
+As of the first protocol draft, **the app could not delete a single participant’s research data**. That capability is required before the first real pilot session (team work in progress, e.g. `feat/delete-participant` / participant withdrawal script).
+
+**Do not run a real pilot session until** the operator can delete one participant by code (or linked login) on the pilot machine, and the steps are written in `docs/data-retention.md`.
+
 ### Withdrawal during the session
 
 1. Stop recording / stop the session immediately.  
 2. Thank them; no pressure to continue.  
 3. Ask: “Do you want us to delete the answers already collected in this session?”  
-4. If yes: operator deletes that participant’s research rows (and notes withdrawal). Facilitator confirms verbally.  
+4. If yes: operator runs the **single-participant deletion** tool for that participant code (once available), then confirms verbally.  
 5. Record withdrawal in the session log (code + time + deleted yes/no). **Do not** put the person’s name in git.
 
 ### Withdrawal after the session (before login purge)
 
 - Participant contacts the team (email on the info sheet).  
-- Team finds their participant code via the login link and deletes research data as agreed in `docs/data-retention.md`.  
+- Team finds their participant code via the login link and runs the same **single-participant deletion** path.  
 - After login data is purged (≤30 days after final report, no later than **31 Dec 2026**), individual deletion by identity is no longer possible — this must stay clear on the consent / info sheet.
 
 ### Data handling summary (facilitator must know this)
@@ -190,7 +199,7 @@ Details: `docs/data-retention.md`. Third-party processors: AssemblyAI (STT), Ant
 
 ## 9. Recruitment and scheduling
 
-**Gate:** Only start recruitment after issue **#4** (ethics confirmation with Dr. Wang) is done and this protocol + consent text are approved.
+**Gate:** Dr. Wang confirmed **no separate ICEHR application** is needed for this course project. Start recruitment only after: (1) this protocol is team-approved, (2) consent / info sheet wording is approved by Dr. Wang, and (3) **single-participant deletion** works on the pilot build.
 
 ### Who to recruit
 
@@ -198,14 +207,14 @@ Details: `docs/data-retention.md`. Third-party processors: AssemblyAI (STT), Ant
 - Target **10–15** people; **≥12 confirmed slots** for DoD  
 - Voluntary; no course credit pressure  
 
-### Suggested outreach (edit after ethics OK)
+### Suggested outreach (edit after consent text approved)
 
 Subject: `Invitation: 30–40 min ClearTech interview practice pilot (MUN Capstone)`
 
 > Hi,  
 > We are the ENGI 9837 ClearTech capstone team (Kriti Subedi, Swapnali Kudale, Yixuan Liu), supervised by Dr. Jingrong Wang.  
-> We are running a short pilot of a technical interview practice tool. You would answer a few spoken CS/SE questions on a laptop mic (about 30–40 minutes). Participation is voluntary and unrelated to course grades.  
-> Data is stored under an anonymous code; details are in our information sheet.  
+> We are running a short course-project pilot of a technical interview practice tool. You would answer a few spoken CS/SE questions on a laptop mic (about 30–40 minutes). Participation is voluntary and unrelated to course grades.  
+> Data is stored under an anonymous code; details are in our information sheet. You can stop at any time and ask us to remove your session data.  
 > If you are interested, reply with 2–3 time windows that work for you.  
 > Thanks,  
 > ClearTech team
@@ -260,7 +269,7 @@ Little risk beyond normal interview practice. Benefit: practice explaining techn
 You may refuse or stop at any time without penalty. To withdraw and request deletion of your session data, ask the facilitator during the session or contact the team before login data is deleted at the end of the project (see data retention). After that date we cannot link results back to you.
 
 **Ethics**  
-*(Placeholder — replace with ICEHR / course-based ethics statement once issue #4 is resolved with Dr. Wang.)*
+This pilot is part of the ENGI 9837 Software Engineering Capstone course project under Dr. Jingrong Wang. Per the supervisor, a **separate ICEHR application is not required**. Participation is voluntary; data are stored under an anonymous participant code.
 
 ---
 
@@ -271,13 +280,13 @@ Version constant: `CONSENT_VERSION` = `2026-10-v1` in `packages/shared/src/conse
 
 Current on-screen points (summary):
 
-1. Capstone pilot under Dr. Wang’s supervision.  
+1. Capstone course-project pilot under Dr. Wang’s supervision (no separate ICEHR filing required).  
 2. Spoken answers recorded; audio → text then audio deleted; text, scores, timing kept.  
 3. Processors: AssemblyAI, Anthropic Claude; possible human grading.  
 4. Identified only by anonymous participant code; email for login only, not stored readable.  
-5. Voluntary; stop anytime; ask facilitator to remove answers.
+5. Voluntary; stop anytime; ask facilitator to remove answers (requires single-participant deletion on the pilot build).
 
-**Before pilot:** Dr. Wang (and ethics path from #4) must OK this text. If wording changes, bump `CONSENT_VERSION`.
+**Before pilot:** Dr. Wang must OK this text. If wording changes, bump `CONSENT_VERSION`. Align the consent screen with the course-project ethics wording above when you bump the version.
 
 ---
 
@@ -288,10 +297,11 @@ Before marking this issue done:
 - [ ] Kriti reviewed this protocol  
 - [ ] Swapnali reviewed this protocol  
 - [ ] Yixuan reviewed this protocol  
-- [ ] Ethics / Dr. Wang confirmation recorded (link or note from issue #4)  
+- [ ] Dr. Wang: no separate ICEHR needed (course project) — recorded  
 - [ ] Consent + info sheet wording match and are approved  
-- [ ] Dry run: one team member does a full fake-or-real session using this script  
-- [ ] ≥12 slots confirmed on the offline schedule (after ethics OK)
+- [ ] Single-participant deletion tool merged and tested on the pilot machine  
+- [ ] Dry run: one team member does a full fake-or-real session using this script (including student **Try again**)  
+- [ ] ≥12 slots confirmed on the offline schedule (after consent approved)
 
 ---
 
@@ -300,3 +310,4 @@ Before marking this issue done:
 | Date | Change |
 |---|---|
 | 2026-10-18 | Initial draft for team review (pilot logistics issue) |
+| 2026-10-24 | Review fixes: course-project ethics (no ICEHR), pilot blocked until single-participant delete exists, student **Try again** for failed answers (PR #64) |
