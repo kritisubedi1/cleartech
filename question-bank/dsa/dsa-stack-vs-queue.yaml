@@ -1,0 +1,57 @@
+slug: dsa-stack-vs-queue
+track: DSA
+title: Stacks and queues
+difficulty: 1
+timeLimitSec: 180
+prompt: >
+  Explain how a stack and a queue differ. If A, B and C are added in that order
+  to each initially empty structure, in what order are they removed? Give one
+  practical use case for each and explain why its removal order fits that use.
+keyTerms: [stack, queue, LIFO, FIFO, push, pop, enqueue, dequeue]
+author: Yixuan Liu
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 4
+    referenceAnswer: >
+      A stack is last in, first out. Push adds to the top and pop removes from
+      the top, so the removal order is C, B, A. A queue is first in, first out.
+      Enqueue adds at the back and dequeue removes from the front, giving A, B, C.
+      A stack fits an undo history because the most recent action is undone first.
+      A queue fits a simple first-come-first-served job buffer because earlier
+      arrivals are processed first. Other examples earn credit if their ordering
+      requirement is explained correctly.
+    criteria:
+      - key: stack-order
+        description: Explains LIFO and gives removal order C, B, A; 0.5 points for each.
+        points: 1
+        acceptablePhrasings:
+          - A stack removes the newest item first, so C then B then A.
+          - Last in, first out means the three stack pops return C, B, A.
+        commonMisconceptions:
+          - A stack removes the oldest item first.
+      - key: queue-order
+        description: Explains FIFO and gives removal order A, B, C; 0.5 points for each.
+        points: 1
+        acceptablePhrasings:
+          - A queue removes the oldest item first, giving A then B then C.
+          - First in, first out means the three dequeues return A, B, C.
+        commonMisconceptions:
+          - A regular FIFO queue automatically removes the highest-priority item first.
+      - key: stack-use
+        description: Gives a valid stack use case and explains its LIFO requirement; 0.5 for the example and 0.5 for the explanation.
+        points: 1
+        acceptablePhrasings:
+          - Undo history uses a stack because the latest action is reversed first.
+          - Nested function calls use a call stack because the most recent active call returns first.
+        commonMisconceptions:
+          - A stack guarantees first-come-first-served processing.
+      - key: queue-use
+        description: Gives a valid FIFO queue use case and explains its arrival-order requirement; 0.5 for the example and 0.5 for the explanation.
+        points: 1
+        acceptablePhrasings:
+          - A first-come-first-served job buffer uses a queue so earlier jobs leave first.
+          - A simple ticket line uses a queue to serve people in arrival order.
+        commonMisconceptions:
+          - A FIFO queue is suitable for undoing the most recent action first.

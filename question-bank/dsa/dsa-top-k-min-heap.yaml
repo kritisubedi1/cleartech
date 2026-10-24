@@ -1,0 +1,64 @@
+slug: dsa-top-k-min-heap
+track: DSA
+title: Keeping the largest K values in a stream
+difficulty: 3
+timeLimitSec: 240
+prompt: >
+  A stream contains n numbers and cannot be reread. Given 1 <= k <= n, explain
+  how to keep the largest k values seen so far using a heap and O(k) storage.
+  Duplicates count as separate values, and the final result need not be sorted.
+  Describe initialization, each update, why the method works, and its time and
+  space complexity, including the case k = 1. No code is required.
+keyTerms: [min-heap, top k, stream, heap root, replacement, duplicates, logarithmic]
+author: Yixuan Liu
+rubrics:
+  - version: 1
+    status: DRAFT
+    reviewer: null
+    maxScore: 6
+    referenceAnswer: >
+      Maintain a min-heap containing up to k values. Insert the first k numbers,
+      or buffer them and build a heap. Once full, the root is the smallest retained
+      value. For a new number larger than the root, replace the root and restore
+      the heap; otherwise discard the new number. Equal values may be discarded
+      when full because replacing an equal boundary value leaves the same top-k
+      multiset of values. Duplicates already retained are not deduplicated. The
+      heap contains the largest k values of each processed prefix after it fills:
+      a value no greater than the root cannot improve them; a larger value replaces
+      their minimum. Each update costs at most O(log k) for k >= 2, giving
+      O(n log k) total time and O(k) space. For k = 1, keep the running maximum
+      in O(n) time and O(1) space. O(n log(k + 1)) is a valid unified time bound.
+    criteria:
+      - key: heap-choice
+        description: Uses a min-heap of at most k retained values and identifies its root as their minimum; 0.5 points for each.
+        points: 1
+        acceptablePhrasings:
+          - Keep k candidates in a min-heap so the weakest retained value is at the root.
+          - A bounded min-priority queue exposes the smallest of the current top k.
+        commonMisconceptions:
+          - A max-heap root directly exposes the smallest retained candidate.
+      - key: updates
+        description: Gives 0.5 each for filling up to k, replacing the root and restoring heap order for a larger value, rejecting smaller values, and preserving duplicate multiplicity with a valid tie policy.
+        points: 2
+        acceptablePhrasings:
+          - Fill the heap, then replace its minimum only for a larger incoming value; ignore smaller or equal boundary values without deduplicating the heap.
+          - Insert until size k; afterwards keep a larger arrival by removing the minimum and inserting it, and discard other arrivals while retaining duplicate occurrences already selected.
+        commonMisconceptions:
+          - Store only distinct values even though duplicates count separately.
+          - Replace the root for every arrival, including smaller values.
+      - key: correctness
+        description: States the top-k prefix invariant (1 point) and explains why discarding values no larger than the minimum or replacing that minimum with a larger value preserves it (0.5 each).
+        points: 2
+        acceptablePhrasings:
+          - After each prefix the heap holds its largest k values; a smaller arrival cannot improve them, and a larger arrival replaces exactly their smallest member.
+          - The retained minimum is the cutoff; values below it cannot enter the top k, while values above it displace that cutoff, preserving the top-k invariant.
+        commonMisconceptions:
+          - The heap array is fully sorted, which is why the algorithm is correct.
+      - key: complexity
+        description: Gives O(n log k) time for k >= 2 and O(n) for k = 1, or O(n log(k + 1)) uniformly (0.5), and O(k) storage (0.5).
+        points: 1
+        acceptablePhrasings:
+          - Heap updates give O(n log k) time for k at least two and O(k) memory; k equal to one is a linear scan for a maximum.
+          - The unified bound is O(n log(k + 1)) time and O(k) space, including the running-maximum case.
+        commonMisconceptions:
+          - O(n log 1) means the algorithm does zero work when k is one.
