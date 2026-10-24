@@ -13,8 +13,8 @@ keyTerms: [asymptotic, dominant term, constant factor, quadratic, logarithmic, T
 author: Yixuan Liu
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Swapnali Subhash Kudale
     maxScore: 4
     referenceAnswer: >
       The tight growth rate is Theta(n squared), since the quadratic term dominates

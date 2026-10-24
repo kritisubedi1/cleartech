@@ -13,8 +13,8 @@ keyTerms: [min-heap, top k, stream, heap root, replacement, duplicates, logarith
 author: Yixuan Liu
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Swapnali Subhash Kudale
     maxScore: 6
     referenceAnswer: >
       Maintain a min-heap containing up to k values. Insert the first k numbers,
