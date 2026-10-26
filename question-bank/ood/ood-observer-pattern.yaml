@@ -9,8 +9,8 @@ keyTerms: [observer pattern, subject, observer, one-to-many, notify, register, s
 author: Swapnali Subhash Kudale
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Kriti Subedi
     maxScore: 10
     referenceAnswer: >
       Observer defines a one-to-many dependency between a Subject and its Observers. The

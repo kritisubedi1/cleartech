@@ -10,8 +10,8 @@ keyTerms: [interface, abstract class, contract, abstract method, default method,
 author: Swapnali Subhash Kudale
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Kriti Subedi
     maxScore: 10
     referenceAnswer: >
       An abstract class is a partially implemented base that can hold fields, constructors, and
