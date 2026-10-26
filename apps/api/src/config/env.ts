@@ -63,10 +63,20 @@ export const EnvSchema = z
     USE_FAKE_GRADING: e.USE_FAKE_GRADING ?? e.USE_FAKE_PROVIDERS,
   }))
   .superRefine((e, ctx) => {
-    if (e.NODE_ENV === 'production' && (!e.AUTH_SECRET || e.AUTH_SECRET.length < 32))
+    // with real APIs on (like in the pilot) we handle real data, so no dev defaults
+    const realData =
+      e.NODE_ENV === 'production' || !e.USE_FAKE_TRANSCRIPTION || !e.USE_FAKE_GRADING;
+    if (realData && (!e.AUTH_SECRET || e.AUTH_SECRET.length < 32))
       ctx.addIssue({
         code: 'custom',
-        message: 'AUTH_SECRET (32+ characters) is required in production',
+        message:
+          'AUTH_SECRET must be at least 32 characters when real APIs are on. Make one with: openssl rand -hex 32',
+      });
+    if (realData && (e.ADMIN_TOKEN.length < 24 || e.ADMIN_TOKEN === 'change-me'))
+      ctx.addIssue({
+        code: 'custom',
+        message:
+          'ADMIN_TOKEN must be at least 24 random characters when real APIs are on. Make one with: openssl rand -hex 24',
       });
     if (!e.USE_FAKE_TRANSCRIPTION && !e.ASSEMBLYAI_API_KEY?.trim())
       ctx.addIssue({
