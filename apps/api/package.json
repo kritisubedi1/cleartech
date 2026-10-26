@@ -30,6 +30,7 @@
     "privacy:delete-logins": "tsx prisma/delete-login-data.ts",
     "privacy:delete-participant": "tsx prisma/delete-participant.ts",
     "grade:samples": "tsx src/content-grading/grade-samples.ts",
+    "grade:consistency": "tsx src/content-grading/grade-consistency.ts",
     "grader:add": "tsx prisma/add-grader.ts"
   },
   "dependencies": {
