@@ -5,10 +5,12 @@ import { FakeTranscriptionProvider } from './fake.provider.js';
 import { TranscriptionService } from './transcription.service.js';
 import { TRANSCRIPTION_PROVIDER } from './transcription.types.js';
 import { AudioRetentionService } from './audio-retention.service.js';
+import { ProviderCleanupService } from './provider-cleanup.service.js';
 
 @Module({
   providers: [
     AudioRetentionService,
+    ProviderCleanupService,
     TranscriptionService,
     {
       provide: TRANSCRIPTION_PROVIDER,

@@ -15,4 +15,8 @@ export class FakeTranscriptionProvider implements TranscriptionProvider {
     });
     return { providerJobId: 'fake', text, words, confidence: 0.95, durationMs: t };
   }
+
+  async deleteJob(): Promise<void> {
+    // nothing is hosted anywhere
+  }
 }

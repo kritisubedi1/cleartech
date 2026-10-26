@@ -130,6 +130,11 @@ describe('ClearTech flow (e2e)', () => {
       status = (await s.get(`/answers/${answerId}/status`)).body.status;
     }
     expect(status).toBe('COMPLETE');
+    // once our transcript is saved, the provider's hosted copy is deleted
+    const transcript = await app
+      .get(PrismaService)
+      .transcript.findUniqueOrThrow({ where: { answerId } });
+    expect(transcript.providerDeletedAt).not.toBeNull();
     return { student: s, answerId };
   }
 
@@ -157,7 +162,10 @@ describe('ClearTech flow (e2e)', () => {
       pointsAwarded: c.points,
     }));
     await a.post(`/grader/answers/${answerId}/grade`).send({ scores: full }).expect(201);
-    const again = await a.post(`/grader/answers/${answerId}/grade`).send({ scores: full }).expect(409);
+    const again = await a
+      .post(`/grader/answers/${answerId}/grade`)
+      .send({ scores: full })
+      .expect(409);
     expect(again.body.error.code).toBe('ALREADY_GRADED');
     await a.get(`/grader/answers/${answerId}`).expect(409);
     const after = (await a.get('/grader/queue').expect(200)).body;
