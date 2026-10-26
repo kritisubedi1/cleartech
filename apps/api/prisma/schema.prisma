@@ -231,6 +231,8 @@ model Transcript {
   confidence    Float?
   languageCode  String   @default("en")
   createdAt     DateTime @default(now())
+  /// When the provider's hosted copy (job and uploaded audio) was deleted; NULL = still pending
+  providerDeletedAt DateTime?
 
   answer Answer @relation(fields: [answerId], references: [id], onDelete: Cascade)
 

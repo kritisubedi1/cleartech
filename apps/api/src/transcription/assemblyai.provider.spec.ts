@@ -79,6 +79,46 @@ describe('AssemblyAI REST provider (mocked transport, no API credits)', () => {
     }
   });
 
+  describe('deleteJob', () => {
+    it('sends an authorized DELETE for the job', async () => {
+      const transport = vi.fn<typeof fetch>().mockResolvedValue(json({ id: 'job-1' }));
+      await new AssemblyAiProvider(options, transport).deleteJob('job-1');
+      expect(transport).toHaveBeenCalledTimes(1);
+      const [url, init] = transport.mock.calls[0];
+      expect(url).toBe('https://api.assemblyai.com/v2/transcript/job-1');
+      expect(init).toMatchObject({ method: 'DELETE', headers: { Authorization: 'test-only' } });
+    });
+
+    it('treats an already deleted job as done', async () => {
+      const transport = vi.fn<typeof fetch>().mockResolvedValue(json({}, 404));
+      await expect(new AssemblyAiProvider(options, transport).deleteJob('job-1')).resolves.toBe(
+        undefined,
+      );
+    });
+
+    it('retries a temporary server error', async () => {
+      vi.useFakeTimers();
+      const transport = vi
+        .fn<typeof fetch>()
+        .mockResolvedValueOnce(json({}, 503, { 'retry-after': '1' }))
+        .mockResolvedValueOnce(json({ id: 'job-1' }));
+      const done = new AssemblyAiProvider(options, transport).deleteJob('job-1');
+      await vi.advanceTimersByTimeAsync(1500);
+      await done;
+      expect(transport).toHaveBeenCalledTimes(2);
+    });
+
+    it('reports a rejected delete without leaking the provider response', async () => {
+      const transport = vi.fn<typeof fetch>().mockResolvedValue(json({ error: 'secret' }, 401));
+      await expect(
+        new AssemblyAiProvider(options, transport).deleteJob('job-1'),
+      ).rejects.toMatchObject({
+        code: 'TRANSCRIPTION_UNAVAILABLE',
+        message: 'AssemblyAI HTTP 401',
+      });
+    });
+  });
+
   it('resumes an existing job without uploading or submitting again', async () => {
     const transport = vi.fn<typeof fetch>().mockResolvedValue(json(completed));
     await new AssemblyAiProvider(options, transport).transcribe(input());

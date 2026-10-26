@@ -6,8 +6,15 @@
 import { config as loadDotenv } from 'dotenv';
 import { resolve } from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { env } from '../src/config/env.js';
 import { PrismaClient } from '../src/generated/prisma/client.js';
-import { deleteParticipant } from '../src/participants/delete-participant.js';
+import {
+  deleteParticipant,
+  type DeleteParticipantResult,
+} from '../src/participants/delete-participant.js';
+import { AssemblyAiProvider } from '../src/transcription/assemblyai.provider.js';
+import { FakeTranscriptionProvider } from '../src/transcription/fake.provider.js';
+import { TranscriptionError } from '../src/transcription/transcription-error.js';
 
 loadDotenv({
   path: [resolve(import.meta.dirname, '../.env'), resolve(import.meta.dirname, '../../../.env')],
@@ -24,16 +31,29 @@ if (!code || !/^P\d+$/.test(code)) {
   process.exit(1);
 }
 
+const config = env();
 const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
+  adapter: new PrismaPg({ connectionString: config.DATABASE_URL }),
 });
-const result = await deleteParticipant(prisma, code, {
-  confirm: process.argv.includes('--yes'),
-  audioRoot: process.env.AUDIO_STORAGE_DIR ?? './storage/audio',
-});
+const provider = config.USE_FAKE_TRANSCRIPTION
+  ? new FakeTranscriptionProvider()
+  : new AssemblyAiProvider();
+let result: DeleteParticipantResult;
+try {
+  result = await deleteParticipant(prisma, code, {
+    confirm: process.argv.includes('--yes'),
+    audioRoot: config.AUDIO_STORAGE_DIR,
+    deleteProviderCopy: (jobId) => provider.deleteJob(jobId),
+  });
+} catch (e) {
+  if (!(e instanceof TranscriptionError)) throw e;
+  console.log('Could not delete a copy held by AssemblyAI. Nothing was deleted; try again later.');
+  await prisma.$disconnect();
+  process.exit(1);
+}
 await prisma.$disconnect();
 
-const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 switch (result.status) {
   case 'NOT_FOUND':
     console.log(`No participant with code ${code}. Nothing was deleted.`);
@@ -42,7 +62,7 @@ switch (result.status) {
     console.log(`${code} is a ${result.role}, not a participant. Nothing was deleted.`);
     process.exit(1);
   default: {
-    const summary = `${count(result.sessions, 'session')}, ${count(result.answers, 'answer')}, ${count(result.audioFiles, 'audio file')}`;
+    const summary = `${count(result.sessions, 'session')}, ${count(result.answers, 'answer')}, ${count(result.audioFiles, 'audio file')}, ${count(result.providerCopies, 'AssemblyAI copy', 'AssemblyAI copies')}`;
     if (result.status === 'PREVIEW') {
       console.log(`${code} has ${summary}.`);
       console.log('Run again with --yes to delete them, with their transcripts, grades and login.');

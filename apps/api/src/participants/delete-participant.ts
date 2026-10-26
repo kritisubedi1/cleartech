@@ -5,18 +5,30 @@ import type { PrismaClient } from '../generated/prisma/client.js';
 export type DeleteParticipantResult =
   | { status: 'NOT_FOUND' }
   | { status: 'NOT_A_PARTICIPANT'; role: string }
-  | { status: 'PREVIEW' | 'DELETED'; sessions: number; answers: number; audioFiles: number };
+  | {
+      status: 'PREVIEW' | 'DELETED';
+      sessions: number;
+      answers: number;
+      audioFiles: number;
+      /** Transcripts whose provider-hosted copy has not been deleted yet */
+      providerCopies: number;
+    };
 
 /**
  * Removes everything we hold about one participant when they withdraw
  * (docs/data-retention.md). Without `confirm` it only counts what would go.
- * Audio files are removed first, so a file that cannot be deleted stops the run
- * before the database rows that point to it disappear.
+ * Provider copies and audio files are removed first, so a failure stops the run
+ * before the database rows that point to them (and their job IDs) disappear.
  */
 export async function deleteParticipant(
   prisma: PrismaClient,
   participantCode: string,
-  opts: { confirm: boolean; audioRoot: string },
+  opts: {
+    confirm: boolean;
+    audioRoot: string;
+    /** Deletes a provider-hosted copy by job ID; normally the provider's deleteJob */
+    deleteProviderCopy?: (jobId: string) => Promise<void>;
+  },
 ): Promise<DeleteParticipantResult> {
   const user = await prisma.user.findUnique({
     where: { participantCode },
@@ -24,7 +36,16 @@ export async function deleteParticipant(
       id: true,
       role: true,
       loginAccount: { select: { id: true, emailHash: true } },
-      sessions: { select: { answers: { select: { audioPath: true } } } },
+      sessions: {
+        select: {
+          answers: {
+            select: {
+              audioPath: true,
+              transcript: { select: { providerJobId: true, providerDeletedAt: true } },
+            },
+          },
+        },
+      },
     },
   });
   if (!user) return { status: 'NOT_FOUND' };
@@ -33,12 +54,21 @@ export async function deleteParticipant(
 
   const answers = user.sessions.flatMap((s) => s.answers);
   const audioPaths = answers.flatMap((a) => (a.audioPath ? [a.audioPath] : []));
+  const providerJobs = answers.flatMap((a) =>
+    a.transcript?.providerJobId && !a.transcript.providerDeletedAt
+      ? [a.transcript.providerJobId]
+      : [],
+  );
   const counts = {
     sessions: user.sessions.length,
     answers: answers.length,
     audioFiles: audioPaths.length,
+    providerCopies: providerJobs.length,
   };
   if (!opts.confirm) return { status: 'PREVIEW', ...counts };
+
+  if (opts.deleteProviderCopy)
+    for (const jobId of providerJobs) await opts.deleteProviderCopy(jobId);
 
   for (const audioPath of audioPaths) {
     try {

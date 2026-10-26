@@ -10,8 +10,8 @@ keyTerms: [Liskov substitution principle, substitutability, behavioral subtyping
 author: Swapnali Subhash Kudale
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Kriti Subedi
     maxScore: 10
     referenceAnswer: >
       LSP states that objects of a subclass must be usable wherever the base class is expected

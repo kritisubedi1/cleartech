@@ -23,10 +23,21 @@ its recording. Successful transcription still triggers immediate local deletion;
 if deletion fails, the saved path is kept so cleanup can retry. The pilot should
 keep `DELETE_AUDIO_AFTER_TRANSCRIPTION=true`; disabling it retains successful audio.
 
-This describes local storage only. AssemblyAI's hosted audio/transcript retention
-is governed by the provider account and must be included in the team's approved
-data-handling arrangements. The local expiry does not claim to delete hosted jobs.
 The recovery window must match the agreed consent and study retention policy.
+
+## Third-party processors
+
+The tables above describe ClearTech's own storage. Two outside services also receive data while an
+answer is processed:
+
+| Service | What it receives | How long it keeps it |
+|---|---|---|
+| AssemblyAI (speech-to-text) | The uploaded audio and the transcript it produces | Deleted by ClearTech right after our transcript is saved, using AssemblyAI's [delete transcript API](https://www.assemblyai.com/docs/api-reference/transcripts/delete), which also removes the uploaded audio (`DELETE_PROVIDER_TRANSCRIPTS=true`). If a delete fails, a background job retries every 10 minutes. |
+| Anthropic (grading) | The transcript (filler words removed), the question and its rubric | Deleted automatically within 30 days, unless flagged under Anthropic's Usage Policy or required by law ([Anthropic retention policy](https://privacy.claude.com/en/articles/7996866-how-long-does-anthropic-store-my-organizations-data)). |
+
+`transcripts.providerDeletedAt` records when the AssemblyAI copy was deleted; rows where it is empty are still
+pending. Anthropic's copy cannot be deleted by us, so it follows Anthropic's policy. Check both policies again
+before the pilot, as providers can change them.
 
 The only link between a login and a participant code is `login_accounts.userId`. Evaluator screens and CSV
 exports never read the login tables (there is a test for this in `research-privacy.spec.ts`).
@@ -54,7 +65,9 @@ npm run privacy:delete-participant -w @cleartech/api -- P07          # shows wha
 npm run privacy:delete-participant -w @cleartech/api -- P07 --yes    # deletes it
 ```
 
-This removes their sessions, answers, audio, transcripts, AI grades, delivery metrics, human grades and login.
+This removes their sessions, answers, audio, transcripts, AI grades, delivery metrics, human grades and login
+from ClearTech. It first deletes any AssemblyAI copy that is still pending; if that fails, nothing is deleted
+and you can try again later. Anthropic's copy follows Anthropic's policy (see Third-party processors).
 Write the date and code in the session log. After the login data is deleted, a participant can no longer be
 found by identity, which is why the consent form says to ask during the session.
 

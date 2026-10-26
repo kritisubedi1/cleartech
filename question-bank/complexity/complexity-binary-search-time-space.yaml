@@ -10,8 +10,8 @@ keyTerms: [binary search, O(log n), halving, recurrence, call stack, sorted, ran
 author: Swapnali Subhash Kudale
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Kriti Subedi
     maxScore: 10
     referenceAnswer: >
       Binary search runs in O(log n) time because each comparison discards half of the
