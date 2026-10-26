@@ -14,8 +14,8 @@ keyTerms: [sequential loops, nested loops, sum, product, independent inputs, con
 author: Yixuan Liu
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Swapnali Subhash Kudale
     maxScore: 4
     referenceAnswer: >
       A takes Theta(n + m) time because the two sequential amounts of work add.
