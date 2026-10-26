@@ -100,6 +100,7 @@ The answer also keeps track of its processing status.
 The `transcripts` table stores the speech-to-text result for an answer.
 
 The transcript includes the recognized text and word-level timing information returned by the transcription provider.
+`providerDeletedAt` records when the provider's hosted copy was deleted (empty means the deletion is still pending).
 
 ### Transcript Term Audits
 

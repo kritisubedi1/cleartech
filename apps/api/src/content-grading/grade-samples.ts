@@ -4,99 +4,36 @@
  *   USE_FAKE_PROVIDERS=false ANTHROPIC_API_KEY=... npm run grade:samples -w @cleartech/api
  *
  * Prints a review table and exits non-zero if any sample falls outside its expected range
- * or if the API fails after retries. Results are for teammate review before freezing prompt v1.
+ * or if the API fails after retries. Results are for CT-20 / prompt freeze review.
  */
-import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { parse } from 'yaml';
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { ClaudeGrader } from './claude.grader.js';
 import { stripFillers } from '../common/text/fillers.js';
 import { normalizeGrade } from './normalize-grade.js';
 import { env } from '../config/env.js';
-import type { RubricForGrading } from './grading.types.js';
-
-const here = dirname(fileURLToPath(import.meta.url));
-const bankRoot = resolve(here, '../../../../question-bank');
-const samplesPath = join(here, 'samples/grader-samples.json');
-const outDir = resolve(here, '../../../../analysis/out/grader-samples');
-
-interface Sample {
-  id: string;
-  questionSlug: string;
-  track: string;
-  label: string;
-  transcript: string;
-  expectedTotalMin: number;
-  expectedTotalMax: number;
-}
-
-interface YamlQuestion {
-  slug: string;
-  prompt: string;
-  rubrics: Array<{
-    version: number;
-    maxScore: number;
-    criteria: Array<{
-      key: string;
-      description: string;
-      points: number;
-      acceptablePhrasings: string[];
-      commonMisconceptions?: string[];
-    }>;
-  }>;
-}
-
-function loadQuestions(): Map<string, YamlQuestion> {
-  const map = new Map<string, YamlQuestion>();
-  for (const dir of readdirSync(bankRoot)) {
-    const full = join(bankRoot, dir);
-    try {
-      for (const f of readdirSync(full).filter((x) => x.endsWith('.yaml'))) {
-        const q = parse(readFileSync(join(full, f), 'utf8')) as YamlQuestion;
-        map.set(q.slug, q);
-      }
-    } catch {
-      // skip non-directories
-    }
-  }
-  return map;
-}
-
-function toRubric(q: YamlQuestion): RubricForGrading {
-  const r = q.rubrics[0];
-  if (!r) throw new Error(`${q.slug}: no rubric`);
-  return {
-    questionPrompt: q.prompt.trim(),
-    maxScore: r.maxScore,
-    criteria: r.criteria.map((c) => ({
-      key: c.key,
-      description: c.description,
-      points: c.points,
-      acceptablePhrasings: c.acceptablePhrasings,
-      commonMisconceptions: c.commonMisconceptions ?? [],
-    })),
-  };
-}
+import {
+  loadQuestions,
+  loadSamplesFile,
+  outDir,
+  requireRealGraderEnv,
+  toRubric,
+} from './grade-samples-lib.js';
 
 async function main() {
-  if (env().USE_FAKE_PROVIDERS) {
-    console.error('Set USE_FAKE_PROVIDERS=false and provide ANTHROPIC_API_KEY to run real grading.');
-    process.exit(1);
-  }
-  if (!env().ANTHROPIC_API_KEY) {
-    console.error('ANTHROPIC_API_KEY is required.');
-    process.exit(1);
-  }
+  const cfg = env();
+  requireRealGraderEnv(cfg.USE_FAKE_PROVIDERS, cfg.ANTHROPIC_API_KEY);
 
-  const { samples } = JSON.parse(readFileSync(samplesPath, 'utf8')) as { samples: Sample[] };
+  const { samples } = loadSamplesFile();
   const questions = loadQuestions();
   const grader = new ClaudeGrader();
   const rows: Array<Record<string, unknown>> = [];
   let outOfRange = 0;
   let failures = 0;
 
-  console.log(`Model: ${grader.modelName}  prompt: ${env().GRADER_PROMPT_VERSION}  samples: ${samples.length}\n`);
+  console.log(
+    `Model: ${grader.modelName}  prompt: ${cfg.GRADER_PROMPT_VERSION}  samples: ${samples.length}\n`,
+  );
   console.log(
     [
       'id'.padEnd(28),
@@ -124,18 +61,20 @@ async function main() {
       });
       const graded = normalizeGrade(rubric, output);
       const latencyMs = Date.now() - started;
-      const inRange = graded.totalScore >= s.expectedTotalMin && graded.totalScore <= s.expectedTotalMax;
+      const inRange =
+        graded.totalScore >= s.expectedTotalMin && graded.totalScore <= s.expectedTotalMax;
       if (!inRange) outOfRange++;
 
-      const line = [
-        s.id.padEnd(28),
-        s.track.padEnd(12),
-        `${graded.totalScore}/${graded.maxScore}`.padEnd(8),
-        `${s.expectedTotalMin}-${s.expectedTotalMax}`.padEnd(10),
-        (inRange ? 'yes' : 'NO').padEnd(6),
-        String(latencyMs),
-      ].join(' ');
-      console.log(line);
+      console.log(
+        [
+          s.id.padEnd(28),
+          s.track.padEnd(12),
+          `${graded.totalScore}/${graded.maxScore}`.padEnd(8),
+          `${s.expectedTotalMin}-${s.expectedTotalMax}`.padEnd(10),
+          (inRange ? 'yes' : 'NO').padEnd(6),
+          String(latencyMs),
+        ].join(' '),
+      );
 
       rows.push({
         id: s.id,
@@ -149,7 +88,7 @@ async function main() {
         inRange,
         latencyMs,
         model: grader.modelName,
-        promptVersion: env().GRADER_PROMPT_VERSION,
+        promptVersion: cfg.GRADER_PROMPT_VERSION,
         criteria: graded.criteria,
         rawUsage: (raw as { usage?: unknown })?.usage ?? null,
       });
@@ -165,7 +104,7 @@ async function main() {
   writeFileSync(outFile, JSON.stringify({ generatedAt: new Date().toISOString(), rows }, null, 2));
   console.log(`\nWrote ${outFile}`);
   console.log(`Out of expected range: ${outOfRange}  API failures: ${failures}`);
-  console.log('Next: have a teammate review the grades, then fill docs/decisions/0005-grader-prompt-v1.md');
+  console.log('Next: paste the table into docs/grading-evaluation.md and note failure cases.');
 
   if (failures > 0 || outOfRange > 0) process.exit(1);
 }

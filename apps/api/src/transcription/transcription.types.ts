@@ -16,6 +16,8 @@ export interface TranscriptionResult {
 
 export interface TranscriptionProvider {
   transcribe(input: TranscriptionInput): Promise<TranscriptionResult>;
+  /** Deletes the provider's hosted copy of a job (transcript and uploaded audio). Already gone counts as done. */
+  deleteJob?(jobId: string): Promise<void>;
 }
 
 export interface TranscriptionInput {

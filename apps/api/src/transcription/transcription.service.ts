@@ -3,6 +3,7 @@ import { env } from '../config/env.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { TRANSCRIPTION_PROVIDER, type TranscriptionProvider } from './transcription.types.js';
 import { AudioRetentionService } from './audio-retention.service.js';
+import { ProviderCleanupService } from './provider-cleanup.service.js';
 import { TranscriptionError } from './transcription-error.js';
 import { transcriptionKeyTerms } from './spoken-terms.js';
 
@@ -12,6 +13,7 @@ export class TranscriptionService {
     private readonly prisma: PrismaService,
     @Inject(TRANSCRIPTION_PROVIDER) private readonly provider: TranscriptionProvider,
     private readonly audio: AudioRetentionService,
+    private readonly providerCleanup: ProviderCleanupService,
   ) {}
 
   async transcribeAnswer(answerId: string): Promise<void> {
@@ -36,7 +38,7 @@ export class TranscriptionService {
       },
     });
 
-    await this.prisma.$transaction([
+    const [saved] = await this.prisma.$transaction([
       this.prisma.transcript.upsert({
         where: { answerId },
         create: {
@@ -67,5 +69,8 @@ export class TranscriptionService {
       });
       await this.audio.remove(answerId, answer.audioPath);
     }
+
+    // Our copy is saved, so the provider's copy is no longer needed.
+    await this.providerCleanup.deleteHostedCopy(saved.id, r.providerJobId);
   }
 }

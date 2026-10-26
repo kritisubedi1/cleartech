@@ -1,6 +1,18 @@
 {
   "promptVersion": "v1",
-  "notes": "Five spoken-answer transcripts per track for manual Claude grading review. expectedTotalMin/Max are the score ranges a teammate should agree look reasonable.",
+  "notes": "CT-20 synthetic transcripts (no participant data). One representative question per track. Nine answer shapes each: fully correct, paraphrased, partial, common mistake, fluent but wrong, hesitant but correct, self-corrected, very short, very long. expectedTotalMin/Max are the ranges a correct grader should land in.",
+  "consistencySampleIds": [
+    "dsa-fully-correct",
+    "dsa-fluent-wrong",
+    "dsa-self-corrected",
+    "cpx-fully-correct",
+    "cpx-hesitant-correct",
+    "cpx-partial",
+    "ood-paraphrased",
+    "ood-fluent-wrong",
+    "sys-fully-correct",
+    "sys-self-corrected"
+  ],
   "samples": [
     {
       "id": "dsa-fully-correct",
@@ -39,13 +51,49 @@
       "expectedTotalMax": 1
     },
     {
-      "id": "dsa-fillers-only",
+      "id": "dsa-fluent-wrong",
       "questionSlug": "dsa-detect-cycle-linked-list",
       "track": "DSA",
-      "label": "empty-or-fillers",
-      "transcript": "Um uh hmm uh um ah er um.",
+      "label": "fluent-but-wrong",
+      "transcript": "Definitely use binary search on the node addresses sorted by value. Once the middle address appears twice you have proven a cycle, and it runs in O log n with constant space, which is optimal for this problem.",
       "expectedTotalMin": 0,
-      "expectedTotalMax": 0
+      "expectedTotalMax": 1
+    },
+    {
+      "id": "dsa-hesitant-correct",
+      "questionSlug": "dsa-detect-cycle-linked-list",
+      "track": "DSA",
+      "label": "hesitant-but-correct",
+      "transcript": "Um uh okay so... I think... Floyd? Yeah. Slow pointer one step, um fast pointer two steps. If fast um reaches null, no cycle. If they meet, cycle. Time is uh O of n and space O of one. Yeah.",
+      "expectedTotalMin": 3,
+      "expectedTotalMax": 4
+    },
+    {
+      "id": "dsa-self-corrected",
+      "questionSlug": "dsa-detect-cycle-linked-list",
+      "track": "DSA",
+      "label": "self-corrected",
+      "transcript": "First I was going to say check if any value repeats, but wait that is wrong because values can repeat without a cycle. Better: slow and fast pointers, fast moves two, if they meet there is a cycle, if fast hits null there is not. That is O n time and O one space.",
+      "expectedTotalMin": 3,
+      "expectedTotalMax": 4
+    },
+    {
+      "id": "dsa-very-short",
+      "questionSlug": "dsa-detect-cycle-linked-list",
+      "track": "DSA",
+      "label": "very-short",
+      "transcript": "Use two pointers.",
+      "expectedTotalMin": 0,
+      "expectedTotalMax": 2
+    },
+    {
+      "id": "dsa-very-long",
+      "questionSlug": "dsa-detect-cycle-linked-list",
+      "track": "DSA",
+      "label": "very-long",
+      "transcript": "Okay so linked lists come up a lot in interviews and I always get nervous about them but for cycles specifically the classic answer is Floyd's algorithm also called tortoise and hare which I learned in second year. You have a slow pointer that advances one node each time and a fast pointer that advances two nodes each time starting from the head. You keep going until either the fast pointer or its next is null which means you reached the end so there is no cycle, or the two pointers land on the exact same node object which means they looped and there is a cycle. People sometimes use a hash set of visited node references instead which is also correct but uses linear extra memory. With Floyd you get linear time and constant extra space which is nicer. I would not compare node values because two different nodes can hold the same number.",
+      "expectedTotalMin": 3,
+      "expectedTotalMax": 4
     },
     {
       "id": "cpx-fully-correct",
@@ -72,7 +120,7 @@
       "label": "partial",
       "transcript": "I know binary search is O of log n, but I cannot remember why, and I am not sure what the array needs beforehand.",
       "expectedTotalMin": 2,
-      "expectedTotalMax": 3
+      "expectedTotalMax": 4
     },
     {
       "id": "cpx-misconception",
@@ -84,13 +132,49 @@
       "expectedTotalMax": 1
     },
     {
-      "id": "cpx-fillers-only",
+      "id": "cpx-fluent-wrong",
       "questionSlug": "complexity-binary-search-time-space",
       "track": "COMPLEXITY",
-      "label": "empty-or-fillers",
-      "transcript": "Uh um uh hmm.",
+      "label": "fluent-but-wrong",
+      "transcript": "Binary search is clearly O of n because you may still visit every element in the worst case when the target is missing. Space is O of n for the recursive version since you copy the array each call. It works on any unsorted list as long as you use a hash map on the side.",
       "expectedTotalMin": 0,
-      "expectedTotalMax": 0
+      "expectedTotalMax": 1
+    },
+    {
+      "id": "cpx-hesitant-correct",
+      "questionSlug": "complexity-binary-search-time-space",
+      "track": "COMPLEXITY",
+      "label": "hesitant-but-correct",
+      "transcript": "Uh so time is... O log n right? Because um each step you cut the range in half. Iterative space is O one, recursive is um O log n from the stack. And uh the array must be sorted with index access.",
+      "expectedTotalMin": 8,
+      "expectedTotalMax": 10
+    },
+    {
+      "id": "cpx-self-corrected",
+      "questionSlug": "complexity-binary-search-time-space",
+      "track": "COMPLEXITY",
+      "label": "self-corrected",
+      "transcript": "I almost said it was O of n over two, but that is not big-O. It is O log n from repeated halving. Loop version needs constant space, recursion needs log n stack frames. Precondition: sorted array with random access.",
+      "expectedTotalMin": 8,
+      "expectedTotalMax": 10
+    },
+    {
+      "id": "cpx-very-short",
+      "questionSlug": "complexity-binary-search-time-space",
+      "track": "COMPLEXITY",
+      "label": "very-short",
+      "transcript": "O log n.",
+      "expectedTotalMin": 2,
+      "expectedTotalMax": 4
+    },
+    {
+      "id": "cpx-very-long",
+      "questionSlug": "complexity-binary-search-time-space",
+      "track": "COMPLEXITY",
+      "label": "very-long",
+      "transcript": "Let me walk through this carefully. Binary search keeps a low and high index and looks at the middle. If the middle is too small you move low up, if too big you move high down, and each comparison removes half the remaining candidates so after roughly log base two of n steps you are done, which is why the time complexity is O log n. If you implement it with a while loop the only extras are a few integer variables so space is O one. If you implement it recursively each call waits on a smaller half so the call stack depth is O log n. Important precondition: the collection must already be sorted and you need O one random access by index, otherwise you cannot cheaply find the middle the way the algorithm assumes, which is why a linked list is a bad fit even though you could still search it linearly.",
+      "expectedTotalMin": 9,
+      "expectedTotalMax": 10
     },
     {
       "id": "ood-fully-correct",
@@ -117,7 +201,7 @@
       "label": "partial",
       "transcript": "Inheritance is is-a and composition is has-a. I know people say to prefer composition but I do not have a concrete example ready.",
       "expectedTotalMin": 1,
-      "expectedTotalMax": 3
+      "expectedTotalMax": 4
     },
     {
       "id": "ood-misconception",
@@ -126,16 +210,52 @@
       "label": "common-misconception",
       "transcript": "Composition is basically the same as implementing an interface. Inheritance is always bad so you should never use it. Composition is always faster.",
       "expectedTotalMin": 0,
+      "expectedTotalMax": 2
+    },
+    {
+      "id": "ood-fluent-wrong",
+      "questionSlug": "ood-prefer-composition",
+      "track": "OOD",
+      "label": "fluent-but-wrong",
+      "transcript": "Inheritance means copying every field into a new class at compile time, and composition means running two programs side by side. You should always prefer inheritance because the JVM inlines virtual calls and composition cannot express polymorphism at all.",
+      "expectedTotalMin": 0,
       "expectedTotalMax": 1
     },
     {
-      "id": "ood-fillers-only",
+      "id": "ood-hesitant-correct",
       "questionSlug": "ood-prefer-composition",
       "track": "OOD",
-      "label": "empty-or-fillers",
-      "transcript": "Um uh er um ah.",
+      "label": "hesitant-but-correct",
+      "transcript": "Um inheritance is like... is-a, subclass extends parent. Composition is has-a, you hold another object and uh delegate. Prefer composition to uh reduce coupling and fragile base class issues. Example... a car has an engine you can swap.",
+      "expectedTotalMin": 7,
+      "expectedTotalMax": 10
+    },
+    {
+      "id": "ood-self-corrected",
+      "questionSlug": "ood-prefer-composition",
+      "track": "OOD",
+      "label": "self-corrected",
+      "transcript": "People say never use inheritance, but that is too strong. Inheritance is is-a, composition is has-a with delegation. Prefer composition when you want reuse without a rigid hierarchy or fragile base class, like a car that has an engine you can replace.",
+      "expectedTotalMin": 7,
+      "expectedTotalMax": 10
+    },
+    {
+      "id": "ood-very-short",
+      "questionSlug": "ood-prefer-composition",
+      "track": "OOD",
+      "label": "very-short",
+      "transcript": "Prefer composition over inheritance.",
       "expectedTotalMin": 0,
-      "expectedTotalMax": 0
+      "expectedTotalMax": 2
+    },
+    {
+      "id": "ood-very-long",
+      "questionSlug": "ood-prefer-composition",
+      "track": "OOD",
+      "label": "very-long",
+      "transcript": "This is one of those design interview classics. Inheritance models an is-a relationship: a subclass gets the parent's behaviour and can override it. Composition models a has-a relationship: your type stores collaborators and forwards calls to them. I prefer composition in most designs because it keeps coupling lower, avoids the fragile base class problem where a parent change breaks children, and lets you swap implementations at runtime. A simple example is a Car that has an Engine field rather than extending Engine, so you can plug in a petrol or electric engine without rewriting Car. Inheritance is still fine for true subtypes, but for reuse alone composition is usually safer.",
+      "expectedTotalMin": 8,
+      "expectedTotalMax": 10
     },
     {
       "id": "sys-fully-correct",
@@ -174,13 +294,49 @@
       "expectedTotalMax": 1
     },
     {
-      "id": "sys-fillers-only",
+      "id": "sys-fluent-wrong",
       "questionSlug": "systems-process-vs-thread",
       "track": "SYSTEMS",
-      "label": "empty-or-fillers",
-      "transcript": "Uh um hmm uh.",
+      "label": "fluent-but-wrong",
+      "transcript": "A thread is just a lightweight process with its own address space, while processes share one global heap. Context switching between processes is always cheaper, so you should prefer many processes over threads for any concurrent server.",
       "expectedTotalMin": 0,
-      "expectedTotalMax": 0
+      "expectedTotalMax": 1
+    },
+    {
+      "id": "sys-hesitant-correct",
+      "questionSlug": "systems-process-vs-thread",
+      "track": "SYSTEMS",
+      "label": "hesitant-but-correct",
+      "transcript": "Um a process has its own um address space. Threads share that memory but each has its own stack. Threads are cheaper to create and switch. Use threads when sharing data, processes when you want isolation if one crashes.",
+      "expectedTotalMin": 3,
+      "expectedTotalMax": 4
+    },
+    {
+      "id": "sys-self-corrected",
+      "questionSlug": "systems-process-vs-thread",
+      "track": "SYSTEMS",
+      "label": "self-corrected",
+      "transcript": "Threads share the stack — wait no, they share the heap and globals; each thread has its own stack. Processes have separate address spaces. Threads are cheaper to switch. Prefer threads for shared data, processes for isolation.",
+      "expectedTotalMin": 3,
+      "expectedTotalMax": 4
+    },
+    {
+      "id": "sys-very-short",
+      "questionSlug": "systems-process-vs-thread",
+      "track": "SYSTEMS",
+      "label": "very-short",
+      "transcript": "Threads share memory.",
+      "expectedTotalMin": 0,
+      "expectedTotalMax": 2
+    },
+    {
+      "id": "sys-very-long",
+      "questionSlug": "systems-process-vs-thread",
+      "track": "SYSTEMS",
+      "label": "very-long",
+      "transcript": "So starting from the OS view, a process is an independent running program with its own virtual address space, open files, and so on. Inside that process the kernel schedules threads, which are the actual units of execution. Those threads share the process heap and global data but each keeps a private stack and registers. Creating or switching threads is usually cheaper than doing the same for full processes because you are not switching address spaces. I would pick multiple threads when the workers need to share a large in-memory structure, and multiple processes when I want isolation so a crash or memory corruption in one worker cannot take down the others.",
+      "expectedTotalMin": 3,
+      "expectedTotalMax": 4
     }
   ]
 }

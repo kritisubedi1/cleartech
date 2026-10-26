@@ -49,7 +49,9 @@ npm run grade:samples
 ```
 
 Samples live in `apps/api/src/content-grading/samples/grader-samples.json`
-(5 per track: fully correct, paraphrased, partial, misconception, fillers-only).
+(9 per track for CT-20: fully correct, paraphrased, partial, misconception,
+fluent-but-wrong, hesitant-but-correct, self-corrected, very-short, very-long).
+Full results tables and failure cases go in `docs/grading-evaluation.md`.
 
 | Track | Sample ids reviewed | Reviewer | Reasonable? | Notes |
 |---|---|---|---|---|
@@ -58,7 +60,8 @@ Samples live in `apps/api/src/content-grading/samples/grader-samples.json`
 | OOD | ood-* | | | |
 | SYSTEMS | sys-* | | | |
 
-Paste a short results summary (score vs expected range, latency) after the run.
+Paste a short results summary (score vs expected range, latency) after the run,
+or link the filled tables in `docs/grading-evaluation.md`.
 
 ## Freeze criteria
 

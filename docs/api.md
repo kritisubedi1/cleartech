@@ -160,7 +160,8 @@ Upload rules:
 - One answer per question per session. If two uploads come in at once, only one gets saved and the other gets
   `ALREADY_ANSWERED`. Another try is only allowed after a `FAILED` answer.
 - Rejected uploads are deleted right away. Audio is also deleted after transcription (on by default, set
-  `DELETE_AUDIO_AFTER_TRANSCRIPTION=false` to keep it) and when processing fails.
+  `DELETE_AUDIO_AFTER_TRANSCRIPTION=false` to keep it) and when processing fails. AssemblyAI's hosted copy
+  (transcript and uploaded audio) is deleted once our transcript is saved (`DELETE_PROVIDER_TRANSCRIPTS`).
 
 ### Evaluator screen (CT-19: blinded human grading)
 
