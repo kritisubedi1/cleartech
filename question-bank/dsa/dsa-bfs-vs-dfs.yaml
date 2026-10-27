@@ -10,8 +10,8 @@ keyTerms: [breadth-first search, depth-first search, BFS, DFS, queue, stack, rec
 author: Kriti Subedi
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Yixuan Liu
     maxScore: 4
     referenceAnswer: >
       Breadth-first search explores the graph level by level: it visits all neighbours of the

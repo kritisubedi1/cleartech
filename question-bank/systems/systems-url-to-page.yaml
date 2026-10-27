@@ -10,8 +10,8 @@ keyTerms: [DNS, IP address, TCP, TLS, HTTPS, HTTP request, response, rendering, 
 author: Kriti Subedi
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Yixuan Liu
     maxScore: 6
     referenceAnswer: >
       First the browser needs the server's IP address, so it checks its caches and then asks

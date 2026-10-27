@@ -10,8 +10,8 @@ keyTerms: [context switch, scheduler, registers, program counter, kernel mode, i
 author: Kriti Subedi
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Yixuan Liu
     maxScore: 6
     referenceAnswer: >
       A context switch is when the CPU stops running one thread or process and starts

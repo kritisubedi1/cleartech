@@ -10,8 +10,8 @@ keyTerms: [virtual memory, physical memory, paging, page table, page fault, fram
 author: Kriti Subedi
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Yixuan Liu
     maxScore: 6
     referenceAnswer: >
       Virtual memory gives each process its own private address space that looks large and
