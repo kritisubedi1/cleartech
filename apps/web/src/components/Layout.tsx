@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { api } from '../lib/api.ts';
 import { useAuth } from '../lib/auth-context.ts';
 import { BrandMark } from './BrandMark.tsx';
@@ -23,6 +23,17 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 export function Layout() {
   const { status, logout } = useAuth();
   const [profile, setProfile] = useState<ProfileResponse | null>(null);
+  const { pathname } = useLocation();
+  const firstPage = useRef(true);
+
+  // move focus to the new page so screen readers start reading from the top of it
+  useEffect(() => {
+    if (firstPage.current) {
+      firstPage.current = false;
+      return;
+    }
+    document.getElementById('main')?.focus();
+  }, [pathname]);
 
   useEffect(() => {
     if (status !== 'in') return;
