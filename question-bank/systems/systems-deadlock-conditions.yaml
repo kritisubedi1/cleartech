@@ -10,8 +10,8 @@ keyTerms: [deadlock, mutual exclusion, hold and wait, no preemption, circular wa
 author: Kriti Subedi
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Yixuan Liu
     maxScore: 6
     referenceAnswer: >
       A deadlock is when two or more threads or processes are each waiting for a resource
