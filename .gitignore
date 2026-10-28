@@ -19,3 +19,5 @@ analysis/data/*
 analysis/.venv/
 __pycache__/
 analysis/out/
+# database backups contain research data
+backups/

@@ -1,5 +1,8 @@
-# Local dev:   docker compose up -d db          (then run api/web with npm)
-# Full stack:  docker compose up --build        (pilot environment = dev environment)
+# Local dev:  docker compose up -d db                     (then run api/web with npm)
+# Pilot:      docker compose --profile full up -d --build (see docs/deployment.md)
+#
+# Everything is published on 127.0.0.1 only. The pilot runs on one laptop, and the
+# browser only allows the microphone on localhost or https anyway.
 services:
   db:
     image: postgres:16-alpine
@@ -8,7 +11,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-cleartech}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cleartech_dev}
       POSTGRES_DB: ${POSTGRES_DB:-cleartech}
-    ports: ['5432:5432']
+    ports: ['127.0.0.1:5432:5432']
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-cleartech}']
@@ -18,14 +21,22 @@ services:
   api:
     build: { context: ., dockerfile: apps/api/Dockerfile }
     profiles: [full]
+    restart: unless-stopped
     env_file: .env
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-cleartech}:${POSTGRES_PASSWORD:-cleartech_dev}@db:5432/${POSTGRES_DB:-cleartech}?schema=public
       AUDIO_STORAGE_DIR: /data/audio
-    ports: ['3000:3000']
+    ports: ['127.0.0.1:3000:3000']
     volumes: [audio:/data/audio]
     depends_on:
       db: { condition: service_healthy }
+    # /health also checks the database
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:3000/health || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
 
   web:
     build:
@@ -33,8 +44,15 @@ services:
       dockerfile: apps/web/Dockerfile
       args: { VITE_API_URL: '${VITE_API_URL:-http://localhost:3000}' }
     profiles: [full]
-    ports: ['5173:80']
-    depends_on: [api]
+    restart: unless-stopped
+    ports: ['127.0.0.1:5173:80']
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1/ > /dev/null || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
 volumes:
   pgdata:

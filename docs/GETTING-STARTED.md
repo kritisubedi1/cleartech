@@ -1,5 +1,7 @@
 # Getting Started
 
+> Setting up the pilot laptop instead? See [deployment.md](deployment.md).
+
 This guide explains how to run ClearTech locally and how our team can work with the repository.
 
 ## 1. Install the Required Tools

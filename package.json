@@ -26,6 +26,9 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "test:transcription:e2e": "node scripts/test-transcription-e2e.mjs",
+    "smoke": "node scripts/smoke-test.mjs",
+    "db:backup": "sh scripts/backup-db.sh",
+    "db:restore": "sh scripts/restore-db.sh",
     "format": "prettier --write \"**/*.{ts,tsx,json,md,yml,yaml}\"",
     "grader:add": "npm run grader:add -w @cleartech/api --"
   },
