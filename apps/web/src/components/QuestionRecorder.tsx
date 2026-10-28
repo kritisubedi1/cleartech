@@ -153,6 +153,9 @@ export function QuestionRecorder({
   const secondsLeft = q.timeLimitSec - rec.elapsed;
   const phase = uploading ? 'UPLOADING' : status;
   const processing = phase !== null && phase !== 'COMPLETE' && phase !== 'FAILED';
+  // every card has the same buttons, so add the question number for screen readers
+  const which = `question ${index + 1}`;
+  const recordText = rec.state === 'stopped' ? 'Record again' : 'Start recording';
 
   return (
     <Card
@@ -178,7 +181,12 @@ export function QuestionRecorder({
         <div className="recorder">
           {recording ? (
             <>
-              <Button variant="danger" className="btn-icon" onClick={rec.stop}>
+              <Button
+                variant="danger"
+                className="btn-icon"
+                onClick={rec.stop}
+                aria-label={`Stop recording, ${which}`}
+              >
                 <StopIcon />
                 Stop recording
               </Button>
@@ -203,15 +211,22 @@ export function QuestionRecorder({
               className="btn-icon"
               onClick={rec.start}
               disabled={uploading}
+              aria-label={`${recordText}, ${which}`}
             >
               <MicIcon />
-              {rec.state === 'stopped' ? 'Record again' : 'Start recording'}
+              {recordText}
             </Button>
           )}
           {playbackUrl && rec.state === 'stopped' && (
             <>
-              <audio controls src={playbackUrl} aria-label="Your recording" />
-              <Button variant="primary" onClick={submit} busy={uploading} busyText="Sending...">
+              <audio controls src={playbackUrl} aria-label={`Your recording, ${which}`} />
+              <Button
+                variant="primary"
+                onClick={submit}
+                busy={uploading}
+                busyText="Sending..."
+                aria-label={uploading ? undefined : `Submit answer, ${which}`}
+              >
                 Submit answer
               </Button>
             </>
@@ -267,14 +282,22 @@ export function QuestionRecorder({
                 Try again
               </Button>
             )}
-            <Button variant={canRetry ? 'secondary' : 'primary'} onClick={recordAgain}>
+            <Button
+              variant={canRetry ? 'secondary' : 'primary'}
+              onClick={recordAgain}
+              aria-label={`Record again, ${which}`}
+            >
               Record again
             </Button>
           </div>
         </>
       )}
       {status === 'COMPLETE' && answerId && (
-        <LinkButton variant="primary" to={`/report/${answerId}`}>
+        <LinkButton
+          variant="primary"
+          to={`/report/${answerId}`}
+          aria-label={`View report, ${which}`}
+        >
           View report
         </LinkButton>
       )}
