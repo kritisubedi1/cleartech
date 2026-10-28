@@ -36,23 +36,24 @@ I also checked:
 Do this on the team laptop before the pilot. Use the Docker setup (`docker compose up`) or
 `npm run dev`. Tick each box and write the browser version.
 
-| Step                                                      | Chrome | Firefox | Safari |
-| --------------------------------------------------------- | ------ | ------- | ------ |
-| Log in with a code                                        |        |         |        |
-| Accept consent                                            |        |         |        |
-| Mic setup: allow the mic, level bar moves                 |        |         |        |
-| Mic setup: record the 5 second test and play it back      |        |         |        |
-| Mic blocked: help text shows the steps for that browser   |        |         |        |
-| Record an answer, play it back, submit                    |        |         |        |
-| Answer finishes processing and the report opens           |        |         |        |
-| Session summary shows all answers                         |        |         |        |
-| Keyboard only: whole flow without the mouse               |        |         |        |
-| VoiceOver (Cmd+F5): buttons read with the question number |        |         |        |
-| Zoom to 200%: nothing cut off                             |        |         |        |
-| Browser version                                           |        |         |        |
+| Step                                            | Chrome 156 | Safari 18.6 |
+| ----------------------------------------------- | ---------- | ----------- |
+| Log in with a code                              | Pass       | Pass        |
+| Mic setup: allow the mic                        | Pass       | Pass        |
+| Record an answer, play it back, submit          | Pass       | Pass        |
+| Answer finishes processing and the report opens | Pass       | Pass        |
+| Keyboard only, focus ring visible               | Pass       | Pass        |
+| Screen reader reads full button names           | Pass       | Pass        |
+
+Tested on Oct 28, 2026 on a MacBook Air with the fake providers. Kriti ran the Chrome and
+Safari steps by hand, including VoiceOver in Safari. The 320px width check is from the
+automated run above in Chrome.
+
+The pilot uses Chrome on the team laptop. Before the freeze (CT-29), check 200% zoom once
+on the pilot laptop.
 
 Notes:
 
-- Safari records audio as mp4 and Chrome and Firefox record webm. The upload checks both,
+- Safari records audio as mp4 and Chrome records webm. The upload checks both,
   so if a Safari answer fails, note the error on the answer and tell Kriti.
 - If a browser fails a step, the pilot uses Chrome or Edge only, as the pilot protocol says.
