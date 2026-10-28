@@ -44,6 +44,8 @@ def icc_2_1(scores: np.ndarray) -> float:
 
 
 def weighted_kappa(a: pd.Series, b: pd.Series) -> float:
+    if len(a) == 0:
+        return float("nan")
     # scores can be in 0.5 steps -> map to integer categories
     a2, b2 = (a * 2).round().astype(int), (b * 2).round().astype(int)
     if a2.nunique() == 1 and b2.nunique() == 1:
@@ -60,7 +62,7 @@ def pair_stats(totals: pd.DataFrame, crit: pd.DataFrame, r1: str, r2: str) -> di
         "icc_2_1_total": icc_2_1(t.to_numpy()),
         "spearman_total": float(spearmanr(t[r1], t[r2]).statistic) if len(t) > 2 else float("nan"),
         "mean_abs_diff_total": float((t[r1] - t[r2]).abs().mean()),
-        "exact_match_criterion": float((c[r1] == c[r2]).mean()),
+        "exact_match_criterion": float((c[r1] == c[r2]).mean()) if len(c) else float("nan"),
         "weighted_kappa_criterion": weighted_kappa(c[r1], c[r2]),
     }
 
@@ -72,6 +74,8 @@ def bland_altman(totals: pd.DataFrame, r1: str, r2: str) -> None:
     import matplotlib.pyplot as plt
 
     t = totals[[r1, r2]].dropna()
+    if len(t) < 2:
+        return  # not enough answers graded by both
     mean, diff = t.mean(axis=1), t[r1] - t[r2]
     md, sd = diff.mean(), diff.std()
     fig, ax = plt.subplots(figsize=(6, 4))
