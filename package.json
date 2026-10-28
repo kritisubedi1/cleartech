@@ -26,6 +26,9 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "test:transcription:e2e": "node scripts/test-transcription-e2e.mjs",
+    "smoke": "node scripts/smoke-test.mjs",
+    "db:backup": "sh scripts/backup-db.sh",
+    "db:restore": "sh scripts/restore-db.sh",
     "format": "prettier --write \"**/*.{ts,tsx,json,md,yml,yaml}\"",
     "grader:add": "npm run grader:add -w @cleartech/api --"
   },
@@ -34,9 +37,12 @@
     "yaml": "^2.8.0"
   },
   "allowScripts": {
-    "prisma@7.10.0": true,
-    "@prisma/engines@7.10.0": true,
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
     "esbuild@0.28.2": true
   },
-  "packageManager": "npm@11.20.0"
+  "packageManager": "npm@11.20.0",
+  "overrides": {
+    "multer": "2.5.0"
+  }
 }

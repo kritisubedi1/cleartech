@@ -79,7 +79,10 @@ export class AuthService {
     try {
       await this.mailer.sendLoginCode(email, code, CODE_TTL_MIN);
     } catch (e) {
-      this.log.error(`Sending login code failed: ${e instanceof Error ? e.message : String(e)}`);
+      // don't log the message, it can contain the email address
+      this.log.error(
+        `Sending login code failed (${e instanceof Error ? e.name : 'unknown error'})`,
+      );
       throw new ApiException(
         503,
         'INTERNAL_ERROR',
