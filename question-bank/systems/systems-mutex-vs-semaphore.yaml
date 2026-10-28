@@ -10,8 +10,8 @@ keyTerms: [mutex, semaphore, lock, counter, critical section, ownership, connect
 author: Kriti Subedi
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Yixuan Liu
     maxScore: 4
     referenceAnswer: >
       A mutex is a lock that lets exactly one thread into a critical section at a time, and

@@ -10,8 +10,8 @@ keyTerms: [TCP, UDP, connection, reliable, ordered, handshake, packet loss, late
 author: Kriti Subedi
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Yixuan Liu
     maxScore: 4
     referenceAnswer: >
       TCP is connection-oriented: it sets up a connection with a handshake and guarantees

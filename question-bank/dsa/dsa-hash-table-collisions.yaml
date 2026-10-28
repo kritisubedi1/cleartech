@@ -10,8 +10,8 @@ keyTerms: [hash table, hash function, bucket, collision, chaining, open addressi
 author: Kriti Subedi
 rubrics:
   - version: 1
-    status: DRAFT
-    reviewer: null
+    status: LOCKED
+    reviewer: Yixuan Liu
     maxScore: 6
     referenceAnswer: >
       A hash table stores key-value pairs in an array of buckets. A hash function turns the
