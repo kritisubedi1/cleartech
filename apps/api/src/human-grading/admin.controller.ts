@@ -2,6 +2,7 @@ import { Controller, Get, Header, UseGuards } from '@nestjs/common';
 import { AdminGuard } from '../common/admin.guard.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { toCsv } from './export-csv.js';
+import { answerRows, criterionScoreRows } from './research-export.js';
 
 /**
  * Researcher exports. All require `Authorization: Bearer <ADMIN_TOKEN>`.
@@ -15,40 +16,19 @@ export class AdminController {
 
   /**
    * Long-format export for analysis/agreement.py:
-   * one row per (answer, criterion, rater) where rater is "ai" or the grader id.
+   * one row per (answer, criterion, rater) where rater is "ai" or grader_1, grader_2, ...
    */
   @Get('export/criterion-scores.csv')
   @Header('Content-Type', 'text/csv')
   async exportScores() {
-    const answers = await this.prisma.answer.findMany({
-      where: { status: 'COMPLETE' },
-      include: {
-        session: { include: { user: { select: { participantCode: true } } } },
-        question: { select: { slug: true, track: true } },
-        rubric: { select: { version: true } },
-        contentGrade: { include: { scores: { include: { criterion: true } } } },
-        humanGrades: { include: { scores: { include: { criterion: true } } } },
-      },
-    });
-    const rows = answers.flatMap((a) => {
-      const base = {
-        answer_id: a.id,
-        participant: a.session.user.participantCode,
-        question_slug: a.question.slug,
-        track: a.question.track,
-        rubric_version: a.rubric.version,
-      };
-      const ai = (a.contentGrade?.scores ?? []).map((s) => ({
-        ...base, criterion_key: s.criterion.key, max_points: s.criterion.points, rater: 'ai', points: s.pointsAwarded,
-      }));
-      const humans = a.humanGrades.flatMap((h) =>
-        h.scores.map((s) => ({
-          ...base, criterion_key: s.criterion.key, max_points: s.criterion.points, rater: h.graderId, points: s.pointsAwarded,
-        })),
-      );
-      return [...ai, ...humans];
-    });
-    return toCsv(rows);
+    return toCsv(await criterionScoreRows(this.prisma));
+  }
+
+  /** One row per answer with AI and human totals, delivery metrics and the term check. */
+  @Get('export/answers.csv')
+  @Header('Content-Type', 'text/csv')
+  async exportAnswers() {
+    return toCsv(await answerRows(this.prisma));
   }
 
   @Get('export/delivery.csv')

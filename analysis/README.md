@@ -48,24 +48,19 @@ This is useful for checking that the analysis script runs correctly without usin
 
 ## Export Grading Data
 
-When the backend is running, criterion-level grading data can be exported from the admin endpoint.
-
-For example:
+Export the data to the secure drive (see `docs/data-export.md`):
 
 ```bash
-curl -H "Authorization: Bearer $ADMIN_TOKEN" \
-  http://localhost:3000/admin/export/criterion-scores.csv \
-  -o data/criterion-scores.csv
+npm run export:research -- "/Volumes/SecureDrive/cleartech"
 ```
 
-The admin token should come from the local environment configuration and should not be committed to GitHub.
+This saves `criterion-scores-<date>.csv` and `answers-<date>.csv` and checks that they have no
+emails, names or audio.
 
 ## Run the Analysis
 
-After the data has been exported:
-
 ```bash
-python agreement.py data/criterion-scores.csv
+python agreement.py "/Volumes/SecureDrive/cleartech/criterion-scores-<date>.csv"
 ```
 
 The script calculates agreement statistics from the grading results.
@@ -74,14 +69,14 @@ The script calculates agreement statistics from the grading results.
 
 The current analysis includes several measures because agreement can be examined in different ways.
 
-| Statistic | Level | Purpose |
-|---|---|---|
-| Quadratic-weighted Cohen's kappa | Criterion | Measures agreement on criterion scores while accounting for chance and the size of disagreements |
-| Exact match rate | Criterion | Shows how often two grading results give exactly the same criterion score |
-| ICC(2,1), absolute agreement | Total score | Measures agreement between total scores |
-| Spearman correlation | Total score | Measures whether two sets of scores have a similar ranking |
-| Mean absolute difference | Total score | Shows the average size of the difference between two scores |
-| Bland-Altman analysis | Total score | Helps examine differences between two scoring methods |
+| Statistic                        | Level       | Purpose                                                                                          |
+| -------------------------------- | ----------- | ------------------------------------------------------------------------------------------------ |
+| Quadratic-weighted Cohen's kappa | Criterion   | Measures agreement on criterion scores while accounting for chance and the size of disagreements |
+| Exact match rate                 | Criterion   | Shows how often two grading results give exactly the same criterion score                        |
+| ICC(2,1), absolute agreement     | Total score | Measures agreement between total scores                                                          |
+| Spearman correlation             | Total score | Measures whether two sets of scores have a similar ranking                                       |
+| Mean absolute difference         | Total score | Shows the average size of the difference between two scores                                      |
+| Bland-Altman analysis            | Total score | Helps examine differences between two scoring methods                                            |
 
 ## Human Grading Comparison
 
@@ -101,13 +96,8 @@ The final analysis method will follow the grading procedure agreed on for the pr
 
 ## Data Handling
 
-Files placed in:
-
-```text
-analysis/data/
-```
-
-are excluded from Git.
+Keep exported data on the secure drive. `analysis/data/` and `analysis/out/` are excluded from
+Git, but the secure drive is the only approved place for pilot data.
 
 Participant or research data should not be committed to the repository.
 

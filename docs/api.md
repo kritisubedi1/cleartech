@@ -180,7 +180,8 @@ the AI score or another evaluator's score.
 
 | Method | Path | Response | Errors |
 |---|---|---|---|
-| GET | `/admin/export/criterion-scores.csv` | `text/csv`, one row per answer × criterion × rater (`ai` or grader id). Columns: `answer_id, participant, question_slug, track, rubric_version, criterion_key, max_points, rater, points` | `UNAUTHORIZED` |
+| GET | `/admin/export/criterion-scores.csv` | `text/csv`, one row per answer × criterion × rater (`ai`, `grader_1`, `grader_2`, ...). Columns: `answer_id, participant, question_slug, track, rubric_version, criterion_key, max_points, rater, points` | `UNAUTHORIZED` |
+| GET | `/admin/export/answers.csv` | `text/csv`, one row per answer. Columns: `answer_id, participant, question_slug, track, rubric_version, max_score, ai_model, prompt_version, ai_total, human_grades, human_1, human_1_total, human_2, human_2_total`, the delivery metrics, and `terms_checked, terms_expected, terms_missed, missed_terms` | `UNAUTHORIZED` |
 | GET | `/admin/export/delivery.csv` | `text/csv`, one row per answer. Columns: `answer_id, question_slug, track, rules_version, wpm, filler_count, filler_per_min, pause_count, long_pause_count, mean_pause_ms, speaking_time_ms` | `UNAUTHORIZED` |
 
 ## Changing the contract

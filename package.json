@@ -30,7 +30,8 @@
     "db:backup": "sh scripts/backup-db.sh",
     "db:restore": "sh scripts/restore-db.sh",
     "format": "prettier --write \"**/*.{ts,tsx,json,md,yml,yaml}\"",
-    "grader:add": "npm run grader:add -w @cleartech/api --"
+    "grader:add": "npm run grader:add -w @cleartech/api --",
+    "export:research": "npm run export:research -w @cleartech/api --"
   },
   "devDependencies": {
     "prettier": "^3.4.2",

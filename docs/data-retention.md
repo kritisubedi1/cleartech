@@ -49,7 +49,7 @@ December 31, 2026**. After that, nobody (including the team) can tell which stud
 
 Steps (one team member does this and notes the date in the final report):
 
-1. Make sure all CSV exports needed for the report are done.
+1. Make sure all CSV exports needed for the report are done (see `docs/data-export.md`).
 2. With the database running, run:
    ```bash
    npm run privacy:delete-logins -w @cleartech/api -- --yes
