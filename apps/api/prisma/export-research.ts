@@ -4,7 +4,7 @@
 //   npm run export:research -- "/Volumes/SecureDrive/cleartech"
 import { config as loadDotenv } from 'dotenv';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { env } from '../src/config/env.js';
 import { PrismaClient } from '../src/generated/prisma/client.js';
@@ -28,8 +28,11 @@ if (!arg) {
   process.exit(1);
 }
 const outDir = resolve(arg);
-// don't save inside the repo so it can't get committed by mistake
-if (!relative(repoRoot, outDir).startsWith('..')) {
+// don't save inside the repo so it can't get committed by mistake.
+// on Windows a folder on another drive gives an absolute path here, which is fine
+const rel = relative(repoRoot, outDir);
+const outside = rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel);
+if (!outside) {
   console.log('That folder is inside the repo. Pick a folder on the secure drive instead.');
   process.exit(1);
 }
