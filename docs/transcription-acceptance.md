@@ -46,7 +46,7 @@ timed words saved. Every saved word had a start time, end time and confidence.
 
 | Code | Question (slug)                       | Job ID     | Audio (s) | Words | Confidence | Fillers detected | Outcome  |
 | ---- | ------------------------------------- | ---------- | --------- | ----- | ---------- | ---------------- | -------- |
-| R01  | `complexity-binary-search`            | `3aa256fc` | 18        | 21    | 0.961      | 1                | COMPLETE |
+| R01  | `complexity-binary-search`            | `3aa256fc` | 18        | 21    | 0.961      | 2                | COMPLETE |
 | R02  | `dsa-bfs-vs-dfs`                      | `dbef4457` | 48        | 66    | 0.972      | 1                | COMPLETE |
 | R03  | `dsa-array-vs-linked-list`            | `8c7636e1` | 41        | 76    | 0.957      | 0                | COMPLETE |
 | R04  | `complexity-binary-search-time-space` | `af3886fb` | 42        | 70    | 0.947      | 1                | COMPLETE |
