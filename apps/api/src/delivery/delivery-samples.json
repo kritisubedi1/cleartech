@@ -1,0 +1,3202 @@
+[
+ {
+  "id": "S1",
+  "description": "slow",
+  "measured": {
+   "wordCount": 83,
+   "wordsPerMinute": 93,
+   "pauseCount": 6,
+   "longPauseCount": 0,
+   "fillerCount": 0
+  },
+  "words": [
+   {
+    "text": "A",
+    "start": 177,
+    "end": 355
+   },
+   {
+    "text": "hash",
+    "start": 501,
+    "end": 809
+   },
+   {
+    "text": "table",
+    "start": 1067,
+    "end": 1618
+   },
+   {
+    "text": "stores",
+    "start": 1747,
+    "end": 2427
+   },
+   {
+    "text": "keys",
+    "start": 2605,
+    "end": 2912
+   },
+   {
+    "text": "and",
+    "start": 3171,
+    "end": 3478
+   },
+   {
+    "text": "values",
+    "start": 3656,
+    "end": 4368
+   },
+   {
+    "text": "in",
+    "start": 4481,
+    "end": 4611
+   },
+   {
+    "text": "an",
+    "start": 4789,
+    "end": 4934
+   },
+   {
+    "text": "array",
+    "start": 5112,
+    "end": 5533
+   },
+   {
+    "text": "of",
+    "start": 5760,
+    "end": 5905
+   },
+   {
+    "text": "buckets.",
+    "start": 6099,
+    "end": 6650
+   },
+   {
+    "text": "A",
+    "start": 8348,
+    "end": 8397
+   },
+   {
+    "text": "hash",
+    "start": 8591,
+    "end": 9028
+   },
+   {
+    "text": "function",
+    "start": 9076,
+    "end": 9689
+   },
+   {
+    "text": "turns",
+    "start": 9899,
+    "end": 10431
+   },
+   {
+    "text": "each",
+    "start": 10689,
+    "end": 10915
+   },
+   {
+    "text": "key",
+    "start": 11173,
+    "end": 11414
+   },
+   {
+    "text": "into",
+    "start": 11414,
+    "end": 11705
+   },
+   {
+    "text": "a",
+    "start": 11979,
+    "end": 12108
+   },
+   {
+    "text": "bucket",
+    "start": 12317,
+    "end": 12785
+   },
+   {
+    "text": "index.",
+    "start": 12946,
+    "end": 13769
+   },
+   {
+    "text": "When",
+    "start": 15200,
+    "end": 15362
+   },
+   {
+    "text": "two",
+    "start": 15558,
+    "end": 15754
+   },
+   {
+    "text": "keys",
+    "start": 15949,
+    "end": 16259
+   },
+   {
+    "text": "land",
+    "start": 16519,
+    "end": 17106
+   },
+   {
+    "text": "in",
+    "start": 17171,
+    "end": 17318
+   },
+   {
+    "text": "the",
+    "start": 17416,
+    "end": 17465
+   },
+   {
+    "text": "same",
+    "start": 17514,
+    "end": 18068
+   },
+   {
+    "text": "bucket,",
+    "start": 18328,
+    "end": 18834
+   },
+   {
+    "text": "we",
+    "start": 19045,
+    "end": 19257
+   },
+   {
+    "text": "call",
+    "start": 19306,
+    "end": 19583
+   },
+   {
+    "text": "that",
+    "start": 19942,
+    "end": 20268
+   },
+   {
+    "text": "a",
+    "start": 20268,
+    "end": 20398
+   },
+   {
+    "text": "collision.",
+    "start": 20610,
+    "end": 21311
+   },
+   {
+    "text": "One",
+    "start": 22817,
+    "end": 23044
+   },
+   {
+    "text": "common",
+    "start": 23223,
+    "end": 23774
+   },
+   {
+    "text": "fix",
+    "start": 23904,
+    "end": 24472
+   },
+   {
+    "text": "is",
+    "start": 24521,
+    "end": 24748
+   },
+   {
+    "text": "chaining,",
+    "start": 24927,
+    "end": 25462
+   },
+   {
+    "text": "where",
+    "start": 25673,
+    "end": 25949
+   },
+   {
+    "text": "every",
+    "start": 26225,
+    "end": 26615
+   },
+   {
+    "text": "bucket",
+    "start": 26874,
+    "end": 27475
+   },
+   {
+    "text": "holds",
+    "start": 27475,
+    "end": 28075
+   },
+   {
+    "text": "a",
+    "start": 28254,
+    "end": 28303
+   },
+   {
+    "text": "small",
+    "start": 28449,
+    "end": 28952
+   },
+   {
+    "text": "list.",
+    "start": 29309,
+    "end": 29536
+   },
+   {
+    "text": "Another",
+    "start": 31097,
+    "end": 31741
+   },
+   {
+    "text": "fix",
+    "start": 31741,
+    "end": 32337
+   },
+   {
+    "text": "is",
+    "start": 32386,
+    "end": 32595
+   },
+   {
+    "text": "open",
+    "start": 32853,
+    "end": 33159
+   },
+   {
+    "text": "addressing",
+    "start": 33352,
+    "end": 34126
+   },
+   {
+    "text": "where",
+    "start": 34383,
+    "end": 34593
+   },
+   {
+    "text": "we",
+    "start": 34786,
+    "end": 34996
+   },
+   {
+    "text": "probe",
+    "start": 35044,
+    "end": 35688
+   },
+   {
+    "text": "for",
+    "start": 35753,
+    "end": 36107
+   },
+   {
+    "text": "the",
+    "start": 36107,
+    "end": 36252
+   },
+   {
+    "text": "next",
+    "start": 36252,
+    "end": 37138
+   },
+   {
+    "text": "free",
+    "start": 37138,
+    "end": 37541
+   },
+   {
+    "text": "slot.",
+    "start": 37590,
+    "end": 38218
+   },
+   {
+    "text": "Average",
+    "start": 39699,
+    "end": 40166
+   },
+   {
+    "text": "lookup",
+    "start": 40440,
+    "end": 41004
+   },
+   {
+    "text": "stays",
+    "start": 41004,
+    "end": 41616
+   },
+   {
+    "text": "constant",
+    "start": 41809,
+    "end": 42663
+   },
+   {
+    "text": "while",
+    "start": 43001,
+    "end": 43211
+   },
+   {
+    "text": "the",
+    "start": 43420,
+    "end": 43662
+   },
+   {
+    "text": "load",
+    "start": 43662,
+    "end": 44193
+   },
+   {
+    "text": "factor",
+    "start": 44225,
+    "end": 44886
+   },
+   {
+    "text": "is",
+    "start": 44950,
+    "end": 45079
+   },
+   {
+    "text": "low.",
+    "start": 45337,
+    "end": 45433
+   },
+   {
+    "text": "When",
+    "start": 47150,
+    "end": 47230
+   },
+   {
+    "text": "the",
+    "start": 47343,
+    "end": 47423
+   },
+   {
+    "text": "table",
+    "start": 47423,
+    "end": 48115
+   },
+   {
+    "text": "gets",
+    "start": 48373,
+    "end": 48582
+   },
+   {
+    "text": "too",
+    "start": 48871,
+    "end": 49048
+   },
+   {
+    "text": "full,",
+    "start": 49274,
+    "end": 49547
+   },
+   {
+    "text": "we",
+    "start": 49821,
+    "end": 50030
+   },
+   {
+    "text": "resize",
+    "start": 50143,
+    "end": 50931
+   },
+   {
+    "text": "it",
+    "start": 51108,
+    "end": 51221
+   },
+   {
+    "text": "and",
+    "start": 51350,
+    "end": 51575
+   },
+   {
+    "text": "rehash",
+    "start": 51833,
+    "end": 52589
+   },
+   {
+    "text": "every",
+    "start": 52718,
+    "end": 53184
+   },
+   {
+    "text": "key.",
+    "start": 53297,
+    "end": 53635
+   }
+  ],
+  "expected": {
+   "rulesVersion": "delivery-rules-v3",
+   "wordCount": 83,
+   "speakingTimeMs": 53458,
+   "wordsPerMinute": 93.2,
+   "fillerCount": 0,
+   "fillerPerMinute": 0,
+   "pauseCount": 6,
+   "longPauseCount": 0,
+   "meanPauseMs": 1566,
+   "observations": [
+    "Your pace was about 93.2 words per minute, slower than the typical 110-170 range for technical explanations.",
+    "Filler words were infrequent (0 total)."
+   ]
+  }
+ },
+ {
+  "id": "S2",
+  "description": "slowish",
+  "measured": {
+   "wordCount": 77,
+   "wordsPerMinute": 112.2,
+   "pauseCount": 6,
+   "longPauseCount": 0,
+   "fillerCount": 0
+  },
+  "words": [
+   {
+    "text": "A",
+    "start": 176,
+    "end": 352
+   },
+   {
+    "text": "stack",
+    "start": 352,
+    "end": 834
+   },
+   {
+    "text": "is",
+    "start": 898,
+    "end": 962
+   },
+   {
+    "text": "a",
+    "start": 1139,
+    "end": 1315
+   },
+   {
+    "text": "last-in-first-out",
+    "start": 1395,
+    "end": 2855
+   },
+   {
+    "text": "structure.",
+    "start": 2855,
+    "end": 3737
+   },
+   {
+    "text": "You",
+    "start": 4909,
+    "end": 5021
+   },
+   {
+    "text": "push",
+    "start": 5149,
+    "end": 5486
+   },
+   {
+    "text": "items",
+    "start": 5550,
+    "end": 6016
+   },
+   {
+    "text": "on",
+    "start": 6192,
+    "end": 6336
+   },
+   {
+    "text": "the",
+    "start": 6368,
+    "end": 6593
+   },
+   {
+    "text": "top",
+    "start": 6593,
+    "end": 6946
+   },
+   {
+    "text": "and",
+    "start": 6994,
+    "end": 7251
+   },
+   {
+    "text": "you",
+    "start": 7251,
+    "end": 7347
+   },
+   {
+    "text": "pop",
+    "start": 7491,
+    "end": 7876
+   },
+   {
+    "text": "them",
+    "start": 7876,
+    "end": 8005
+   },
+   {
+    "text": "from",
+    "start": 8149,
+    "end": 8663
+   },
+   {
+    "text": "the",
+    "start": 8775,
+    "end": 8855
+   },
+   {
+    "text": "top.",
+    "start": 8935,
+    "end": 9320
+   },
+   {
+    "text": "A",
+    "start": 10524,
+    "end": 10700
+   },
+   {
+    "text": "queue",
+    "start": 10764,
+    "end": 10973
+   },
+   {
+    "text": "is",
+    "start": 11085,
+    "end": 11229
+   },
+   {
+    "text": "first-in-first-out.",
+    "start": 11406,
+    "end": 13010
+   },
+   {
+    "text": "You",
+    "start": 14149,
+    "end": 14261
+   },
+   {
+    "text": "add",
+    "start": 14470,
+    "end": 14775
+   },
+   {
+    "text": "items",
+    "start": 14775,
+    "end": 15320
+   },
+   {
+    "text": "at",
+    "start": 15417,
+    "end": 15641
+   },
+   {
+    "text": "the",
+    "start": 15657,
+    "end": 15753
+   },
+   {
+    "text": "back",
+    "start": 15898,
+    "end": 16219
+   },
+   {
+    "text": "and",
+    "start": 16219,
+    "end": 16523
+   },
+   {
+    "text": "remove",
+    "start": 16620,
+    "end": 17165
+   },
+   {
+    "text": "them",
+    "start": 17197,
+    "end": 17326
+   },
+   {
+    "text": "from",
+    "start": 17518,
+    "end": 18031
+   },
+   {
+    "text": "the",
+    "start": 18144,
+    "end": 18240
+   },
+   {
+    "text": "front.",
+    "start": 18240,
+    "end": 18882
+   },
+   {
+    "text": "Function",
+    "start": 20005,
+    "end": 20534
+   },
+   {
+    "text": "calls",
+    "start": 20727,
+    "end": 21096
+   },
+   {
+    "text": "use",
+    "start": 21272,
+    "end": 21481
+   },
+   {
+    "text": "a",
+    "start": 21609,
+    "end": 21785
+   },
+   {
+    "text": "stack",
+    "start": 21785,
+    "end": 22347
+   },
+   {
+    "text": "because",
+    "start": 22491,
+    "end": 22941
+   },
+   {
+    "text": "the",
+    "start": 23117,
+    "end": 23213
+   },
+   {
+    "text": "newest",
+    "start": 23213,
+    "end": 23999
+   },
+   {
+    "text": "call",
+    "start": 23999,
+    "end": 24208
+   },
+   {
+    "text": "must",
+    "start": 24416,
+    "end": 25042
+   },
+   {
+    "text": "finish",
+    "start": 25042,
+    "end": 25475
+   },
+   {
+    "text": "first.",
+    "start": 25539,
+    "end": 26101
+   },
+   {
+    "text": "Breadth-first",
+    "start": 27147,
+    "end": 28161
+   },
+   {
+    "text": "search",
+    "start": 28177,
+    "end": 28724
+   },
+   {
+    "text": "uses",
+    "start": 28901,
+    "end": 29288
+   },
+   {
+    "text": "a",
+    "start": 29465,
+    "end": 29642
+   },
+   {
+    "text": "queue",
+    "start": 29706,
+    "end": 29980
+   },
+   {
+    "text": "because",
+    "start": 30270,
+    "end": 30656
+   },
+   {
+    "text": "older",
+    "start": 30914,
+    "end": 31364
+   },
+   {
+    "text": "nodes",
+    "start": 31413,
+    "end": 31863
+   },
+   {
+    "text": "should",
+    "start": 31896,
+    "end": 32234
+   },
+   {
+    "text": "be",
+    "start": 32298,
+    "end": 32556
+   },
+   {
+    "text": "visited",
+    "start": 32620,
+    "end": 33232
+   },
+   {
+    "text": "before",
+    "start": 33345,
+    "end": 33924
+   },
+   {
+    "text": "newer",
+    "start": 34069,
+    "end": 34407
+   },
+   {
+    "text": "nodes.",
+    "start": 34552,
+    "end": 34922
+   },
+   {
+    "text": "Both",
+    "start": 36242,
+    "end": 36371
+   },
+   {
+    "text": "structures",
+    "start": 36564,
+    "end": 37417
+   },
+   {
+    "text": "give",
+    "start": 37595,
+    "end": 37900
+   },
+   {
+    "text": "constant",
+    "start": 37997,
+    "end": 38705
+   },
+   {
+    "text": "time",
+    "start": 38818,
+    "end": 39156
+   },
+   {
+    "text": "for",
+    "start": 39237,
+    "end": 39478
+   },
+   {
+    "text": "their",
+    "start": 39623,
+    "end": 39736
+   },
+   {
+    "text": "main",
+    "start": 39929,
+    "end": 40154
+   },
+   {
+    "text": "operations.",
+    "start": 40412,
+    "end": 41281
+   }
+  ],
+  "expected": {
+   "rulesVersion": "delivery-rules-v3",
+   "wordCount": 77,
+   "speakingTimeMs": 41105,
+   "wordsPerMinute": 112.4,
+   "fillerCount": 0,
+   "fillerPerMinute": 0,
+   "pauseCount": 6,
+   "longPauseCount": 0,
+   "meanPauseMs": 1167,
+   "observations": [
+    "Your pace (112.4 words per minute) was within the typical range.",
+    "Filler words were infrequent (0 total)."
+   ]
+  }
+ },
+ {
+  "id": "S3",
+  "description": "normal",
+  "measured": {
+   "wordCount": 65,
+   "wordsPerMinute": 137,
+   "pauseCount": 4,
+   "longPauseCount": 0,
+   "fillerCount": 0
+  },
+  "words": [
+   {
+    "text": "An",
+    "start": 112,
+    "end": 160
+   },
+   {
+    "text": "index",
+    "start": 337,
+    "end": 835
+   },
+   {
+    "text": "makes",
+    "start": 835,
+    "end": 1236
+   },
+   {
+    "text": "database",
+    "start": 1236,
+    "end": 1911
+   },
+   {
+    "text": "reads",
+    "start": 1943,
+    "end": 2248
+   },
+   {
+    "text": "faster",
+    "start": 2361,
+    "end": 2907
+   },
+   {
+    "text": "by",
+    "start": 2923,
+    "end": 3035
+   },
+   {
+    "text": "keeping",
+    "start": 3164,
+    "end": 3533
+   },
+   {
+    "text": "a",
+    "start": 3630,
+    "end": 3646
+   },
+   {
+    "text": "sorted",
+    "start": 3742,
+    "end": 4256
+   },
+   {
+    "text": "copy",
+    "start": 4353,
+    "end": 4674
+   },
+   {
+    "text": "of",
+    "start": 4754,
+    "end": 4867
+   },
+   {
+    "text": "some",
+    "start": 4867,
+    "end": 5172
+   },
+   {
+    "text": "columns.",
+    "start": 5236,
+    "end": 5702
+   },
+   {
+    "text": "Without",
+    "start": 6778,
+    "end": 7260
+   },
+   {
+    "text": "an",
+    "start": 7260,
+    "end": 7421
+   },
+   {
+    "text": "index,",
+    "start": 7421,
+    "end": 7902
+   },
+   {
+    "text": "the",
+    "start": 7967,
+    "end": 8143
+   },
+   {
+    "text": "database",
+    "start": 8143,
+    "end": 8786
+   },
+   {
+    "text": "scans",
+    "start": 8786,
+    "end": 9316
+   },
+   {
+    "text": "every",
+    "start": 9412,
+    "end": 9637
+   },
+   {
+    "text": "row.",
+    "start": 9734,
+    "end": 9926
+   },
+   {
+    "text": "With",
+    "start": 10858,
+    "end": 11099
+   },
+   {
+    "text": "a",
+    "start": 11099,
+    "end": 11276
+   },
+   {
+    "text": "balanced",
+    "start": 11356,
+    "end": 11902
+   },
+   {
+    "text": "tree",
+    "start": 11902,
+    "end": 12143
+   },
+   {
+    "text": "index,",
+    "start": 12143,
+    "end": 12641
+   },
+   {
+    "text": "it",
+    "start": 12721,
+    "end": 12850
+   },
+   {
+    "text": "can",
+    "start": 12882,
+    "end": 13075
+   },
+   {
+    "text": "find",
+    "start": 13139,
+    "end": 13589
+   },
+   {
+    "text": "a",
+    "start": 13589,
+    "end": 13765
+   },
+   {
+    "text": "row",
+    "start": 13765,
+    "end": 13974
+   },
+   {
+    "text": "in",
+    "start": 13990,
+    "end": 14119
+   },
+   {
+    "text": "logarithmic",
+    "start": 14311,
+    "end": 14986
+   },
+   {
+    "text": "time.",
+    "start": 14986,
+    "end": 15340
+   },
+   {
+    "text": "The",
+    "start": 16255,
+    "end": 16351
+   },
+   {
+    "text": "cost",
+    "start": 16480,
+    "end": 16882
+   },
+   {
+    "text": "is",
+    "start": 16882,
+    "end": 17026
+   },
+   {
+    "text": "extra",
+    "start": 17122,
+    "end": 17556
+   },
+   {
+    "text": "storage",
+    "start": 17556,
+    "end": 18247
+   },
+   {
+    "text": "and",
+    "start": 18247,
+    "end": 18440
+   },
+   {
+    "text": "slower",
+    "start": 18440,
+    "end": 18857
+   },
+   {
+    "text": "writes",
+    "start": 19066,
+    "end": 19355
+   },
+   {
+    "text": "because",
+    "start": 19468,
+    "end": 19837
+   },
+   {
+    "text": "each",
+    "start": 19950,
+    "end": 20158
+   },
+   {
+    "text": "insert",
+    "start": 20271,
+    "end": 20769
+   },
+   {
+    "text": "must",
+    "start": 20833,
+    "end": 21219
+   },
+   {
+    "text": "also",
+    "start": 21299,
+    "end": 21556
+   },
+   {
+    "text": "update",
+    "start": 21620,
+    "end": 22102
+   },
+   {
+    "text": "the",
+    "start": 22102,
+    "end": 22198
+   },
+   {
+    "text": "index.",
+    "start": 22279,
+    "end": 22761
+   },
+   {
+    "text": "A",
+    "start": 23789,
+    "end": 23965
+   },
+   {
+    "text": "good",
+    "start": 23965,
+    "end": 24174
+   },
+   {
+    "text": "rule",
+    "start": 24190,
+    "end": 24463
+   },
+   {
+    "text": "is",
+    "start": 24511,
+    "end": 24576
+   },
+   {
+    "text": "to",
+    "start": 24688,
+    "end": 24817
+   },
+   {
+    "text": "index",
+    "start": 24865,
+    "end": 25347
+   },
+   {
+    "text": "columns",
+    "start": 25475,
+    "end": 25941
+   },
+   {
+    "text": "that",
+    "start": 26053,
+    "end": 26310
+   },
+   {
+    "text": "appear",
+    "start": 26310,
+    "end": 26728
+   },
+   {
+    "text": "often",
+    "start": 26841,
+    "end": 27146
+   },
+   {
+    "text": "in",
+    "start": 27242,
+    "end": 27387
+   },
+   {
+    "text": "filters",
+    "start": 27435,
+    "end": 27869
+   },
+   {
+    "text": "and",
+    "start": 28045,
+    "end": 28109
+   },
+   {
+    "text": "joins.",
+    "start": 28206,
+    "end": 28591
+   }
+  ],
+  "expected": {
+   "rulesVersion": "delivery-rules-v3",
+   "wordCount": 65,
+   "speakingTimeMs": 28479,
+   "wordsPerMinute": 136.9,
+   "fillerCount": 0,
+   "fillerPerMinute": 0,
+   "pauseCount": 4,
+   "longPauseCount": 0,
+   "meanPauseMs": 988,
+   "observations": [
+    "Your pace (136.9 words per minute) was within the typical range.",
+    "You used no filler words."
+   ]
+  }
+ },
+ {
+  "id": "S4",
+  "description": "brisk",
+  "measured": {
+   "wordCount": 83,
+   "wordsPerMinute": 160.4,
+   "pauseCount": 6,
+   "longPauseCount": 0,
+   "fillerCount": 0
+  },
+  "words": [
+   {
+    "text": "A",
+    "start": 176,
+    "end": 224
+   },
+   {
+    "text": "hash",
+    "start": 272,
+    "end": 497
+   },
+   {
+    "text": "table",
+    "start": 593,
+    "end": 1010
+   },
+   {
+    "text": "stores",
+    "start": 1010,
+    "end": 1443
+   },
+   {
+    "text": "keys",
+    "start": 1475,
+    "end": 1684
+   },
+   {
+    "text": "and",
+    "start": 1860,
+    "end": 2005
+   },
+   {
+    "text": "values",
+    "start": 2101,
+    "end": 2566
+   },
+   {
+    "text": "in",
+    "start": 2598,
+    "end": 2694
+   },
+   {
+    "text": "an",
+    "start": 2759,
+    "end": 2807
+   },
+   {
+    "text": "array",
+    "start": 2919,
+    "end": 3256
+   },
+   {
+    "text": "of",
+    "start": 3304,
+    "end": 3448
+   },
+   {
+    "text": "buckets.",
+    "start": 3480,
+    "end": 3849
+   },
+   {
+    "text": "A",
+    "start": 4828,
+    "end": 4924
+   },
+   {
+    "text": "hash",
+    "start": 4924,
+    "end": 5149
+   },
+   {
+    "text": "function",
+    "start": 5245,
+    "end": 5694
+   },
+   {
+    "text": "turns",
+    "start": 5726,
+    "end": 6095
+   },
+   {
+    "text": "each",
+    "start": 6207,
+    "end": 6336
+   },
+   {
+    "text": "key",
+    "start": 6448,
+    "end": 6608
+   },
+   {
+    "text": "into",
+    "start": 6608,
+    "end": 6801
+   },
+   {
+    "text": "a",
+    "start": 6929,
+    "end": 7009
+   },
+   {
+    "text": "bucket",
+    "start": 7154,
+    "end": 7491
+   },
+   {
+    "text": "index.",
+    "start": 7491,
+    "end": 7940
+   },
+   {
+    "text": "When",
+    "start": 8838,
+    "end": 8966
+   },
+   {
+    "text": "two",
+    "start": 9079,
+    "end": 9159
+   },
+   {
+    "text": "keys",
+    "start": 9255,
+    "end": 9464
+   },
+   {
+    "text": "land",
+    "start": 9576,
+    "end": 9977
+   },
+   {
+    "text": "in",
+    "start": 9977,
+    "end": 10025
+   },
+   {
+    "text": "the",
+    "start": 10057,
+    "end": 10185
+   },
+   {
+    "text": "same",
+    "start": 10201,
+    "end": 10506
+   },
+   {
+    "text": "bucket,",
+    "start": 10619,
+    "end": 10907
+   },
+   {
+    "text": "we",
+    "start": 11020,
+    "end": 11180
+   },
+   {
+    "text": "call",
+    "start": 11180,
+    "end": 11517
+   },
+   {
+    "text": "that",
+    "start": 11565,
+    "end": 11741
+   },
+   {
+    "text": "a",
+    "start": 11741,
+    "end": 11822
+   },
+   {
+    "text": "collision.",
+    "start": 11822,
+    "end": 12319
+   },
+   {
+    "text": "One",
+    "start": 13265,
+    "end": 13394
+   },
+   {
+    "text": "common",
+    "start": 13506,
+    "end": 13843
+   },
+   {
+    "text": "fix",
+    "start": 13907,
+    "end": 14228
+   },
+   {
+    "text": "is",
+    "start": 14228,
+    "end": 14356
+   },
+   {
+    "text": "chaining,",
+    "start": 14468,
+    "end": 14837
+   },
+   {
+    "text": "where",
+    "start": 14933,
+    "end": 15254
+   },
+   {
+    "text": "every",
+    "start": 15254,
+    "end": 15559
+   },
+   {
+    "text": "bucket",
+    "start": 15575,
+    "end": 15976
+   },
+   {
+    "text": "holds",
+    "start": 15976,
+    "end": 16377
+   },
+   {
+    "text": "a",
+    "start": 16377,
+    "end": 16489
+   },
+   {
+    "text": "small",
+    "start": 16489,
+    "end": 17019
+   },
+   {
+    "text": "list.",
+    "start": 17019,
+    "end": 17275
+   },
+   {
+    "text": "Another",
+    "start": 18077,
+    "end": 18479
+   },
+   {
+    "text": "fix",
+    "start": 18479,
+    "end": 18751
+   },
+   {
+    "text": "is",
+    "start": 18863,
+    "end": 18928
+   },
+   {
+    "text": "open",
+    "start": 19104,
+    "end": 19313
+   },
+   {
+    "text": "addressing,",
+    "start": 19377,
+    "end": 19810
+   },
+   {
+    "text": "where",
+    "start": 19986,
+    "end": 20115
+   },
+   {
+    "text": "we",
+    "start": 20227,
+    "end": 20387
+   },
+   {
+    "text": "probe",
+    "start": 20387,
+    "end": 20724
+   },
+   {
+    "text": "for",
+    "start": 20740,
+    "end": 20917
+   },
+   {
+    "text": "the",
+    "start": 20965,
+    "end": 21061
+   },
+   {
+    "text": "next",
+    "start": 21125,
+    "end": 21590
+   },
+   {
+    "text": "free",
+    "start": 21590,
+    "end": 21783
+   },
+   {
+    "text": "slot.",
+    "start": 21783,
+    "end": 22216
+   },
+   {
+    "text": "Average",
+    "start": 23114,
+    "end": 23419
+   },
+   {
+    "text": "lookup",
+    "start": 23531,
+    "end": 23868
+   },
+   {
+    "text": "stays",
+    "start": 23868,
+    "end": 24221
+   },
+   {
+    "text": "constant",
+    "start": 24333,
+    "end": 24863
+   },
+   {
+    "text": "while",
+    "start": 24975,
+    "end": 25168
+   },
+   {
+    "text": "the",
+    "start": 25232,
+    "end": 25312
+   },
+   {
+    "text": "load",
+    "start": 25376,
+    "end": 25681
+   },
+   {
+    "text": "factor",
+    "start": 25697,
+    "end": 26082
+   },
+   {
+    "text": "is",
+    "start": 26162,
+    "end": 26226
+   },
+   {
+    "text": "low.",
+    "start": 26339,
+    "end": 26419
+   },
+   {
+    "text": "When",
+    "start": 27365,
+    "end": 27509
+   },
+   {
+    "text": "the",
+    "start": 27542,
+    "end": 27622
+   },
+   {
+    "text": "table",
+    "start": 27622,
+    "end": 27975
+   },
+   {
+    "text": "gets",
+    "start": 28103,
+    "end": 28295
+   },
+   {
+    "text": "too",
+    "start": 28424,
+    "end": 28536
+   },
+   {
+    "text": "full,",
+    "start": 28664,
+    "end": 28889
+   },
+   {
+    "text": "we",
+    "start": 28969,
+    "end": 29065
+   },
+   {
+    "text": "resize",
+    "start": 29146,
+    "end": 29595
+   },
+   {
+    "text": "it",
+    "start": 29707,
+    "end": 29771
+   },
+   {
+    "text": "and",
+    "start": 29867,
+    "end": 30060
+   },
+   {
+    "text": "rehash",
+    "start": 30108,
+    "end": 30670
+   },
+   {
+    "text": "every",
+    "start": 30670,
+    "end": 30958
+   },
+   {
+    "text": "key.",
+    "start": 30990,
+    "end": 31151
+   }
+  ],
+  "expected": {
+   "rulesVersion": "delivery-rules-v3",
+   "wordCount": 83,
+   "speakingTimeMs": 30975,
+   "wordsPerMinute": 160.8,
+   "fillerCount": 0,
+   "fillerPerMinute": 0,
+   "pauseCount": 6,
+   "longPauseCount": 0,
+   "meanPauseMs": 912,
+   "observations": [
+    "Your pace (160.8 words per minute) was within the typical range.",
+    "Filler words were infrequent (0 total)."
+   ]
+  }
+ },
+ {
+  "id": "S5",
+  "description": "fast",
+  "measured": {
+   "wordCount": 77,
+   "wordsPerMinute": 194.1,
+   "pauseCount": 6,
+   "longPauseCount": 0,
+   "fillerCount": 0
+  },
+  "words": [
+   {
+    "text": "A",
+    "start": 96,
+    "end": 192
+   },
+   {
+    "text": "stack",
+    "start": 192,
+    "end": 513
+   },
+   {
+    "text": "is",
+    "start": 513,
+    "end": 561
+   },
+   {
+    "text": "a",
+    "start": 658,
+    "end": 818
+   },
+   {
+    "text": "last-in-first-out",
+    "start": 818,
+    "end": 1653
+   },
+   {
+    "text": "structure.",
+    "start": 1653,
+    "end": 2134
+   },
+   {
+    "text": "You",
+    "start": 2841,
+    "end": 2985
+   },
+   {
+    "text": "push",
+    "start": 2985,
+    "end": 3226
+   },
+   {
+    "text": "items",
+    "start": 3226,
+    "end": 3547
+   },
+   {
+    "text": "on",
+    "start": 3627,
+    "end": 3691
+   },
+   {
+    "text": "the",
+    "start": 3707,
+    "end": 3804
+   },
+   {
+    "text": "top",
+    "start": 3804,
+    "end": 4044
+   },
+   {
+    "text": "and",
+    "start": 4044,
+    "end": 4173
+   },
+   {
+    "text": "you",
+    "start": 4205,
+    "end": 4253
+   },
+   {
+    "text": "pop",
+    "start": 4349,
+    "end": 4526
+   },
+   {
+    "text": "them",
+    "start": 4542,
+    "end": 4686
+   },
+   {
+    "text": "from",
+    "start": 4703,
+    "end": 5024
+   },
+   {
+    "text": "the",
+    "start": 5088,
+    "end": 5168
+   },
+   {
+    "text": "top.",
+    "start": 5168,
+    "end": 5409
+   },
+   {
+    "text": "A",
+    "start": 6115,
+    "end": 6211
+   },
+   {
+    "text": "queue",
+    "start": 6211,
+    "end": 6420
+   },
+   {
+    "text": "is",
+    "start": 6436,
+    "end": 6500
+   },
+   {
+    "text": "first-in-first-out.",
+    "start": 6613,
+    "end": 7576
+   },
+   {
+    "text": "You",
+    "start": 8202,
+    "end": 8266
+   },
+   {
+    "text": "add",
+    "start": 8442,
+    "end": 8603
+   },
+   {
+    "text": "items",
+    "start": 8603,
+    "end": 8940
+   },
+   {
+    "text": "at",
+    "start": 8940,
+    "end": 9036
+   },
+   {
+    "text": "the",
+    "start": 9036,
+    "end": 9181
+   },
+   {
+    "text": "back",
+    "start": 9181,
+    "end": 9406
+   },
+   {
+    "text": "and",
+    "start": 9406,
+    "end": 9582
+   },
+   {
+    "text": "remove",
+    "start": 9582,
+    "end": 9951
+   },
+   {
+    "text": "them",
+    "start": 9967,
+    "end": 10080
+   },
+   {
+    "text": "from",
+    "start": 10144,
+    "end": 10465
+   },
+   {
+    "text": "the",
+    "start": 10481,
+    "end": 10593
+   },
+   {
+    "text": "front.",
+    "start": 10609,
+    "end": 10882
+   },
+   {
+    "text": "Function",
+    "start": 11589,
+    "end": 11877
+   },
+   {
+    "text": "calls",
+    "start": 11990,
+    "end": 12198
+   },
+   {
+    "text": "use",
+    "start": 12311,
+    "end": 12536
+   },
+   {
+    "text": "a",
+    "start": 12536,
+    "end": 12632
+   },
+   {
+    "text": "stack",
+    "start": 12632,
+    "end": 13033
+   },
+   {
+    "text": "because",
+    "start": 13033,
+    "end": 13322
+   },
+   {
+    "text": "the",
+    "start": 13354,
+    "end": 13450
+   },
+   {
+    "text": "newest",
+    "start": 13450,
+    "end": 13852
+   },
+   {
+    "text": "call",
+    "start": 13900,
+    "end": 14028
+   },
+   {
+    "text": "must",
+    "start": 14157,
+    "end": 14446
+   },
+   {
+    "text": "finish",
+    "start": 14478,
+    "end": 14735
+   },
+   {
+    "text": "first.",
+    "start": 14783,
+    "end": 15136
+   },
+   {
+    "text": "Breadth-first",
+    "start": 15762,
+    "end": 16340
+   },
+   {
+    "text": "search",
+    "start": 16340,
+    "end": 16677
+   },
+   {
+    "text": "uses",
+    "start": 16789,
+    "end": 17014
+   },
+   {
+    "text": "a",
+    "start": 17110,
+    "end": 17207
+   },
+   {
+    "text": "queue",
+    "start": 17207,
+    "end": 17528
+   },
+   {
+    "text": "because",
+    "start": 17528,
+    "end": 17816
+   },
+   {
+    "text": "older",
+    "start": 17913,
+    "end": 18234
+   },
+   {
+    "text": "nodes",
+    "start": 18234,
+    "end": 18459
+   },
+   {
+    "text": "should",
+    "start": 18491,
+    "end": 18699
+   },
+   {
+    "text": "be",
+    "start": 18731,
+    "end": 18892
+   },
+   {
+    "text": "visited",
+    "start": 18892,
+    "end": 19261
+   },
+   {
+    "text": "before",
+    "start": 19293,
+    "end": 19566
+   },
+   {
+    "text": "newer",
+    "start": 19759,
+    "end": 19999
+   },
+   {
+    "text": "nodes.",
+    "start": 20015,
+    "end": 20304
+   },
+   {
+    "text": "Both",
+    "start": 20979,
+    "end": 21219
+   },
+   {
+    "text": "structures",
+    "start": 21219,
+    "end": 21717
+   },
+   {
+    "text": "give",
+    "start": 21765,
+    "end": 21990
+   },
+   {
+    "text": "constant",
+    "start": 22006,
+    "end": 22487
+   },
+   {
+    "text": "time",
+    "start": 22487,
+    "end": 22728
+   },
+   {
+    "text": "for",
+    "start": 22744,
+    "end": 22857
+   },
+   {
+    "text": "their",
+    "start": 22905,
+    "end": 23129
+   },
+   {
+    "text": "main",
+    "start": 23129,
+    "end": 23274
+   },
+   {
+    "text": "operations.",
+    "start": 23386,
+    "end": 23916
+   }
+  ],
+  "expected": {
+   "rulesVersion": "delivery-rules-v3",
+   "wordCount": 77,
+   "speakingTimeMs": 23820,
+   "wordsPerMinute": 194,
+   "fillerCount": 0,
+   "fillerPerMinute": 0,
+   "pauseCount": 6,
+   "longPauseCount": 0,
+   "meanPauseMs": 675,
+   "observations": [
+    "Your pace was about 194 words per minute, faster than the typical 110-170 range. Slowing down can help listeners follow.",
+    "You used no filler words."
+   ]
+  }
+ },
+ {
+  "id": "S6",
+  "description": "very fast",
+  "measured": {
+   "wordCount": 83,
+   "wordsPerMinute": 249.1,
+   "pauseCount": 6,
+   "longPauseCount": 0,
+   "fillerCount": 0
+  },
+  "words": [
+   {
+    "text": "A",
+    "start": 96,
+    "end": 112
+   },
+   {
+    "text": "hash",
+    "start": 192,
+    "end": 353
+   },
+   {
+    "text": "table",
+    "start": 353,
+    "end": 675
+   },
+   {
+    "text": "stores",
+    "start": 675,
+    "end": 932
+   },
+   {
+    "text": "keys",
+    "start": 932,
+    "end": 1125
+   },
+   {
+    "text": "and",
+    "start": 1222,
+    "end": 1318
+   },
+   {
+    "text": "values",
+    "start": 1318,
+    "end": 1656
+   },
+   {
+    "text": "in",
+    "start": 1656,
+    "end": 1768
+   },
+   {
+    "text": "an",
+    "start": 1800,
+    "end": 1881
+   },
+   {
+    "text": "array",
+    "start": 1881,
+    "end": 2042
+   },
+   {
+    "text": "of",
+    "start": 2122,
+    "end": 2251
+   },
+   {
+    "text": "buckets.",
+    "start": 2267,
+    "end": 2540
+   },
+   {
+    "text": "A",
+    "start": 3087,
+    "end": 3119
+   },
+   {
+    "text": "hash",
+    "start": 3232,
+    "end": 3344
+   },
+   {
+    "text": "function",
+    "start": 3392,
+    "end": 3666
+   },
+   {
+    "text": "turns",
+    "start": 3714,
+    "end": 3939
+   },
+   {
+    "text": "each",
+    "start": 3987,
+    "end": 4100
+   },
+   {
+    "text": "key",
+    "start": 4132,
+    "end": 4293
+   },
+   {
+    "text": "into",
+    "start": 4293,
+    "end": 4405
+   },
+   {
+    "text": "a",
+    "start": 4518,
+    "end": 4534
+   },
+   {
+    "text": "bucket",
+    "start": 4614,
+    "end": 4840
+   },
+   {
+    "text": "index.",
+    "start": 4856,
+    "end": 5145
+   },
+   {
+    "text": "When",
+    "start": 5724,
+    "end": 5788
+   },
+   {
+    "text": "two",
+    "start": 5820,
+    "end": 5949
+   },
+   {
+    "text": "keys",
+    "start": 5981,
+    "end": 6110
+   },
+   {
+    "text": "land",
+    "start": 6206,
+    "end": 6448
+   },
+   {
+    "text": "in",
+    "start": 6448,
+    "end": 6496
+   },
+   {
+    "text": "the",
+    "start": 6528,
+    "end": 6592
+   },
+   {
+    "text": "same",
+    "start": 6608,
+    "end": 6850
+   },
+   {
+    "text": "bucket,",
+    "start": 6866,
+    "end": 7043
+   },
+   {
+    "text": "we",
+    "start": 7107,
+    "end": 7187
+   },
+   {
+    "text": "call",
+    "start": 7187,
+    "end": 7429
+   },
+   {
+    "text": "that",
+    "start": 7429,
+    "end": 7589
+   },
+   {
+    "text": "a",
+    "start": 7589,
+    "end": 7670
+   },
+   {
+    "text": "collision.",
+    "start": 7670,
+    "end": 7991
+   },
+   {
+    "text": "One",
+    "start": 8554,
+    "end": 8667
+   },
+   {
+    "text": "common",
+    "start": 8699,
+    "end": 8924
+   },
+   {
+    "text": "fix",
+    "start": 8956,
+    "end": 9197
+   },
+   {
+    "text": "is",
+    "start": 9197,
+    "end": 9246
+   },
+   {
+    "text": "chaining,",
+    "start": 9342,
+    "end": 9567
+   },
+   {
+    "text": "where",
+    "start": 9599,
+    "end": 9841
+   },
+   {
+    "text": "every",
+    "start": 9841,
+    "end": 10001
+   },
+   {
+    "text": "bucket",
+    "start": 10001,
+    "end": 10291
+   },
+   {
+    "text": "holds",
+    "start": 10307,
+    "end": 10532
+   },
+   {
+    "text": "a",
+    "start": 10564,
+    "end": 10645
+   },
+   {
+    "text": "small",
+    "start": 10645,
+    "end": 10966
+   },
+   {
+    "text": "list.",
+    "start": 10966,
+    "end": 11143
+   },
+   {
+    "text": "Another",
+    "start": 11690,
+    "end": 11931
+   },
+   {
+    "text": "fix",
+    "start": 11931,
+    "end": 12172
+   },
+   {
+    "text": "is",
+    "start": 12172,
+    "end": 12220
+   },
+   {
+    "text": "open",
+    "start": 12333,
+    "end": 12478
+   },
+   {
+    "text": "addressing,",
+    "start": 12510,
+    "end": 12783
+   },
+   {
+    "text": "where",
+    "start": 12880,
+    "end": 13008
+   },
+   {
+    "text": "we",
+    "start": 13040,
+    "end": 13137
+   },
+   {
+    "text": "probe",
+    "start": 13137,
+    "end": 13378
+   },
+   {
+    "text": "for",
+    "start": 13378,
+    "end": 13539
+   },
+   {
+    "text": "the",
+    "start": 13539,
+    "end": 13619
+   },
+   {
+    "text": "next",
+    "start": 13619,
+    "end": 13925
+   },
+   {
+    "text": "free",
+    "start": 13925,
+    "end": 14086
+   },
+   {
+    "text": "slot.",
+    "start": 14086,
+    "end": 14359
+   },
+   {
+    "text": "Average",
+    "start": 14906,
+    "end": 15147
+   },
+   {
+    "text": "lookup",
+    "start": 15163,
+    "end": 15404
+   },
+   {
+    "text": "stays",
+    "start": 15404,
+    "end": 15678
+   },
+   {
+    "text": "constant",
+    "start": 15694,
+    "end": 16112
+   },
+   {
+    "text": "while",
+    "start": 16112,
+    "end": 16240
+   },
+   {
+    "text": "the",
+    "start": 16273,
+    "end": 16353
+   },
+   {
+    "text": "load",
+    "start": 16353,
+    "end": 16562
+   },
+   {
+    "text": "factor",
+    "start": 16594,
+    "end": 16819
+   },
+   {
+    "text": "is",
+    "start": 16851,
+    "end": 16964
+   },
+   {
+    "text": "low.",
+    "start": 16980,
+    "end": 17077
+   },
+   {
+    "text": "When",
+    "start": 17639,
+    "end": 17768
+   },
+   {
+    "text": "the",
+    "start": 17784,
+    "end": 17864
+   },
+   {
+    "text": "table",
+    "start": 17864,
+    "end": 18122
+   },
+   {
+    "text": "gets",
+    "start": 18122,
+    "end": 18347
+   },
+   {
+    "text": "too",
+    "start": 18347,
+    "end": 18459
+   },
+   {
+    "text": "full,",
+    "start": 18524,
+    "end": 18620
+   },
+   {
+    "text": "we",
+    "start": 18685,
+    "end": 18765
+   },
+   {
+    "text": "resize",
+    "start": 18829,
+    "end": 19167
+   },
+   {
+    "text": "it",
+    "start": 19167,
+    "end": 19247
+   },
+   {
+    "text": "and",
+    "start": 19312,
+    "end": 19408
+   },
+   {
+    "text": "rehash",
+    "start": 19408,
+    "end": 19794
+   },
+   {
+    "text": "every",
+    "start": 19794,
+    "end": 19971
+   },
+   {
+    "text": "key.",
+    "start": 19971,
+    "end": 20067
+   }
+  ],
+  "expected": {
+   "rulesVersion": "delivery-rules-v3",
+   "wordCount": 83,
+   "speakingTimeMs": 19971,
+   "wordsPerMinute": 249.4,
+   "fillerCount": 0,
+   "fillerPerMinute": 0,
+   "pauseCount": 6,
+   "longPauseCount": 0,
+   "meanPauseMs": 558,
+   "observations": [
+    "Your pace was about 249.4 words per minute, faster than the typical 110-170 range. Slowing down can help listeners follow.",
+    "You used no filler words."
+   ]
+  }
+ },
+ {
+  "id": "S7",
+  "description": "pauses",
+  "measured": {
+   "wordCount": 77,
+   "wordsPerMinute": 113.7,
+   "pauseCount": 5,
+   "longPauseCount": 3,
+   "fillerCount": 0
+  },
+  "words": [
+   {
+    "text": "A",
+    "start": 181,
+    "end": 281
+   },
+   {
+    "text": "stack",
+    "start": 281,
+    "end": 694
+   },
+   {
+    "text": "is",
+    "start": 694,
+    "end": 827
+   },
+   {
+    "text": "a",
+    "start": 942,
+    "end": 1124
+   },
+   {
+    "text": "last",
+    "start": 1174,
+    "end": 1521
+   },
+   {
+    "text": "in",
+    "start": 1521,
+    "end": 1703
+   },
+   {
+    "text": "first",
+    "start": 1769,
+    "end": 2166
+   },
+   {
+    "text": "out",
+    "start": 2166,
+    "end": 2365
+   },
+   {
+    "text": "structure.",
+    "start": 2365,
+    "end": 2944
+   },
+   {
+    "text": "You",
+    "start": 4740,
+    "end": 4772
+   },
+   {
+    "text": "push",
+    "start": 4772,
+    "end": 5102
+   },
+   {
+    "text": "items",
+    "start": 5102,
+    "end": 5562
+   },
+   {
+    "text": "on",
+    "start": 5678,
+    "end": 5809
+   },
+   {
+    "text": "the",
+    "start": 5842,
+    "end": 5925
+   },
+   {
+    "text": "top",
+    "start": 6007,
+    "end": 6320
+   },
+   {
+    "text": "and",
+    "start": 6320,
+    "end": 6566
+   },
+   {
+    "text": "you",
+    "start": 6566,
+    "end": 6632
+   },
+   {
+    "text": "pop",
+    "start": 6747,
+    "end": 7060
+   },
+   {
+    "text": "them",
+    "start": 7060,
+    "end": 7241
+   },
+   {
+    "text": "from",
+    "start": 7258,
+    "end": 7784
+   },
+   {
+    "text": "the",
+    "start": 7817,
+    "end": 7900
+   },
+   {
+    "text": "top.",
+    "start": 7900,
+    "end": 8212
+   },
+   {
+    "text": "A",
+    "start": 10176,
+    "end": 10192
+   },
+   {
+    "text": "queue",
+    "start": 10273,
+    "end": 10467
+   },
+   {
+    "text": "is",
+    "start": 10580,
+    "end": 10725
+   },
+   {
+    "text": "first",
+    "start": 10838,
+    "end": 11225
+   },
+   {
+    "text": "in",
+    "start": 11225,
+    "end": 11338
+   },
+   {
+    "text": "first",
+    "start": 11386,
+    "end": 11790
+   },
+   {
+    "text": "out.",
+    "start": 11790,
+    "end": 11967
+   },
+   {
+    "text": "You",
+    "start": 12032,
+    "end": 12096
+   },
+   {
+    "text": "add",
+    "start": 12274,
+    "end": 12516
+   },
+   {
+    "text": "items",
+    "start": 12532,
+    "end": 12903
+   },
+   {
+    "text": "at",
+    "start": 13080,
+    "end": 13129
+   },
+   {
+    "text": "the",
+    "start": 13177,
+    "end": 13338
+   },
+   {
+    "text": "back",
+    "start": 13403,
+    "end": 13661
+   },
+   {
+    "text": "and",
+    "start": 13726,
+    "end": 13984
+   },
+   {
+    "text": "remove",
+    "start": 13984,
+    "end": 14435
+   },
+   {
+    "text": "them",
+    "start": 14468,
+    "end": 14677
+   },
+   {
+    "text": "from",
+    "start": 14726,
+    "end": 15194
+   },
+   {
+    "text": "the",
+    "start": 15194,
+    "end": 15339
+   },
+   {
+    "text": "front.",
+    "start": 15339,
+    "end": 15839
+   },
+   {
+    "text": "Function",
+    "start": 18400,
+    "end": 18627
+   },
+   {
+    "text": "calls",
+    "start": 18740,
+    "end": 19049
+   },
+   {
+    "text": "use",
+    "start": 19162,
+    "end": 19374
+   },
+   {
+    "text": "a",
+    "start": 19471,
+    "end": 19487
+   },
+   {
+    "text": "stack",
+    "start": 19649,
+    "end": 20153
+   },
+   {
+    "text": "because",
+    "start": 20201,
+    "end": 20591
+   },
+   {
+    "text": "the",
+    "start": 20688,
+    "end": 20786
+   },
+   {
+    "text": "newest",
+    "start": 20786,
+    "end": 21419
+   },
+   {
+    "text": "call",
+    "start": 21419,
+    "end": 21565
+   },
+   {
+    "text": "must",
+    "start": 21760,
+    "end": 22231
+   },
+   {
+    "text": "finish",
+    "start": 22231,
+    "end": 22555
+   },
+   {
+    "text": "first.",
+    "start": 22636,
+    "end": 23075
+   },
+   {
+    "text": "Breadth-first",
+    "start": 26479,
+    "end": 27273
+   },
+   {
+    "text": "search",
+    "start": 27289,
+    "end": 27662
+   },
+   {
+    "text": "uses",
+    "start": 27856,
+    "end": 28164
+   },
+   {
+    "text": "a",
+    "start": 28343,
+    "end": 28505
+   },
+   {
+    "text": "queue",
+    "start": 28505,
+    "end": 28715
+   },
+   {
+    "text": "because",
+    "start": 28926,
+    "end": 29299
+   },
+   {
+    "text": "older",
+    "start": 29477,
+    "end": 29882
+   },
+   {
+    "text": "nodes",
+    "start": 29898,
+    "end": 30190
+   },
+   {
+    "text": "should",
+    "start": 30223,
+    "end": 30514
+   },
+   {
+    "text": "be",
+    "start": 30612,
+    "end": 30822
+   },
+   {
+    "text": "visited",
+    "start": 30871,
+    "end": 31325
+   },
+   {
+    "text": "before",
+    "start": 31438,
+    "end": 31795
+   },
+   {
+    "text": "newer",
+    "start": 32005,
+    "end": 32411
+   },
+   {
+    "text": "nodes.",
+    "start": 32411,
+    "end": 32702
+   },
+   {
+    "text": "Both",
+    "start": 36710,
+    "end": 36923
+   },
+   {
+    "text": "structures",
+    "start": 36923,
+    "end": 37611
+   },
+   {
+    "text": "give",
+    "start": 37726,
+    "end": 38021
+   },
+   {
+    "text": "constant",
+    "start": 38054,
+    "end": 38677
+   },
+   {
+    "text": "time",
+    "start": 38726,
+    "end": 39004
+   },
+   {
+    "text": "for",
+    "start": 39119,
+    "end": 39299
+   },
+   {
+    "text": "their",
+    "start": 39431,
+    "end": 39545
+   },
+   {
+    "text": "main",
+    "start": 39676,
+    "end": 39906
+   },
+   {
+    "text": "operations.",
+    "start": 40086,
+    "end": 40726
+   }
+  ],
+  "expected": {
+   "rulesVersion": "delivery-rules-v3",
+   "wordCount": 77,
+   "speakingTimeMs": 40545,
+   "wordsPerMinute": 113.9,
+   "fillerCount": 0,
+   "fillerPerMinute": 0,
+   "pauseCount": 5,
+   "longPauseCount": 3,
+   "meanPauseMs": 2747,
+   "observations": [
+    "Your pace (113.9 words per minute) was within the typical range.",
+    "Filler words were infrequent (0 total).",
+    "There were 3 pauses longer than 2 seconds. Thinking aloud during long pauses keeps the interviewer engaged."
+   ]
+  }
+ },
+ {
+  "id": "S8",
+  "description": "fillers+pause",
+  "measured": {
+   "wordCount": 65,
+   "wordsPerMinute": 152.5,
+   "pauseCount": 0,
+   "longPauseCount": 0,
+   "fillerCount": 4
+  },
+  "words": [
+   {
+    "text": "An",
+    "start": 112,
+    "end": 160
+   },
+   {
+    "text": "index",
+    "start": 336,
+    "end": 833
+   },
+   {
+    "text": "makes",
+    "start": 833,
+    "end": 1233
+   },
+   {
+    "text": "database",
+    "start": 1233,
+    "end": 1906
+   },
+   {
+    "text": "reads",
+    "start": 1939,
+    "end": 2243
+   },
+   {
+    "text": "faster",
+    "start": 2355,
+    "end": 2900
+   },
+   {
+    "text": "by",
+    "start": 2916,
+    "end": 3028
+   },
+   {
+    "text": "keeping",
+    "start": 3156,
+    "end": 3525
+   },
+   {
+    "text": "a",
+    "start": 3621,
+    "end": 3637
+   },
+   {
+    "text": "sorted",
+    "start": 3733,
+    "end": 4246
+   },
+   {
+    "text": "copy",
+    "start": 4342,
+    "end": 4663
+   },
+   {
+    "text": "of",
+    "start": 4743,
+    "end": 4855
+   },
+   {
+    "text": "some",
+    "start": 4855,
+    "end": 5240
+   },
+   {
+    "text": "columns.",
+    "start": 5240,
+    "end": 5768
+   },
+   {
+    "text": "Without",
+    "start": 6041,
+    "end": 6522
+   },
+   {
+    "text": "an",
+    "start": 6522,
+    "end": 6650
+   },
+   {
+    "text": "index,",
+    "start": 6746,
+    "end": 7163
+   },
+   {
+    "text": "the",
+    "start": 7227,
+    "end": 7419
+   },
+   {
+    "text": "database",
+    "start": 7419,
+    "end": 7948
+   },
+   {
+    "text": "scans",
+    "start": 8044,
+    "end": 8573
+   },
+   {
+    "text": "every",
+    "start": 8669,
+    "end": 8973
+   },
+   {
+    "text": "row.",
+    "start": 8989,
+    "end": 9262
+   },
+   {
+    "text": "With",
+    "start": 9310,
+    "end": 9550
+   },
+   {
+    "text": "a",
+    "start": 9550,
+    "end": 9727
+   },
+   {
+    "text": "balanced",
+    "start": 9791,
+    "end": 10352
+   },
+   {
+    "text": "tree",
+    "start": 10352,
+    "end": 10592
+   },
+   {
+    "text": "index,",
+    "start": 10592,
+    "end": 11041
+   },
+   {
+    "text": "it",
+    "start": 11169,
+    "end": 11233
+   },
+   {
+    "text": "can",
+    "start": 11329,
+    "end": 11521
+   },
+   {
+    "text": "find",
+    "start": 11585,
+    "end": 12034
+   },
+   {
+    "text": "a",
+    "start": 12034,
+    "end": 12194
+   },
+   {
+    "text": "row",
+    "start": 12194,
+    "end": 12435
+   },
+   {
+    "text": "in",
+    "start": 12451,
+    "end": 12563
+   },
+   {
+    "text": "logarithmic",
+    "start": 12755,
+    "end": 13476
+   },
+   {
+    "text": "time.",
+    "start": 13476,
+    "end": 13877
+   },
+   {
+    "text": "The",
+    "start": 14053,
+    "end": 14133
+   },
+   {
+    "text": "cost",
+    "start": 14214,
+    "end": 14678
+   },
+   {
+    "text": "is",
+    "start": 14678,
+    "end": 14822
+   },
+   {
+    "text": "extra",
+    "start": 14919,
+    "end": 15351
+   },
+   {
+    "text": "storage",
+    "start": 15351,
+    "end": 16040
+   },
+   {
+    "text": "and",
+    "start": 16040,
+    "end": 16233
+   },
+   {
+    "text": "slower",
+    "start": 16233,
+    "end": 16794
+   },
+   {
+    "text": "writes",
+    "start": 16858,
+    "end": 17130
+   },
+   {
+    "text": "because",
+    "start": 17258,
+    "end": 17627
+   },
+   {
+    "text": "each",
+    "start": 17739,
+    "end": 17947
+   },
+   {
+    "text": "insert",
+    "start": 18060,
+    "end": 18620
+   },
+   {
+    "text": "must",
+    "start": 18620,
+    "end": 19021
+   },
+   {
+    "text": "also",
+    "start": 19085,
+    "end": 19342
+   },
+   {
+    "text": "update",
+    "start": 19406,
+    "end": 19838
+   },
+   {
+    "text": "the",
+    "start": 19886,
+    "end": 19983
+   },
+   {
+    "text": "index.",
+    "start": 20047,
+    "end": 20463
+   },
+   {
+    "text": "A",
+    "start": 20784,
+    "end": 20864
+   },
+   {
+    "text": "good",
+    "start": 21024,
+    "end": 21232
+   },
+   {
+    "text": "rule",
+    "start": 21248,
+    "end": 21521
+   },
+   {
+    "text": "is",
+    "start": 21521,
+    "end": 21633
+   },
+   {
+    "text": "to",
+    "start": 21745,
+    "end": 21873
+   },
+   {
+    "text": "index",
+    "start": 21905,
+    "end": 22498
+   },
+   {
+    "text": "columns",
+    "start": 22530,
+    "end": 22995
+   },
+   {
+    "text": "that",
+    "start": 23091,
+    "end": 23364
+   },
+   {
+    "text": "appear",
+    "start": 23364,
+    "end": 23780
+   },
+   {
+    "text": "often",
+    "start": 23893,
+    "end": 24197
+   },
+   {
+    "text": "in",
+    "start": 24293,
+    "end": 24437
+   },
+   {
+    "text": "filters",
+    "start": 24485,
+    "end": 24918
+   },
+   {
+    "text": "and",
+    "start": 25094,
+    "end": 25255
+   },
+   {
+    "text": "joins.",
+    "start": 25255,
+    "end": 25639
+   }
+  ],
+  "expected": {
+   "rulesVersion": "delivery-rules-v3",
+   "wordCount": 65,
+   "speakingTimeMs": 25527,
+   "wordsPerMinute": 152.8,
+   "fillerCount": 0,
+   "fillerPerMinute": 0,
+   "pauseCount": 0,
+   "longPauseCount": 0,
+   "meanPauseMs": 0,
+   "observations": [
+    "Your pace (152.8 words per minute) was within the typical range.",
+    "You used no filler words."
+   ]
+  }
+ }
+]

@@ -35,6 +35,11 @@ describe('computeDeliveryMetrics', () => {
     expect(r.wordCount).toBe(4);
   });
 
+  it('counts each part of a hyphenated token as a word (v3)', () => {
+    const r = computeDeliveryMetrics(words(['a', 'last-in-first-out', 'stack.']));
+    expect(r.wordCount).toBe(6);
+  });
+
   it('does not treat meaningful words like "like" as fillers (v1 rule)', () => {
     const r = computeDeliveryMetrics(words(['a', 'structure', 'like', 'a', 'heap']));
     expect(r.fillerCount).toBe(0);
