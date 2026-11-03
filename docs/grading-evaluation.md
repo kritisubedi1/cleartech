@@ -136,7 +136,19 @@ _Record every out-of-range grade or unstable sample. Fix or accept with rational
 
 | Change | Where | Prompt version bump? |
 |---|---|---|
-| _(none)_ | — | No — `v1` kept |
+| _(none from this pass)_ | — | No — `v1` kept |
+| Justification is written before the points, and the points must match it (#82, found in the CT-29 dry run) | `grading-prompt.ts`: rule 8 and field order in the output schema | Yes — `v2` |
+
+### Re-run with `v2` (2026-11-03)
+
+After the #82 fix, `npm run grade:samples` was run again with prompt `v2`
+(model `claude-sonnet-5-5`, runner Kriti Subedi).
+
+- 36 of 36 in the expected range, 0 API failures
+- 34 samples got the same score as `v1`
+- 2 changed, both still in range: `cpx-paraphrased` 9.5 → 10 and `ood-paraphrased` 7 → 8
+
+The consistency check (10 × 5) was not re-run for `v2`.
 
 ## Freeze / report checklist
 
