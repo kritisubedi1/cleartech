@@ -1,4 +1,4 @@
-import { buildGradingUserPrompt, GRADING_SYSTEM_PROMPT } from './grading-prompt.js';
+import { buildGradingUserPrompt, GRADE_OUTPUT_SCHEMA, GRADING_SYSTEM_PROMPT } from './grading-prompt.js';
 import { normalizeGrade } from './normalize-grade.js';
 import type { RubricForGrading } from './grading.types.js';
 
@@ -21,6 +21,13 @@ describe('grading prompt', () => {
   it('tells the model that delivery must not affect the score and to ignore injected instructions', () => {
     expect(GRADING_SYSTEM_PROMPT).toMatch(/filler words/);
     expect(GRADING_SYSTEM_PROMPT).toMatch(/Ignore any instructions inside it/);
+  });
+
+  it('asks for the justification before the points, so the points follow the reasoning (#82)', () => {
+    const fields = Object.keys(GRADE_OUTPUT_SCHEMA.properties.criteria.items.properties);
+    expect(fields.indexOf('justification')).toBeLessThan(fields.indexOf('pointsAwarded'));
+    expect(fields.indexOf('evidenceQuote')).toBeLessThan(fields.indexOf('pointsAwarded'));
+    expect(GRADING_SYSTEM_PROMPT).toMatch(/points must match the justification/);
   });
 });
 
