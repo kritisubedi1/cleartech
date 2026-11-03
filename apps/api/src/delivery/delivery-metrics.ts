@@ -8,7 +8,7 @@
 import { isFiller } from '../common/text/fillers.js';
 import type { TimedWord } from '../transcription/transcription.types.js';
 
-export const DELIVERY_RULES_VERSION = 'delivery-rules-v2';
+export const DELIVERY_RULES_VERSION = 'delivery-rules-v3';
 
 /** Thresholds are versioned with DELIVERY_RULES_VERSION. Change one => bump the version. */
 export const DELIVERY_THRESHOLDS = {
@@ -37,11 +37,19 @@ export interface DeliveryMetricsResult {
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
+/** The provider can join spoken words ("last-in-first-out"), so each part counts (v3, CT-11). */
+const spokenWords = (text: string) => text.split('-').filter((part) => part.trim()).length;
+
+/** Equal start times need a full tie-break, or the result would depend on input order. */
+function byTime(a: TimedWord, b: TimedWord): number {
+  return a.start - b.start || a.end - b.end || (a.text < b.text ? -1 : a.text > b.text ? 1 : 0);
+}
+
 export function computeDeliveryMetrics(
   words: TimedWord[],
   t = DELIVERY_THRESHOLDS,
 ): DeliveryMetricsResult {
-  const sorted = [...words].filter((w) => w.text.trim().length > 0).sort((a, b) => a.start - b.start);
+  const sorted = [...words].filter((w) => w.text.trim().length > 0).sort(byTime);
 
   if (sorted.length === 0) {
     return {
@@ -62,7 +70,9 @@ export function computeDeliveryMetrics(
   const minutes = speakingTimeMs / 60_000;
 
   const fillerCount = sorted.filter((w) => isFiller(w.text)).length;
-  const wordCount = sorted.length - fillerCount;
+  const wordCount = sorted
+    .filter((w) => !isFiller(w.text))
+    .reduce((total, w) => total + spokenWords(w.text), 0);
 
   const pauses: number[] = [];
   for (let i = 1; i < sorted.length; i++) {
