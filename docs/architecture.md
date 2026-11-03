@@ -297,8 +297,9 @@ Before using the feature against the development database, stop the API, run
 then restart the API. The migration adds nullable fields and preserves existing data.
 
 Real-provider acceptance is tracked separately in
-[transcription acceptance](transcription-acceptance.md). CT-09 remains incomplete
-until ten real recordings transcribe successfully and real recovery is demonstrated.
+[transcription acceptance](transcription-acceptance.md): ten real recordings
+transcribed successfully and a real failed answer was recovered with the
+administrator retry.
 
 ## Database
 
