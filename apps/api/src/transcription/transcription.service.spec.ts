@@ -98,4 +98,12 @@ describe('transcription persistence', () => {
     expect(sent).toContain('O of one');
     expect(sent.every((t: string) => t.split(/\s+/).length <= 6)).toBe(true);
   });
+
+  it('also sends data structure names and more Big-O forms, without duplicates (#81)', async () => {
+    const s = setup();
+    await s.service.transcribeAnswer('a');
+    const sent = s.provider.transcribe.mock.calls[0][0].keyTerms;
+    expect(sent).toEqual(expect.arrayContaining(['linked list', 'O of m plus n']));
+    expect(new Set(sent).size).toBe(sent.length);
+  });
 });
