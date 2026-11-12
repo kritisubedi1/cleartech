@@ -12,8 +12,25 @@ don't cancel the session. The facilitator reads the code from the API terminal i
 
 ## What the facilitator does
 
-The pilot runs on our own machine with `MAIL_TRANSPORT=console`, so every login code is also printed in the
-API terminal (with the email partly hidden, e.g. `kr****@mun.ca`).
+The pilot runs on our own machine with `MAIL_TRANSPORT=smtp`, so codes are emailed to the student. Every login
+code is also printed in the API terminal (with the email partly hidden, e.g. `kr****@mun.ca`), so the facilitator
+can always read it out. With `MAIL_TRANSPORT=console` the code is only printed there.
+
+## Email setup for the pilot
+
+We send from a team Gmail account with an app password (Google Account, Security, 2-Step Verification, App
+passwords). In `.env`:
+
+```
+MAIL_TRANSPORT=smtp
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=<team gmail address>
+SMTP_PASS=<16-character app password>
+MAIL_FROM=ClearTech <team gmail address>
+```
+
+Never commit the app password. Tell participants the email may land in Junk.
 
 1. Ask the participant to enter their @mun.ca email on the login page as normal.
 2. Find the newest "Login code for ..." line in the API terminal that matches their masked email.

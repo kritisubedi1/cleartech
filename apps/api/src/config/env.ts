@@ -60,7 +60,13 @@ export const EnvSchema = z
     AUTH_SECRET: z.string().optional(),
     AUTH_SESSION_HOURS: z.coerce.number().positive().default(8),
     COOKIE_SECURE: bool,
-    MAIL_TRANSPORT: z.enum(['console']).default('console'),
+    // console = code only in the API terminal; smtp = also emailed (pilot)
+    MAIL_TRANSPORT: z.enum(['console', 'smtp']).default('console'),
+    SMTP_HOST: z.string().optional(),
+    SMTP_PORT: z.coerce.number().int().positive().default(587),
+    SMTP_USER: z.string().optional(),
+    SMTP_PASS: z.string().optional(),
+    MAIL_FROM: z.string().optional(),
   })
   .transform((e) => ({
     ...e,
@@ -88,6 +94,10 @@ export const EnvSchema = z
         code: 'custom',
         message: 'ASSEMBLYAI_API_KEY required for real transcription',
       });
+    if (e.MAIL_TRANSPORT === 'smtp')
+      for (const key of ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'MAIL_FROM'] as const)
+        if (!e[key]?.trim())
+          ctx.addIssue({ code: 'custom', message: `${key} required when MAIL_TRANSPORT=smtp` });
     if (!e.USE_FAKE_GRADING && !e.ANTHROPIC_API_KEY?.trim())
       ctx.addIssue({
         code: 'custom',
