@@ -1,5 +1,6 @@
 import { buildGradingUserPrompt, GRADE_OUTPUT_SCHEMA, GRADING_SYSTEM_PROMPT } from './grading-prompt.js';
 import { normalizeGrade } from './normalize-grade.js';
+import { pointsMismatch } from './grade-mismatch.js';
 import type { RubricForGrading } from './grading.types.js';
 
 const rubric: RubricForGrading = {
@@ -91,5 +92,33 @@ describe('GRADE_OUTPUT_SCHEMA', () => {
     walk(GRADE_OUTPUT_SCHEMA);
     expect(objects.length).toBeGreaterThan(1);
     for (const o of objects) expect(o.additionalProperties).toBe(false);
+  });
+});
+
+describe('pointsMismatch (#88)', () => {
+  it('flags full points when the justification says partial or not met', () => {
+    expect(pointsMismatch(1, 1, 'Credit is partial because the reason is missing.')).toBe(true);
+    expect(pointsMismatch(2, 2, 'The requirement is not met.')).toBe(true);
+  });
+
+  it('flags 0 points when the justification says full credit', () => {
+    expect(pointsMismatch(0, 2, 'Fully met: both ideas are explained.')).toBe(true);
+  });
+
+  it('does not flag matching or partial scores', () => {
+    expect(pointsMismatch(2, 2, 'Explains both pointers clearly.')).toBe(false);
+    expect(pointsMismatch(1, 2, 'Credit is partial.')).toBe(false);
+    expect(pointsMismatch(0, 1, 'The complexity is not mentioned.')).toBe(false);
+  });
+
+  it('is set on normalized criteria without changing the points', () => {
+    const r = normalizeGrade(rubric, {
+      criteria: [
+        { key: 'approach', pointsAwarded: 2, justification: 'Partial: no pointer speeds given.', evidenceQuote: null },
+        { key: 'complexity', pointsAwarded: 1, justification: 'Says O(n) time.', evidenceQuote: null },
+      ],
+    });
+    expect(r.criteria.map((c) => c.needsReview)).toEqual([true, false]);
+    expect(r.totalScore).toBe(3);
   });
 });
