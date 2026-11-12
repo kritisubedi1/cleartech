@@ -93,3 +93,35 @@ describe('independent transcription and grading modes', () => {
     ).toBe(false);
   });
 });
+
+describe('login code email (MAIL_TRANSPORT)', () => {
+  // fake providers, so only the email settings are checked here
+  const fake = { ...base, USE_FAKE_PROVIDERS: 'true' };
+
+  it('defaults to console so local setup needs no email account', () => {
+    expect(EnvSchema.parse(fake).MAIL_TRANSPORT).toBe('console');
+  });
+
+  it('requires the SMTP settings when smtp is chosen', () => {
+    const result = EnvSchema.safeParse({ ...fake, MAIL_TRANSPORT: 'smtp', SMTP_HOST: 'smtp.gmail.com' });
+    expect(result.success).toBe(false);
+    if (!result.success)
+      expect(result.error.issues.map((i) => i.message)).toEqual([
+        'SMTP_USER required when MAIL_TRANSPORT=smtp',
+        'SMTP_PASS required when MAIL_TRANSPORT=smtp',
+        'MAIL_FROM required when MAIL_TRANSPORT=smtp',
+      ]);
+  });
+
+  it('accepts a full smtp setup with port 587 by default', () => {
+    const e = EnvSchema.parse({
+      ...fake,
+      MAIL_TRANSPORT: 'smtp',
+      SMTP_HOST: 'smtp.gmail.com',
+      SMTP_USER: 'team@gmail.com',
+      SMTP_PASS: 'app-password',
+      MAIL_FROM: 'ClearTech <team@gmail.com>',
+    });
+    expect(e.SMTP_PORT).toBe(587);
+  });
+});
