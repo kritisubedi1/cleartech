@@ -3,7 +3,7 @@
  * ARCHITECTURE RULE: must never import from ../delivery (enforced by src/architecture.spec.ts).
  * Reads: transcript text + the answer's PINNED rubric. Writes: content_grades only.
  */
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { stripFillers } from '../common/text/fillers.js';
 import { env } from '../config/env.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -12,6 +12,8 @@ import { normalizeGrade } from './normalize-grade.js';
 
 @Injectable()
 export class ContentGradingService {
+  private readonly logger = new Logger(ContentGradingService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     @Inject(CONTENT_GRADER) private readonly grader: ContentGrader,
@@ -47,6 +49,8 @@ export class ContentGradingService {
     });
     const latencyMs = Date.now() - started;
     const graded = normalizeGrade(rubric, output);
+    for (const c of graded.criteria.filter((c) => c.needsReview))
+      this.logger.warn(`Answer ${answerId}: points for "${c.key}" may not match the justification, please check (#88)`);
     const criterionIdByKey = new Map(answer.rubric.criteria.map((c) => [c.key, c.id]));
 
     await this.prisma.$transaction(async (tx) => {
