@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { AnswerReport } from '@cleartech/shared';
 import { api, errorMessage } from '../lib/api.ts';
 import { Badge, Card, ErrorState, LinkButton, Loading, Page } from '../components/ui/index.ts';
+import { ScoreMark } from '../components/ScoreMark.tsx';
+import { MarginMark } from '../components/MarginMark.tsx';
+import { splitByEvidence } from '../lib/evidence.ts';
 
 /**
  * The two sections are visually distinct BY DESIGN (proposal section 3):
@@ -13,6 +16,26 @@ export function ReportPage() {
   const nav = useNavigate();
   const [r, setR] = useState<AnswerReport | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const [lit, setLit] = useState<string | null>(null);
+  const parts = useMemo(
+    () =>
+      r
+        ? splitByEvidence(
+            r.transcript,
+            r.content.criteria.map((c) => ({ key: c.key, quote: c.evidenceQuote })),
+          )
+        : [],
+    [r],
+  );
+  const quoted = new Set(parts.filter((p) => p.key).map((p) => p.key));
+
+  function showInTranscript(key: string) {
+    setLit(key);
+    const el = document.getElementById(`said-${key}`);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el?.focus({ preventScroll: true });
+  }
 
   useEffect(() => {
     api
@@ -44,15 +67,13 @@ export function ReportPage() {
       <section className="report-section content-section" aria-labelledby="content-h">
         <div className="section-head">
           <h2 id="content-h">Technical correctness</h2>
-          <p className="score" aria-label={`Score ${r.content.score} out of ${r.content.maxScore}`}>
-            {r.content.score} <span>/ {r.content.maxScore}</span>
-          </p>
+          <ScoreMark score={r.content.score} max={r.content.maxScore} />
         </div>
         <p className="muted small">
           Graded only against this question's rubric (v{r.content.rubricVersion}). Pace, pauses and
           filler words are not part of this score.
         </p>
-        <ul className="criteria">
+        <ul className="criteria marked">
           {r.content.criteria.map((c) => {
             // colour alone isn't enough for colour-blind readers, so say it in words too
             const result =
@@ -63,6 +84,7 @@ export function ReportPage() {
                   : { cls: 'none', label: 'Not met' };
             return (
               <li key={c.key} className={result.cls}>
+                <MarginMark result={result.cls as 'full' | 'partial' | 'none'} />
                 <div className="crit-head">
                   <strong>{c.description}</strong>
                   <span>
@@ -76,6 +98,15 @@ export function ReportPage() {
                   <blockquote>
                     <span className="sr-only">You said: </span>"{c.evidenceQuote}"
                   </blockquote>
+                )}
+                {quoted.has(c.key) && (
+                  <button
+                    type="button"
+                    className="link-button"
+                    onClick={() => showInTranscript(c.key)}
+                  >
+                    Show where you said it
+                  </button>
                 )}
               </li>
             );
@@ -118,10 +149,31 @@ export function ReportPage() {
       </section>
 
       <Card>
-        <details>
-          <summary>Transcript</summary>
-          <p className="transcript">{r.transcript}</p>
-        </details>
+        <section className="said" aria-labelledby="said-h">
+          <h2 id="said-h">What you said</h2>
+          {quoted.size > 0 && (
+            <p className="muted small">
+              Highlighted parts are the words the grader quoted as evidence.
+            </p>
+          )}
+          <p className="transcript">
+            {parts.map((p, i) =>
+              p.key ? (
+                <mark
+                  key={i}
+                  id={`said-${p.key}`}
+                  tabIndex={-1}
+                  className={lit === p.key ? 'is-lit' : undefined}
+                  onAnimationEnd={() => setLit(null)}
+                >
+                  {p.text}
+                </mark>
+              ) : (
+                <span key={i}>{p.text}</span>
+              ),
+            )}
+          </p>
+        </section>
       </Card>
     </Page>
   );
