@@ -119,7 +119,7 @@ export function AdminQuestionsPage() {
                 <tbody>
                   {rows.map((q) => (
                     <tr key={q.slug} className={q.isActive ? undefined : 'is-off'}>
-                      <td>
+                      <td data-label="Question">
                         <span className="ad-qtitle">
                           <strong>{q.title}</strong>
                           <span>
@@ -128,7 +128,7 @@ export function AdminQuestionsPage() {
                           </span>
                         </span>
                       </td>
-                      <td>
+                      <td data-label="Topic">
                         <span
                           className={`gd-topic ${TRACK_CLASS[q.track]}`}
                           title={TRACK_LABELS[q.track]}
@@ -136,9 +136,11 @@ export function AdminQuestionsPage() {
                           {TRACK_SHORT[q.track]}
                         </span>
                       </td>
-                      <td>{LEVEL[q.difficulty] ?? q.difficulty}</td>
-                      <td className="num">{mins(q.timeLimitSec)}</td>
-                      <td>
+                      <td data-label="Level">{LEVEL[q.difficulty] ?? q.difficulty}</td>
+                      <td data-label="Time" className="num">
+                        {mins(q.timeLimitSec)}
+                      </td>
+                      <td data-label="Rubric">
                         {q.rubricStatus ? (
                           <span className={`ad-pill ${RUBRIC_TONE[q.rubricStatus]}`}>
                             v{q.rubricVersion} {RUBRIC_LABEL[q.rubricStatus]}
@@ -147,11 +149,13 @@ export function AdminQuestionsPage() {
                           <span className="ad-pill is-bad">No rubric</span>
                         )}
                       </td>
-                      <td className="num">
+                      <td data-label="Points" className="num">
                         {q.maxScore ?? 'n/a'}
                         <small> · {q.criteria} criteria</small>
                       </td>
-                      <td className="num">{q.answers}</td>
+                      <td data-label="Answers" className="num">
+                        {q.answers}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
