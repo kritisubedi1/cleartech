@@ -5989,3 +5989,156 @@ html:has(.lp) {
     gap: 3px;
   }
 }
+
+/* ---- phones and small tablets: login is one column (kept last so it wins) ---- */
+@media (max-width: 860px) {
+  .content:has(.auth) {
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+  }
+  .auth {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .auth-panel {
+    display: none;
+  }
+  .auth-body {
+    margin: var(--space-5) 0;
+    max-width: none;
+  }
+}
+
+/* ---- phones: admin and results tables become stacked cards ---- */
+@media (max-width: 720px) {
+  .ad-table {
+    min-width: 0;
+  }
+  .ad-table,
+  .ad-table tbody,
+  .ad-table tr,
+  .results-table,
+  .results-table tbody,
+  .results-table tr {
+    display: block;
+    width: 100%;
+  }
+  .ad-table thead,
+  .results-table thead {
+    display: none;
+  }
+  .ad-table tr,
+  .results-table tr {
+    padding: var(--space-4) var(--space-5);
+    border-top: 1px solid var(--border);
+  }
+  .ad-table td,
+  .results-table td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.35rem;
+    padding: 0.2rem 0;
+    border: 0;
+    text-align: left;
+  }
+  .ad-table td::before,
+  .results-table td::before {
+    content: attr(data-label);
+    flex: 0 0 6.5rem;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  /* the first cell (participant code or question) is the card title */
+  .ad-table td:first-child,
+  .results-table td:first-child {
+    padding-bottom: 0.4rem;
+  }
+  .ad-table td:first-child::before,
+  .results-table td:first-child::before {
+    display: none;
+  }
+  .ad-table td.num {
+    text-align: left;
+  }
+  .results-table-wrap,
+  .ad-scroll {
+    overflow-x: visible;
+  }
+  /* overview: two KPI cards per row instead of one long column */
+  .ad-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* results band before anything is graded: stack the numbers */
+  .rs-wait {
+    grid-template-columns: 1fr;
+  }
+  .rs-wait .gd-split {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 400px) {
+  .ad-kpis {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- the nav groups sit in one wrapper; on desktop it is invisible to layout ---- */
+.side-nav {
+  display: contents;
+}
+
+/* ---- phones and small windows: top bar with brand + Log out, links in a row below ---- */
+@media (max-width: 960px) {
+  .sidebar {
+    flex-wrap: wrap;
+    overflow: visible;
+    row-gap: var(--space-2);
+    min-width: 0;
+  }
+  .sidebar .brand {
+    order: 1;
+  }
+  .side-foot {
+    order: 2;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-2);
+    margin-left: auto;
+    padding: 0.3rem 0.35rem 0.3rem 0.3rem;
+    border-radius: 999px;
+  }
+  .side-nav {
+    order: 3;
+    display: flex;
+    flex-basis: 100%;
+    min-width: 0;
+    gap: var(--space-2);
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--space-4));
+    padding-inline: var(--space-4);
+  }
+  .side-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .side-who {
+    display: none;
+  }
+  .side-avatar {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.7rem;
+  }
+  .side-foot .side-logout {
+    width: auto;
+    padding-inline: var(--space-3);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .side-link.active::before {
+    display: none;
+  }
+}

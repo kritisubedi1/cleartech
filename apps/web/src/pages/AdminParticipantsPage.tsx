@@ -129,10 +129,10 @@ export function AdminParticipantsPage() {
                 <tbody>
                   {rows.map((p) => (
                     <tr key={p.participantCode}>
-                      <td>
+                      <td data-label="Participant">
                         <span className="gd-code">{p.participantCode}</span>
                       </td>
-                      <td>
+                      <td data-label="Consent">
                         {p.consentGivenAt ? (
                           <span
                             className="ad-pill is-ok"
@@ -144,17 +144,17 @@ export function AdminParticipantsPage() {
                           <span className="ad-pill is-warn">Not yet</span>
                         )}
                       </td>
-                      <td className="num">
+                      <td data-label="Rounds" className="num">
                         {p.completedRounds}
                         <small> / {p.rounds}</small>
                       </td>
-                      <td className="num">
+                      <td data-label="Answers" className="num">
                         {p.answers}
                         {p.failedAnswers > 0 && (
                           <small className="ad-bad"> ({p.failedAnswers} failed)</small>
                         )}
                       </td>
-                      <td>
+                      <td data-label="Topics">
                         <span className="ad-topics">
                           {p.tracks.length === 0 ? (
                             <span className="muted">None yet</span>
@@ -171,8 +171,10 @@ export function AdminParticipantsPage() {
                           )}
                         </span>
                       </td>
-                      <td className="gd-when">{dateFmt.format(new Date(p.joinedAt))}</td>
-                      <td className="gd-when">
+                      <td data-label="Joined" className="gd-when">
+                        {dateFmt.format(new Date(p.joinedAt))}
+                      </td>
+                      <td data-label="Last active" className="gd-when">
                         {p.lastActiveAt ? timeAgo(p.lastActiveAt) : 'Never'}
                       </td>
                     </tr>

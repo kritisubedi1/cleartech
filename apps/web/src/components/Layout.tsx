@@ -160,70 +160,72 @@ export function Layout() {
           <BrandMark />
           ClearTech
         </Link>
-        {evaluator ? (
-          <>
-            {admin && (
-              <nav className="side-group" aria-label="Study">
-                <span className="side-label">Study</span>
-                <NavLink to="/admin" end className={linkClass}>
-                  <GridIcon />
-                  Overview
-                </NavLink>
-                <NavLink to="/admin/participants" className={linkClass}>
-                  <UsersIcon />
-                  Participants
-                </NavLink>
-                <NavLink to="/admin/questions" className={linkClass}>
-                  <ListIcon />
-                  Question bank
-                </NavLink>
-              </nav>
-            )}
-            <nav className="side-group" aria-label="Grading">
-              <span className="side-label">Grading</span>
-              <NavLink to="/grader" className={linkClass}>
-                <ClipboardIcon />
-                Answers to grade
-              </NavLink>
+        <div className="side-nav">
+          {evaluator ? (
+            <>
               {admin && (
-                <NavLink to="/results" className={linkClass}>
-                  <ChartIcon />
-                  Results
-                </NavLink>
+                <nav className="side-group" aria-label="Study">
+                  <span className="side-label">Study</span>
+                  <NavLink to="/admin" end className={linkClass}>
+                    <GridIcon />
+                    Overview
+                  </NavLink>
+                  <NavLink to="/admin/participants" className={linkClass}>
+                    <UsersIcon />
+                    Participants
+                  </NavLink>
+                  <NavLink to="/admin/questions" className={linkClass}>
+                    <ListIcon />
+                    Question bank
+                  </NavLink>
+                </nav>
               )}
-            </nav>
-            {admin && (
-              <nav className="side-group" aria-label="Data">
-                <span className="side-label">Data</span>
-                <NavLink to="/admin/exports" className={linkClass}>
-                  <DownloadIcon />
-                  Data export
+              <nav className="side-group" aria-label="Grading">
+                <span className="side-label">Grading</span>
+                <NavLink to="/grader" className={linkClass}>
+                  <ClipboardIcon />
+                  Answers to grade
+                </NavLink>
+                {admin && (
+                  <NavLink to="/results" className={linkClass}>
+                    <ChartIcon />
+                    Results
+                  </NavLink>
+                )}
+              </nav>
+              {admin && (
+                <nav className="side-group" aria-label="Data">
+                  <span className="side-label">Data</span>
+                  <NavLink to="/admin/exports" className={linkClass}>
+                    <DownloadIcon />
+                    Data export
+                  </NavLink>
+                </nav>
+              )}
+            </>
+          ) : (
+            <>
+              <nav className="side-group" aria-label="Practice">
+                <span className="side-label">Practice</span>
+                <NavLink to="/" end className={linkClass}>
+                  <MicIcon />
+                  New interview
                 </NavLink>
               </nav>
-            )}
-          </>
-        ) : (
-          <>
-            <nav className="side-group" aria-label="Practice">
-              <span className="side-label">Practice</span>
-              <NavLink to="/" end className={linkClass}>
-                <MicIcon />
-                New interview
-              </NavLink>
-            </nav>
-            <nav className="side-group" aria-label="Learn">
-              <span className="side-label">Learn</span>
-              <NavLink to="/how-scoring-works" className={linkClass}>
-                <BookIcon />
-                How scoring works
-              </NavLink>
-              <NavLink to="/your-data" className={linkClass}>
-                <ShieldIcon />
-                Your data
-              </NavLink>
-            </nav>
-          </>
-        )}
+              <nav className="side-group" aria-label="Learn">
+                <span className="side-label">Learn</span>
+                <NavLink to="/how-scoring-works" className={linkClass}>
+                  <BookIcon />
+                  How scoring works
+                </NavLink>
+                <NavLink to="/your-data" className={linkClass}>
+                  <ShieldIcon />
+                  Your data
+                </NavLink>
+              </nav>
+            </>
+          )}
+        </div>
         <div className="side-foot">
           <span className="side-avatar" aria-hidden="true">
             {admin ? 'AD' : evaluator ? 'EV' : (profile?.participantCode ?? '..').slice(0, 3)}

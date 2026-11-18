@@ -220,10 +220,10 @@ export function ResultsPage() {
                 <tbody>
                   {data.points.map((p) => (
                     <tr key={p.answerId}>
-                      <td>
+                      <td data-label="Participant">
                         <span className="gd-code">{p.participantCode}</span>
                       </td>
-                      <td>
+                      <td data-label="Question">
                         <span className="rs-q">
                           <span className={`gd-topic ${TRACK_CLASS[p.track]}`}>
                             {TRACK_SHORT[p.track]}
@@ -231,16 +231,18 @@ export function ResultsPage() {
                           {p.questionSlug}
                         </span>
                       </td>
-                      <td>
+                      <td data-label="AI">
                         {p.aiTotal}/{p.maxScore}
                       </td>
-                      <td>
+                      <td data-label="Grader 1">
                         {p.humanTotals[0]}/{p.maxScore}
                       </td>
-                      <td>
+                      <td data-label="Grader 2">
                         {p.humanTotals[1]}/{p.maxScore}
                       </td>
-                      <td>{Math.round(Math.abs(p.aiPct - p.humanPct) * 10) / 10}</td>
+                      <td data-label="Gap">
+                        {Math.round(Math.abs(p.aiPct - p.humanPct) * 10) / 10}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

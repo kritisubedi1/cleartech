@@ -236,11 +236,13 @@ function Overview({ data }: { data: ConsoleOverview }) {
               <tbody>
                 {data.recent.map((a) => (
                   <tr key={a.answerId}>
-                    <td>
+                    <td data-label="Participant">
                       <span className="gd-code">{a.participantCode}</span>
                     </td>
-                    <td className="gd-q">{a.questionTitle}</td>
-                    <td>
+                    <td data-label="Question" className="gd-q">
+                      {a.questionTitle}
+                    </td>
+                    <td data-label="Topic">
                       <span
                         className={`gd-topic ${TRACK_CLASS[a.track]}`}
                         title={TRACK_LABELS[a.track]}
@@ -248,10 +250,12 @@ function Overview({ data }: { data: ConsoleOverview }) {
                         {TRACK_SHORT[a.track]}
                       </span>
                     </td>
-                    <td>
+                    <td data-label="Status">
                       <StatusPill status={a.status} />
                     </td>
-                    <td className="gd-when">{timeAgo(a.createdAt)}</td>
+                    <td data-label="When" className="gd-when">
+                      {timeAgo(a.createdAt)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
