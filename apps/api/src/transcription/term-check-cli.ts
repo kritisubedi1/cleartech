@@ -103,10 +103,12 @@ async function main() {
     process.exit(1);
   }
 
-  const script = readFileSync(resolve(scriptFile), 'utf8');
+  // npm runs this from apps/api, so read relative paths from the folder the user typed the command in
+  const from = process.env.INIT_CWD ?? process.cwd();
+  const script = readFileSync(resolve(from, scriptFile), 'utf8');
   const terms = bankKeyTerms();
   const provider = new AssemblyAiProvider();
-  const filePath = resolve(audio);
+  const filePath = resolve(from, audio);
 
   console.log(`Transcribing ${basename(filePath)} twice with ${cfg.ASSEMBLYAI_SPEECH_MODEL}...`);
   const jobs: string[] = [];
