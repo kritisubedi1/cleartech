@@ -4,8 +4,8 @@ import { env } from '../config/env.js';
 import { ApiException } from './api-exception.js';
 
 /**
- * Pilot-grade protection for grader/admin endpoints: `Authorization: Bearer <ADMIN_TOKEN>`.
- * Good enough for a closed 6-week pilot on a private network. Not production auth.
+ * Token check for the /admin endpoints: `Authorization: Bearer <ADMIN_TOKEN>`.
+ * Fine for a small closed pilot, but not real production login.
  */
 @Injectable()
 export class AdminGuard implements CanActivate {

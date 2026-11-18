@@ -2983,7 +2983,7 @@ html:has(.lp) {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
-/* ---- spacing and alignment pass ---- */
+/* ---- landing: spacing ---- */
 /* one vertical rhythm for every section */
 .lp {
   gap: clamp(5rem, 9vw, 7.5rem);
@@ -3049,7 +3049,7 @@ html:has(.lp) {
   margin-top: 0.3rem;
 }
 
-/* ---- senior polish pass ---- */
+/* ---- landing: header, hero and section headings ---- */
 /* header sits closer to the hero than sections sit to each other */
 .lp > .lp-top + .lp-hero {
   margin-top: calc(-1 * clamp(5rem, 9vw, 7.5rem) + clamp(2rem, 5vw, 3.5rem));
@@ -3168,7 +3168,7 @@ html:has(.lp) {
   font-size: 1.05rem;
 }
 
-/* ================= design pass 3: editorial polish ================= */
+/* ================= landing: hero, proof strip, features and FAQ ================= */
 
 /* hero type: bigger, tighter, calmer support text */
 .lp-hero h1 {
@@ -3624,7 +3624,7 @@ html:has(.lp) {
   }
 }
 
-/* ---- login polish: focused, full height, calmer panel ---- */
+/* ---- login: full-height form and a calmer panel ---- */
 .content:has(.auth) {
   max-width: 1280px;
   padding-top: var(--space-5);
@@ -4071,7 +4071,7 @@ html:has(.lp) {
   }
 }
 
-/* ---- home, refined: compact stage, calmer cards ---- */
+/* ---- home: smaller banner, calmer cards ---- */
 .home-stage {
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
   padding: clamp(1.5rem, 3.2vw, 2.4rem) clamp(1.5rem, 3.5vw, 2.75rem);
@@ -4199,7 +4199,7 @@ html:has(.lp) {
   }
 }
 
-/* ================= app shell polish ================= */
+/* ================= app shell: sidebar and footer ================= */
 .app {
   grid-template-columns: 264px 1fr;
 }
@@ -4318,7 +4318,7 @@ html:has(.lp) {
   }
 }
 
-/* ---- alignment fixes ---- */
+/* ---- card alignment ---- */
 /* every card's footer sits on the bottom edge, so Start buttons line up across a row */
 .home-topic {
   grid-template-rows: auto 1fr auto;
@@ -6066,7 +6066,7 @@ html:has(.lp) {
   .ad-scroll {
     overflow-x: visible;
   }
-  /* overview: two KPI cards per row instead of one long column */
+  /* overview: two number cards per row on wider phones */
   .ad-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

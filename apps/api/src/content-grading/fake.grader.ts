@@ -1,8 +1,9 @@
 import { ContentGrader, RubricForGrading } from './grading.types.js';
 
 /**
- * Deterministic stand-in for dev + CI (no API cost). Awards a criterion's points if any
- * acceptable phrasing's first 2 words appear in the transcript. NOT used for the pilot.
+ * Fake grader for local development and CI, so no API calls are made. A criterion gets its
+ * points when the first two words of any accepted phrasing are in the transcript.
+ * Never used in the pilot.
  */
 export class FakeGrader implements ContentGrader {
   readonly modelName = 'fake-keyword-grader';

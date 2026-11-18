@@ -40,7 +40,7 @@ export const EnvSchema = z
       .transform((v) => v === undefined || v === 'true' || v === '1'),
     ADMIN_TOKEN: z.string().min(8),
     USE_FAKE_PROVIDERS: bool,
-    // Unset overrides inherit the original switch for existing development setups.
+    // when these two aren't set they follow USE_FAKE_PROVIDERS, so older .env files still work
     USE_FAKE_TRANSCRIPTION: optionalBool,
     USE_FAKE_GRADING: optionalBool,
     ALLOW_UNLOCKED_RUBRICS: bool,

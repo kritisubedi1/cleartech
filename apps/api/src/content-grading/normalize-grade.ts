@@ -11,7 +11,7 @@ export interface NormalizedCriterion {
 }
 
 /**
- * Never trust model output blindly:
+ * Don't take the model's output as it is:
  *  - every rubric criterion must be present (missing => 0 with a note)
  *  - unknown keys are dropped
  *  - points are clamped to [0, max] and snapped to 0.5 steps

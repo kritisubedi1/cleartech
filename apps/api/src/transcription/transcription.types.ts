@@ -24,7 +24,7 @@ export interface TranscriptionInput {
   filePath: string | null;
   keyTerms: string[];
   jobId?: string | null;
-  /** Persist before polling; null clears a terminal/deleted provider job. */
+  /** Called with the job id before polling starts; null means the job is finished or deleted. */
   onJob?: (id: string | null, model: string) => Promise<void>;
 }
 

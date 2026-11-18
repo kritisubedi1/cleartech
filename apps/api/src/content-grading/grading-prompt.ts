@@ -1,5 +1,5 @@
 /**
- * PIPELINE 1 - Content correctness prompt.
+ * The prompt for pipeline 1 (technical content).
  * The model sees ONE question's rubric and the filler-stripped transcript. Nothing else:
  * no delivery metrics, no audio, no other questions. Bump GRADER_PROMPT_VERSION when editing.
  */

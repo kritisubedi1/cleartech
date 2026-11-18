@@ -4,7 +4,7 @@
  *  - Transport problems (rate limits, overload, 5xx, network errors, timeouts) are retried by
  *    the Anthropic SDK itself (`maxRetries` and `timeout` on the client). The SDK backs off
  *    properly, honours `retry-after`, and cancels a request when it times out.
- *  - Bad model output (no tool call, wrong tool, payload that fails the schema) is retried
+ *  - Bad model output (no text block, or JSON that fails the schema) is retried
  *    here, because the SDK sees those as successful responses.
  *
  * Anything else, such as a wrong API key or model name (400/401/403/404), fails straight away

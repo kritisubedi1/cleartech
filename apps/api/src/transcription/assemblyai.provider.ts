@@ -74,7 +74,7 @@ function optionsFromEnv(): AssemblyAiOptions {
   };
 }
 
-/** Direct REST calls allow AbortSignal deadlines and status-aware retries. */
+/** Calls the REST API directly, so we can set deadlines and retry based on the status code. */
 export class AssemblyAiProvider implements TranscriptionProvider {
   constructor(
     private readonly options: AssemblyAiOptions = optionsFromEnv(),
@@ -135,7 +135,7 @@ export class AssemblyAiProvider implements TranscriptionProvider {
           ),
         );
         id = submitted.id;
-        // Persist BEFORE polling, including if the deadline just expired.
+        // save the job id before polling, even if the deadline just ran out, so it can be found later
         await input.onJob?.(id, this.options.model);
       }
       for (;;) {
@@ -209,7 +209,7 @@ export class AssemblyAiProvider implements TranscriptionProvider {
     // Same overall deadline as a transcription, so retry backoff fits inside it.
     const timer = setTimeout(() => controller.abort(), this.options.timeoutMs);
     try {
-      // DELETE is idempotent, so transient failures are retried like GET.
+      // deleting twice is harmless, so a failed delete is retried like a GET
       await this.request(
         `/transcript/${encodeURIComponent(jobId)}`,
         { method: 'DELETE' },
@@ -265,8 +265,8 @@ export class AssemblyAiProvider implements TranscriptionProvider {
       }
       signal.throwIfAborted();
       const http = failure instanceof HttpError ? failure : null;
-      // A lost POST response may already have created a paid job. Only an explicit
-      // rate-limit rejection is auto-retried for submission; GET/upload are safe.
+      // if a POST response gets lost, the paid job may already exist, so a new job is only
+      // retried after a clear rate-limit answer. GETs and uploads are safe to retry.
       const transient = http
         ? http.status === 429 || (!submission && [408, 500, 502, 503, 504].includes(http.status))
         : !submission && (requestController.signal.aborted || failure instanceof TypeError);

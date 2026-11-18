@@ -1,9 +1,9 @@
 /**
- * PIPELINE 2 - Delivery metrics.
+ * Pipeline 2: how the answer was said (pace, fillers, pauses).
  *
- * Pure, deterministic, rule-based. Input: word timestamps. Output: observations.
- * ARCHITECTURE RULE: this folder must never import from ../content-grading
- * (enforced by src/architecture.spec.ts). It has no access to the correctness score.
+ * Plain rules on the word timings, no AI, so the same input always gives the same result.
+ * This folder must never import from ../content-grading (src/architecture.spec.ts checks it),
+ * so it can't see the technical score.
  */
 import { isFiller } from '../common/text/fillers.js';
 import type { TimedWord } from '../transcription/transcription.types.js';
