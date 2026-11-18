@@ -111,10 +111,12 @@ async function main() {
   console.log(`Transcribing ${basename(filePath)} twice with ${cfg.ASSEMBLYAI_SPEECH_MODEL}...`);
   const jobs: string[] = [];
   try {
-    const plainT = await provider.transcribe({ filePath, keyTerms: [] });
-    if (plainT.providerJobId) jobs.push(plainT.providerJobId);
-    const boostedT = await provider.transcribe({ filePath, keyTerms: terms });
-    if (boostedT.providerJobId) jobs.push(boostedT.providerJobId);
+    // remember each job as soon as it exists, so it is deleted even if a later step fails
+    const track = async (id: string | null) => {
+      if (id && !jobs.includes(id)) jobs.push(id);
+    };
+    const plainT = await provider.transcribe({ filePath, keyTerms: [], onJob: track });
+    const boostedT = await provider.transcribe({ filePath, keyTerms: terms, onJob: track });
 
     const plain = compare(script, plainT.text, terms);
     const boosted = compare(script, boostedT.text, terms);
