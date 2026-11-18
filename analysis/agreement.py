@@ -11,6 +11,7 @@ Usage:
   python agreement.py --demo                             # synthetic data, to test the pipeline
 
 Outputs (to analysis/out/): summary.csv, per_track.csv, per_criterion.csv, bland_altman_*.png
+Totals are % of each question's maximum. The plan behind these numbers is docs/analysis-plan.md.
 """
 from __future__ import annotations
 
@@ -53,17 +54,42 @@ def weighted_kappa(a: pd.Series, b: pd.Series) -> float:
     return float(cohen_kappa_score(a2, b2, weights="quadratic"))
 
 
-def pair_stats(totals: pd.DataFrame, crit: pd.DataFrame, r1: str, r2: str) -> dict:
+def bootstrap_ci(totals: pd.DataFrame, crit: pd.DataFrame, r1: str, r2: str, n: int = 1000, seed: int = 1):
+    """95% CI by resampling answers (not criteria), so criteria of one answer stay together."""
     t = totals[[r1, r2]].dropna()
     c = crit[[r1, r2]].dropna()
+    ids = t.index.to_numpy()
+    if len(ids) < 5:
+        return {}
+    rng = np.random.default_rng(seed)
+    by_answer = {a: g for a, g in c.groupby(level=0)}
+    icc, kap = [], []
+    for _ in range(n):
+        pick = rng.choice(ids, size=len(ids), replace=True)
+        icc.append(icc_2_1(t.loc[pick].to_numpy()))
+        cc = pd.concat([by_answer[a] for a in pick if a in by_answer])
+        kap.append(weighted_kappa(cc[r1], cc[r2]))
+    lo_hi = lambda xs: np.nanpercentile(xs, [2.5, 97.5]) if np.isfinite(xs).any() else [np.nan, np.nan]
+    (i_lo, i_hi), (k_lo, k_hi) = lo_hi(np.array(icc)), lo_hi(np.array(kap))
+    return {"icc_ci_low": i_lo, "icc_ci_high": i_hi, "kappa_ci_low": k_lo, "kappa_ci_high": k_hi}
+
+
+def pair_stats(totals: pd.DataFrame, crit: pd.DataFrame, r1: str, r2: str, ci: bool = False) -> dict:
+    t = totals[[r1, r2]].dropna()
+    c = crit[[r1, r2]].dropna()
+    diff = t[r1] - t[r2]
     return {
         "pair": f"{r1} vs {r2}",
         "n_answers": len(t),
         "icc_2_1_total": icc_2_1(t.to_numpy()),
         "spearman_total": float(spearmanr(t[r1], t[r2]).statistic) if len(t) > 2 else float("nan"),
-        "mean_abs_diff_total": float((t[r1] - t[r2]).abs().mean()),
+        "mean_abs_diff_total_pct": float(diff.abs().mean()),
+        "mean_bias_pct": float(diff.mean()),
+        "loa_low_pct": float(diff.mean() - 1.96 * diff.std()) if len(t) > 1 else float("nan"),
+        "loa_high_pct": float(diff.mean() + 1.96 * diff.std()) if len(t) > 1 else float("nan"),
         "exact_match_criterion": float((c[r1] == c[r2]).mean()) if len(c) else float("nan"),
         "weighted_kappa_criterion": weighted_kappa(c[r1], c[r2]),
+        **(bootstrap_ci(totals, crit, r1, r2) if ci else {}),
     }
 
 
@@ -82,8 +108,8 @@ def bland_altman(totals: pd.DataFrame, r1: str, r2: str) -> None:
     ax.scatter(mean, diff, alpha=0.7)
     for y, style in [(md, "-"), (md + 1.96 * sd, "--"), (md - 1.96 * sd, "--")]:
         ax.axhline(y, linestyle=style, color="gray")
-    ax.set_xlabel("Mean of total scores")
-    ax.set_ylabel(f"{r1} - {r2}")
+    ax.set_xlabel("Mean of total scores (% of max)")
+    ax.set_ylabel(f"{r1} - {r2} (percentage points)")
     ax.set_title(f"Bland-Altman: {r1} vs {r2}")
     fig.tight_layout()
     fig.savefig(OUT / f"bland_altman_{r1}_vs_{r2}.png".replace(" ", "_"), dpi=150)
@@ -98,11 +124,13 @@ def analyse(df: pd.DataFrame) -> None:
         print("WARNING: fewer than 2 human raters - human-human agreement cannot be computed.")
 
     crit = df.pivot_table(index=["answer_id", "criterion_key"], columns="rater", values="points")
-    totals = df.groupby(["answer_id", "rater"]).points.sum().unstack()
+    # totals as a percentage of the question's maximum, so 4-, 6- and 10-point questions compare fairly
+    max_total = df.drop_duplicates(["answer_id", "criterion_key"]).groupby("answer_id").max_points.sum()
+    totals = df.groupby(["answer_id", "rater"]).points.sum().unstack().div(max_total, axis=0) * 100
     tracks = df.drop_duplicates("answer_id").set_index("answer_id").track
 
     pairs = list(itertools.combinations(humans, 2)) + [("ai", h) for h in humans]
-    summary = pd.DataFrame([pair_stats(totals, crit, a, b) for a, b in pairs])
+    summary = pd.DataFrame([pair_stats(totals, crit, a, b, ci=True) for a, b in pairs])
     summary.to_csv(OUT / "summary.csv", index=False)
     print("\n=== Overall agreement ===")
     print(summary.round(3).to_string(index=False))
