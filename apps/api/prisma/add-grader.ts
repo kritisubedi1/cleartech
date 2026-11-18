@@ -29,6 +29,9 @@ try {
   console.log(`${message} They can now log in and will see the grading screen.`);
 } catch (e) {
   console.error(e instanceof Error ? e.message : String(e));
+  // Prisma hides the real reason (database down, wrong password, missing table) in the cause
+  const cause = e instanceof Error ? (e.cause ?? (e as { meta?: unknown }).meta) : undefined;
+  if (cause) console.error('Reason:', cause instanceof Error ? cause.message : JSON.stringify(cause));
   process.exitCode = 1;
 } finally {
   await prisma.$disconnect();

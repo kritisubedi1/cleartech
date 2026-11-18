@@ -213,3 +213,132 @@ export const TermAuditResponseSchema = z.object({
   notes: z.string().nullable(),
 });
 export type TermAuditResponse = z.infer<typeof TermAuditResponseSchema>;
+
+// GET /results/summary (ADMIN only). Only answers marked by at least two human graders are shown,
+// so nobody can see an AI score for an answer that still needs blind grading.
+export const ResultsPointSchema = z.object({
+  answerId: z.string(),
+  participantCode: z.string(),
+  track: z.enum(TRACKS),
+  questionSlug: z.string(),
+  maxScore: z.number(),
+  aiTotal: z.number(),
+  humanTotals: z.array(z.number()),
+  aiPct: z.number(),
+  humanPct: z.number(),
+});
+export type ResultsPoint = z.infer<typeof ResultsPointSchema>;
+
+export const ResultsSummarySchema = z.object({
+  counts: z.object({
+    completeAnswers: z.number().int(),
+    aiGraded: z.number().int(),
+    oneHumanGrade: z.number().int(),
+    fullyGraded: z.number().int(),
+  }),
+  /** mean of |AI % - human average %| over fully graded answers, null if none */
+  meanAbsDiffPct: z.number().nullable(),
+  /** mean of (AI % - human average %): above 0 means the AI gave more marks */
+  meanBiasPct: z.number().nullable(),
+  /** share of criteria where the AI gave exactly the same points as a grader (0 to 1) */
+  aiHumanExact: z.number().nullable(),
+  /** share of criteria where the two graders gave exactly the same points (0 to 1) */
+  humanHumanExact: z.number().nullable(),
+  byTrack: z.array(
+    z.object({ track: z.enum(TRACKS), n: z.number().int(), meanAbsDiffPct: z.number().nullable() }),
+  ),
+  points: z.array(ResultsPointSchema),
+});
+export type ResultsSummary = z.infer<typeof ResultsSummarySchema>;
+
+// ---------- Admin console (ADMIN only) ----------
+// Participants appear by code only. Grader rows carry counts, never the marks they gave.
+
+// GET /console/overview
+export const ConsoleOverviewSchema = z.object({
+  participants: z.object({
+    total: z.number().int(),
+    consented: z.number().int(),
+    activeLast7Days: z.number().int(),
+  }),
+  rounds: z.object({
+    total: z.number().int(),
+    completed: z.number().int(),
+    inProgress: z.number().int(),
+    abandoned: z.number().int(),
+  }),
+  answers: z.object({
+    total: z.number().int(),
+    byStatus: z.record(z.enum(ANSWER_STATUSES), z.number().int()),
+  }),
+  grading: z.object({
+    completeAnswers: z.number().int(),
+    noGrades: z.number().int(),
+    oneGrade: z.number().int(),
+    twoGrades: z.number().int(),
+    graders: z.array(
+      z.object({
+        name: z.string(),
+        role: z.enum(['GRADER', 'ADMIN']),
+        graded: z.number().int(),
+        remaining: z.number().int(),
+        lastGradedAt: z.string().nullable(),
+      }),
+    ),
+  }),
+  questions: z.object({ active: z.number().int(), total: z.number().int() }),
+  /** answers per day for the last 14 days, oldest first */
+  activity: z.array(z.object({ day: z.string(), answers: z.number().int() })),
+  failed: z.array(
+    z.object({
+      answerId: z.string(),
+      participantCode: z.string(),
+      questionTitle: z.string(),
+      errorCode: z.string().nullable(),
+      attempt: z.number().int(),
+      updatedAt: z.string(),
+    }),
+  ),
+  recent: z.array(
+    z.object({
+      answerId: z.string(),
+      participantCode: z.string(),
+      questionTitle: z.string(),
+      track: z.enum(TRACKS),
+      status: z.enum(ANSWER_STATUSES),
+      createdAt: z.string(),
+    }),
+  ),
+});
+export type ConsoleOverview = z.infer<typeof ConsoleOverviewSchema>;
+
+// GET /console/participants
+export const ConsoleParticipantSchema = z.object({
+  participantCode: z.string(),
+  consentVersion: z.string().nullable(),
+  consentGivenAt: z.string().nullable(),
+  joinedAt: z.string(),
+  lastActiveAt: z.string().nullable(),
+  rounds: z.number().int(),
+  completedRounds: z.number().int(),
+  answers: z.number().int(),
+  failedAnswers: z.number().int(),
+  tracks: z.array(z.enum(TRACKS)),
+});
+export type ConsoleParticipant = z.infer<typeof ConsoleParticipantSchema>;
+
+// GET /console/questions
+export const ConsoleQuestionSchema = z.object({
+  slug: z.string(),
+  title: z.string(),
+  track: z.enum(TRACKS),
+  difficulty: z.number().int(),
+  timeLimitSec: z.number().int(),
+  isActive: z.boolean(),
+  rubricVersion: z.number().int().nullable(),
+  rubricStatus: z.enum(['DRAFT', 'IN_REVIEW', 'LOCKED', 'RETIRED']).nullable(),
+  maxScore: z.number().nullable(),
+  criteria: z.number().int(),
+  answers: z.number().int(),
+});
+export type ConsoleQuestion = z.infer<typeof ConsoleQuestionSchema>;

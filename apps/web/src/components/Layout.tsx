@@ -4,7 +4,17 @@ import { api } from '../lib/api.ts';
 import { useAuth } from '../lib/auth-context.ts';
 import { BrandMark } from './BrandMark.tsx';
 import type { ProfileResponse } from '@cleartech/shared';
-import { BookIcon, ClipboardIcon, MicIcon, ShieldIcon } from './icons.tsx';
+import {
+  BookIcon,
+  ChartIcon,
+  ClipboardIcon,
+  DownloadIcon,
+  GridIcon,
+  ListIcon,
+  MicIcon,
+  ShieldIcon,
+  UsersIcon,
+} from './icons.tsx';
 import { Button } from './ui/index.ts';
 
 /** Full footer for visitors who aren't logged in (landing and login pages). */
@@ -42,7 +52,9 @@ function PublicFooter() {
         </nav>
       </div>
       <div className="pub-footer-base">
-        <p>© 2026 ClearTech team. A student project, not an official Memorial University service.</p>
+        <p>
+          © 2026 ClearTech team. A student project, not an official Memorial University service.
+        </p>
         <a href="#main">Back to top</a>
       </div>
     </footer>
@@ -50,7 +62,7 @@ function PublicFooter() {
 }
 
 /** Full footer inside the app, with links that work when you're logged in. */
-function AppFooter({ evaluator }: { evaluator: boolean }) {
+function AppFooter({ evaluator, admin }: { evaluator: boolean; admin: boolean }) {
   return (
     <footer className="pub-footer app-footer">
       <div className="pub-footer-inner">
@@ -64,7 +76,11 @@ function AppFooter({ evaluator }: { evaluator: boolean }) {
         <nav aria-label="Practice">
           <h2>{evaluator ? 'Grading' : 'Practice'}</h2>
           {evaluator ? (
-            <Link to="/grader">Answers to grade</Link>
+            <>
+              {admin && <Link to="/admin">Admin overview</Link>}
+              <Link to="/grader">Answers to grade</Link>
+              {admin && <Link to="/admin/exports">Data export</Link>}
+            </>
           ) : (
             <>
               <Link to="/">New interview</Link>
@@ -85,7 +101,9 @@ function AppFooter({ evaluator }: { evaluator: boolean }) {
         </nav>
       </div>
       <div className="pub-footer-base">
-        <p>© 2026 ClearTech team. A student project, not an official Memorial University service.</p>
+        <p>
+          © 2026 ClearTech team. A student project, not an official Memorial University service.
+        </p>
         <a href="#main">Back to top</a>
       </div>
     </footer>
@@ -116,6 +134,7 @@ export function Layout() {
   }, [status]);
 
   const evaluator = profile !== null && profile.role !== 'PARTICIPANT';
+  const admin = profile?.role === 'ADMIN';
 
   // logged out (login page): no sidebar
   if (status !== 'in')
@@ -137,18 +156,52 @@ export function Layout() {
         Skip to content
       </a>
       <aside className="sidebar">
-        <Link to={evaluator ? '/grader' : '/'} className="brand">
+        <Link to={admin ? '/admin' : evaluator ? '/grader' : '/'} className="brand">
           <BrandMark />
           ClearTech
         </Link>
         {evaluator ? (
-          <nav className="side-group" aria-label="Grading">
-            <span className="side-label">Grading</span>
-            <NavLink to="/grader" className={linkClass}>
-              <ClipboardIcon />
-              Answers to grade
-            </NavLink>
-          </nav>
+          <>
+            {admin && (
+              <nav className="side-group" aria-label="Study">
+                <span className="side-label">Study</span>
+                <NavLink to="/admin" end className={linkClass}>
+                  <GridIcon />
+                  Overview
+                </NavLink>
+                <NavLink to="/admin/participants" className={linkClass}>
+                  <UsersIcon />
+                  Participants
+                </NavLink>
+                <NavLink to="/admin/questions" className={linkClass}>
+                  <ListIcon />
+                  Question bank
+                </NavLink>
+              </nav>
+            )}
+            <nav className="side-group" aria-label="Grading">
+              <span className="side-label">Grading</span>
+              <NavLink to="/grader" className={linkClass}>
+                <ClipboardIcon />
+                Answers to grade
+              </NavLink>
+              {admin && (
+                <NavLink to="/results" className={linkClass}>
+                  <ChartIcon />
+                  Results
+                </NavLink>
+              )}
+            </nav>
+            {admin && (
+              <nav className="side-group" aria-label="Data">
+                <span className="side-label">Data</span>
+                <NavLink to="/admin/exports" className={linkClass}>
+                  <DownloadIcon />
+                  Data export
+                </NavLink>
+              </nav>
+            )}
+          </>
         ) : (
           <>
             <nav className="side-group" aria-label="Practice">
@@ -173,10 +226,12 @@ export function Layout() {
         )}
         <div className="side-foot">
           <span className="side-avatar" aria-hidden="true">
-            {evaluator ? 'EV' : (profile?.participantCode ?? '..').slice(0, 3)}
+            {admin ? 'AD' : evaluator ? 'EV' : (profile?.participantCode ?? '..').slice(0, 3)}
           </span>
           <div className="side-who">
-            <span className="muted">{evaluator ? 'Evaluator' : 'Participant code'}</span>
+            <span className="muted">
+              {admin ? 'Admin' : evaluator ? 'Evaluator' : 'Participant code'}
+            </span>
             <span className="code">
               {profile
                 ? evaluator
@@ -194,7 +249,7 @@ export function Layout() {
         <main id="main" className="content" tabIndex={-1}>
           <Outlet />
         </main>
-        <AppFooter evaluator={evaluator} />
+        <AppFooter evaluator={evaluator} admin={admin} />
       </div>
     </div>
   );

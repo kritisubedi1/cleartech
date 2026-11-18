@@ -110,6 +110,26 @@ export async function answerRows(prisma: PrismaService): Promise<Row[]> {
   });
 }
 
+/** One row per answer that has delivery metrics (pace, fillers, pauses). */
+export async function deliveryRows(prisma: PrismaService): Promise<Row[]> {
+  const rows = await prisma.deliveryMetrics.findMany({
+    include: { answer: { include: { question: { select: { slug: true, track: true } } } } },
+  });
+  return rows.map((d) => ({
+    answer_id: d.answerId,
+    question_slug: d.answer.question.slug,
+    track: d.answer.question.track,
+    rules_version: d.rulesVersion,
+    wpm: d.wordsPerMinute,
+    filler_count: d.fillerCount,
+    filler_per_min: d.fillerPerMinute,
+    pause_count: d.pauseCount,
+    long_pause_count: d.longPauseCount,
+    mean_pause_ms: d.meanPauseMs,
+    speaking_time_ms: d.speakingTimeMs,
+  }));
+}
+
 const EMAIL = /[^\s,"@]+@[^\s,"@]+\.[a-z]{2,}/i;
 const AUDIO_FILE = /\.(webm|ogg|m4a|mp4|wav|mp3)\b/i;
 const BANNED_COLUMNS =
