@@ -18,11 +18,11 @@ export interface AddGraderDb {
     }): Promise<unknown>;
   };
   user: {
-    create(args: { data: { role: 'GRADER'; displayName: string }; select: { id: true } }): Promise<{ id: string }>;
+    create(args: { data: { role: EvaluatorRole; displayName: string }; select: { id: true } }): Promise<{ id: string }>;
     update(args: {
       where: { id: string };
       data: {
-        role?: 'GRADER';
+        role?: EvaluatorRole;
         displayName: string;
         participantCode?: null;
         consentVersion?: null;
@@ -33,6 +33,9 @@ export interface AddGraderDb {
 }
 
 export type AddGraderResult = 'created' | 'converted' | 'renamed';
+
+/** GRADER marks answers blind. ADMIN can also open the Results page, which shows AI scores. */
+export type EvaluatorRole = 'GRADER' | 'ADMIN';
 
 /**
  * Makes a MUN email an evaluator account. Only the email's HMAC hash is stored, exactly
@@ -46,6 +49,7 @@ export async function addGrader(
   secret: string,
   rawEmail: string,
   rawName: string,
+  role: EvaluatorRole = 'GRADER',
 ): Promise<AddGraderResult> {
   const email = MunEmailSchema.parse(rawEmail);
   const displayName = rawName.trim();
@@ -60,7 +64,7 @@ export async function addGrader(
   const user = account?.user;
 
   if (user && user.role !== 'PARTICIPANT') {
-    await db.user.update({ where: { id: user.id }, data: { displayName } });
+    await db.user.update({ where: { id: user.id }, data: { role, displayName } });
     return 'renamed';
   }
   if (user && user._count.sessions > 0)
@@ -71,12 +75,12 @@ export async function addGrader(
     // logged in once but never practised: turn that empty participant into the evaluator
     await db.user.update({
       where: { id: user.id },
-      data: { role: 'GRADER', displayName, participantCode: null, consentVersion: null, consentGivenAt: null },
+      data: { role, displayName, participantCode: null, consentVersion: null, consentGivenAt: null },
     });
     return 'converted';
   }
 
-  const created = await db.user.create({ data: { role: 'GRADER', displayName }, select: { id: true } });
+  const created = await db.user.create({ data: { role, displayName }, select: { id: true } });
   await db.loginAccount.upsert({
     where: { emailHash },
     create: { emailHash, userId: created.id },

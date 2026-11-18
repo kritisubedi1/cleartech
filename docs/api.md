@@ -184,6 +184,20 @@ the AI score or another evaluator's score.
 | GET | `/admin/export/answers.csv` | `text/csv`, one row per answer. Columns: `answer_id, participant, question_slug, track, rubric_version, max_score, ai_model, prompt_version, ai_total, human_grades, human_1, human_1_total, human_2, human_2_total`, the delivery metrics, and `terms_checked, terms_expected, terms_missed, missed_terms` | `UNAUTHORIZED` |
 | GET | `/admin/export/delivery.csv` | `text/csv`, one row per answer. Columns: `answer_id, question_slug, track, rules_version, wpm, filler_count, filler_per_min, pause_count, long_pause_count, mean_pause_ms, speaking_time_ms` | `UNAUTHORIZED` |
 
+### Admin console (logged-in ADMIN account only, read only)
+
+Logged in with MUN email + code (🔒), and the account role must be `ADMIN`. Graders get
+`FORBIDDEN` because these screens show AI scores. Participants appear by code only; grader rows
+carry counts, never the marks they gave.
+
+| Method | Path | Response | Errors |
+|---|---|---|---|
+| GET | `/results/summary` 🔒 | `ResultsSummary`: AI vs human agreement, only for answers with two human grades | `UNAUTHORIZED`, `FORBIDDEN` |
+| GET | `/console/overview` 🔒 | `ConsoleOverview`: participant, round and answer counts, answers by status, grading split (0/1/2 grades) and per-grader progress, answers per day (14 days), latest failed and latest answers | `UNAUTHORIZED`, `FORBIDDEN` |
+| GET | `/console/participants` 🔒 | `ConsoleParticipant[]`: code, consent, joined, last active, rounds, answers, failed answers, topics | `UNAUTHORIZED`, `FORBIDDEN` |
+| GET | `/console/questions` 🔒 | `ConsoleQuestion[]`: question, topic, level, time limit, latest rubric version and status, max score, criteria, answers | `UNAUTHORIZED`, `FORBIDDEN` |
+| GET | `/console/export/{criterion-scores,answers,delivery}.csv` 🔒 | Same CSVs as `/admin/export/*`, checked for personal data before sending | `UNAUTHORIZED`, `FORBIDDEN`, `CONFLICT` (personal data found) |
+
 ## Changing the contract
 
 1. Change the schema in `packages/shared` first, then run `npm run build:shared`.

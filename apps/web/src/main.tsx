@@ -15,6 +15,11 @@ import { SessionSummaryPage } from './pages/SessionSummaryPage.tsx';
 import { ReportPage } from './pages/ReportPage.tsx';
 import { GraderPage } from './pages/GraderPage.tsx';
 import { GradeAnswerPage } from './pages/GradeAnswerPage.tsx';
+import { ResultsPage } from './pages/ResultsPage.tsx';
+import { AdminOverviewPage } from './pages/AdminOverviewPage.tsx';
+import { AdminParticipantsPage } from './pages/AdminParticipantsPage.tsx';
+import { AdminQuestionsPage } from './pages/AdminQuestionsPage.tsx';
+import { AdminExportsPage } from './pages/AdminExportsPage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { HowScoringWorksPage } from './pages/HowScoringWorksPage.tsx';
 import { YourDataPage } from './pages/YourDataPage.tsx';
@@ -77,6 +82,14 @@ createRoot(document.getElementById('root')!).render(
             />
             {/* evaluators log in like students; the API only lets GRADER accounts in */}
             <Route
+              path="results"
+              element={
+                <RequireAuth>
+                  <ResultsPage />
+                </RequireAuth>
+              }
+            />
+            <Route
               path="grader"
               element={
                 <RequireAuth>
@@ -105,6 +118,38 @@ createRoot(document.getElementById('root')!).render(
               element={
                 <RequireAuth>
                   <YourDataPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="admin"
+              element={
+                <RequireAuth>
+                  <AdminOverviewPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="admin/participants"
+              element={
+                <RequireAuth>
+                  <AdminParticipantsPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="admin/questions"
+              element={
+                <RequireAuth>
+                  <AdminQuestionsPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="admin/exports"
+              element={
+                <RequireAuth>
+                  <AdminExportsPage />
                 </RequireAuth>
               }
             />

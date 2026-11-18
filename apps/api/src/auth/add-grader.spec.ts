@@ -43,6 +43,18 @@ describe('addGrader', () => {
     await expect(addGrader(db, 's', 'a@mun.ca', 'Grader B')).rejects.toThrow(/practise as a student/);
   });
 
+  it('can make an admin, who can also open the Results page', async () => {
+    const { db, state } = fakeDb(null);
+    expect(await addGrader(db, 's', 'lead@mun.ca', 'Research lead', 'ADMIN')).toBe('created');
+    expect(state.users).toEqual([{ role: 'ADMIN', displayName: 'Research lead' }]);
+  });
+
+  it('changes the role of an existing evaluator', async () => {
+    const { db, state } = fakeDb({ role: 'GRADER', sessions: 0 });
+    expect(await addGrader(db, 's', 'a@mun.ca', 'Lead', 'ADMIN')).toBe('renamed');
+    expect(state.updates[0]).toEqual({ role: 'ADMIN', displayName: 'Lead' });
+  });
+
   it('rejects non-MUN emails and email-looking names', async () => {
     const { db } = fakeDb(null);
     await expect(addGrader(db, 's', 'a@gmail.com', 'A')).rejects.toThrow();

@@ -31,6 +31,7 @@
     "db:restore": "sh scripts/restore-db.sh",
     "format": "prettier --write \"**/*.{ts,tsx,json,md,yml,yaml}\"",
     "grader:add": "npm run grader:add -w @cleartech/api --",
+    "admin:add": "npm run admin:add -w @cleartech/api --",
     "export:research": "npm run export:research -w @cleartech/api --"
   },
   "devDependencies": {

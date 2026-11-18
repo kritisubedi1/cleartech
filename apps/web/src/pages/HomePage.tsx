@@ -81,7 +81,8 @@ export function HomePage() {
     }
   }
 
-  // evaluators don't practise; their home is the grading list
+  // evaluators don't practise; their home is the grading list (the admin's is the overview)
+  if (profile?.role === 'ADMIN') return <Navigate to="/admin" replace />;
   if (profile && profile.role !== 'PARTICIPANT') return <Navigate to="/grader" replace />;
   if (profile?.consentRequired) return <Navigate to="/consent" replace />;
 
@@ -147,7 +148,9 @@ export function HomePage() {
                   {TOPIC_INFO[t].about}
                 </span>
                 <span className="home-topic-foot">
-                  <span className="home-topic-meta">{TOPIC_INFO[t].bank} questions in the bank</span>
+                  <span className="home-topic-meta">
+                    {TOPIC_INFO[t].bank} questions in the bank
+                  </span>
                   <span className="home-topic-go">{starting === t ? 'Starting...' : 'Start'}</span>
                 </span>
               </button>

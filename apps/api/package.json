@@ -32,7 +32,8 @@
     "export:research": "tsx prisma/export-research.ts",
     "grade:samples": "tsx src/content-grading/grade-samples.ts",
     "grade:consistency": "tsx src/content-grading/grade-consistency.ts",
-    "grader:add": "tsx prisma/add-grader.ts"
+    "grader:add": "tsx prisma/add-grader.ts",
+    "admin:add": "tsx prisma/add-admin.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.128.0",

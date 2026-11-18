@@ -7,6 +7,9 @@ import {
   CONSENT_VERSION,
   type ProfileResponse,
   type CompleteSessionResponse,
+  type ConsoleOverview,
+  type ConsoleParticipant,
+  type ConsoleQuestion,
   type ErrorCode,
   type ErrorDetail,
   type GraderAnswer,
@@ -15,6 +18,7 @@ import {
   type HumanGradeResponse,
   type QuestionSummary,
   type RequestCodeResponse,
+  type ResultsSummary,
   type SessionDetailResponse,
   type SessionResponse,
   type StartSessionRequest,
@@ -135,4 +139,37 @@ export const api = {
     http<HumanGradeResponse>(`/grader/answers/${answerId}/grade`, json(body)),
   saveTermAudit: (answerId: string, body: TermAuditRequest) =>
     http<TermAuditResponse>(`/grader/answers/${answerId}/term-audit`, json(body)),
+
+  // ---- results (ADMIN only): AI vs human agreement on fully graded answers ----
+  results: () => http<ResultsSummary>('/results/summary'),
+
+  // ---- admin console (ADMIN only, read only) ----
+  consoleOverview: () => http<ConsoleOverview>('/console/overview'),
+  consoleParticipants: () => http<ConsoleParticipant[]>('/console/participants'),
+  consoleQuestions: () => http<ConsoleQuestion[]>('/console/questions'),
+
+  /** Download one of the research CSVs with the login cookie, then save it as a file. */
+  async downloadExport(name: 'criterion-scores' | 'answers' | 'delivery') {
+    let res: Response;
+    try {
+      res = await fetch(`${BASE}/console/export/${name}.csv`, { credentials: 'include' });
+    } catch {
+      throw new ApiRequestError(0, 'NETWORK_ERROR', 'Could not reach the ClearTech server.');
+    }
+    if (!res.ok) {
+      if (res.status === 401) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+      const parsed = ApiErrorSchema.safeParse(await res.json().catch(() => null));
+      throw new ApiRequestError(
+        res.status,
+        parsed.success ? parsed.data.error.code : defaultErrorCode(res.status),
+        parsed.success ? parsed.data.error.message : 'The download failed.',
+      );
+    }
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `cleartech-${name}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  },
 };
