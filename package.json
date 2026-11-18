@@ -15,6 +15,7 @@
     "build:shared": "npm run build -w @cleartech/shared",
     "dev:api": "npm run start:dev -w @cleartech/api",
     "dev:web": "npm run dev -w @cleartech/web",
+    "dev:web:share": "npm run dev:share -w @cleartech/web",
     "db:up": "docker compose up -d db",
     "db:migrate": "npm run db:migrate -w @cleartech/api",
     "db:seed": "npm run db:seed -w @cleartech/api",
