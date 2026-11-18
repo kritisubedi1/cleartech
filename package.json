@@ -32,6 +32,7 @@
     "format": "prettier --write \"**/*.{ts,tsx,json,md,yml,yaml}\"",
     "grader:add": "npm run grader:add -w @cleartech/api --",
     "admin:add": "npm run admin:add -w @cleartech/api --",
+    "transcribe:check": "npm run transcribe:check -w @cleartech/api --",
     "export:research": "npm run export:research -w @cleartech/api --"
   },
   "devDependencies": {
