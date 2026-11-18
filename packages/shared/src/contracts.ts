@@ -70,7 +70,7 @@ export type CompleteSessionResponse = z.infer<typeof CompleteSessionResponseSche
 export const AnswerStatusResponseSchema = z.object({
   answerId: z.string(),
   status: z.enum(ANSWER_STATUSES),
-  // set only when FAILED; controlled, participant-safe guidance
+  // only set when FAILED: our own wording, safe to show the student
   error: z.string().nullable(),
   // true when the student can safely press "Try again" (temporary failure, material still saved)
   canRetry: z.boolean(),

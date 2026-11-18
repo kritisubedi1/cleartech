@@ -1,6 +1,6 @@
 import type { TranscriptionProvider, TranscriptionResult } from './transcription.types.js';
 
-/** Deterministic transcript for dev + CI. Lets the whole flow run with zero API keys. */
+/** A fixed transcript for local development and CI, so the whole flow runs without API keys. */
 export class FakeTranscriptionProvider implements TranscriptionProvider {
   async transcribe(): Promise<TranscriptionResult> {
     const text =

@@ -1,9 +1,9 @@
 /**
- * Seeds the database from question-bank/*.yaml (the git-versioned source of truth).
- *  - Upserts questions by slug.
- *  - Inserts each rubric version once. A LOCKED rubric whose YAML changed => hard error
- *    (create a new version instead - pilot grades must stay reproducible).
- *  - Creates team grader accounts from SEED_GRADERS="Name:email,Name:email".
+ * Fills the database from question-bank/*.yaml. The YAML files in git are the real copy.
+ *  - Adds or updates each question by its slug.
+ *  - Adds each rubric version once. If a LOCKED rubric's YAML has changed, it stops with
+ *    an error: make a new version instead, so pilot grades can always be reproduced.
+ *  - Creates grader accounts from SEED_GRADERS="Name:email,Name:email".
  * Run: npm run db:seed
  */
 import { config as loadDotenv } from 'dotenv';

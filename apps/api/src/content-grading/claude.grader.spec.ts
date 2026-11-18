@@ -8,7 +8,7 @@ process.env.DATABASE_URL ||= 'postgresql://test:test@localhost:5432/test';
 process.env.ADMIN_TOKEN ||= 'test-admin-token';
 process.env.USE_FAKE_PROVIDERS ||= 'true';
 
-/** Test helpers cast loosely — we only need the fields parseGradeResponse reads. */
+/** Test helpers cast loosely, because we only need the fields parseGradeResponse reads. */
 function message(content: unknown[], stop_reason = 'end_turn'): Anthropic.Message {
   return {
     id: 'msg_test',

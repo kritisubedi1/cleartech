@@ -12,7 +12,7 @@ export interface RubricForGrading {
   }>;
 }
 
-/** Shape the model must return (enforced via tool-use + zod). */
+/** What the model has to return. Structured outputs and zod both check it. */
 export const GradeOutputSchema = z.object({
   criteria: z.array(
     z.object({

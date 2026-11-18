@@ -8,8 +8,8 @@ import { MarginMark } from '../components/MarginMark.tsx';
 import { splitByEvidence } from '../lib/evidence.ts';
 
 /**
- * The two sections are visually distinct BY DESIGN (proposal section 3):
- * a user must not be able to read the delivery observations as affecting the correctness score.
+ * The two sections look different on purpose (proposal section 3), so nobody reads the
+ * delivery notes as part of the technical score.
  */
 export function ReportPage() {
   const { answerId = '' } = useParams();

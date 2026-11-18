@@ -6,7 +6,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { TranscriptionService } from '../transcription/transcription.service.js';
 import { TranscriptionError } from '../transcription/transcription-error.js';
 
-/** Single-process pilot orchestrator. Content and delivery never exchange data. */
+/** Runs each answer through transcription and then both pipelines. Content and delivery never share data. */
 @Injectable()
 export class PipelineService implements OnModuleInit {
   private readonly log = new Logger(PipelineService.name);
@@ -20,7 +20,8 @@ export class PipelineService implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    // This pilot runs ONE API process. A restart must not strand jobs as processing.
+    // The pilot runs one API process, so after a restart nothing is really still running.
+    // Mark those answers as failed instead of leaving them stuck on "processing".
     await this.prisma.answer.updateMany({
       where: { status: { in: ['UPLOADED', 'TRANSCRIBING', 'TRANSCRIBED', 'SCORING'] } },
       data: {
@@ -72,7 +73,7 @@ export class PipelineService implements OnModuleInit {
           : stage === 'scoring'
             ? 'SCORING_FAILED'
             : 'PROCESSING_FAILED';
-      // Raw provider errors can contain private data. Persist only controlled messages.
+      // raw provider errors can contain private data, so only our own messages are saved
       const message = e instanceof TranscriptionError ? e.message : 'Answer processing failed';
       this.log.warn(`Pipeline failed for answer ${answerId}: ${code}`);
       await this.prisma.$transaction(async (tx) => {

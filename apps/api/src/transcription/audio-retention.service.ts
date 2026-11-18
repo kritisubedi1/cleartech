@@ -36,7 +36,7 @@ export class AudioRetentionService implements OnModuleInit, OnModuleDestroy {
     return target;
   }
 
-  /** Never clear the DB path if filesystem deletion fails; a later sweep can retry. */
+  /** If deleting the file fails, keep its path in the database so a later sweep can try again. */
   async remove(
     answerId: string,
     audioPath: string,

@@ -1,7 +1,7 @@
 /**
- * PIPELINE 1 - Content correctness.
- * ARCHITECTURE RULE: must never import from ../delivery (enforced by src/architecture.spec.ts).
- * Reads: transcript text + the answer's PINNED rubric. Writes: content_grades only.
+ * Pipeline 1: is the answer technically correct?
+ * This folder must never import from ../delivery (src/architecture.spec.ts checks it).
+ * It reads the transcript text and the rubric pinned to the answer, and only writes content_grades.
  */
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { stripFillers } from '../common/text/fillers.js';
