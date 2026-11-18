@@ -51,6 +51,8 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const { status } = useAuth();
   const location = useLocation();
   if (status === 'loading') return <Loading />;
+  // a logged-out visit to the home page shows what ClearTech is first
+  if (status === 'out' && location.pathname === '/') return <Navigate to="/welcome" replace />;
   if (status === 'out') return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   return <>{children}</>;
 }

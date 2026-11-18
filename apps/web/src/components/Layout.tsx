@@ -7,11 +7,86 @@ import type { ProfileResponse } from '@cleartech/shared';
 import { BookIcon, ClipboardIcon, MicIcon, ShieldIcon } from './icons.tsx';
 import { Button } from './ui/index.ts';
 
-function Footer() {
+/** Full footer for visitors who aren't logged in (landing and login pages). */
+function PublicFooter() {
   return (
-    <footer className="site-footer">
-      <div className="inner">
-        <p>ENGI 9837 capstone project, Memorial University of Newfoundland</p>
+    <footer className="pub-footer">
+      <div className="pub-footer-inner">
+        <div className="pub-footer-brand">
+          <span className="brand">
+            <BrandMark />
+            ClearTech
+          </span>
+          <p>Speak your answer. See every mark.</p>
+          <Link to="/login" className="pub-footer-cta">
+            Start practising
+          </Link>
+        </div>
+        <nav aria-label="Practice">
+          <h2>Practice</h2>
+          <a href="/welcome#how">How it works</a>
+          <a href="/welcome#results">Your two results</a>
+          <Link to="/login">Log in</Link>
+        </nav>
+        <nav aria-label="Trust">
+          <h2>Trust</h2>
+          <a href="/welcome#privacy">Privacy</a>
+          <Link to="/how-scoring-works">How scoring works</Link>
+          <Link to="/your-data">Your data</Link>
+        </nav>
+        <nav aria-label="Project">
+          <h2>Project</h2>
+          <span>ENGI 9837 capstone</span>
+          <span>Memorial University of Newfoundland</span>
+          <a href="mailto:kritis@mun.ca">Contact the team</a>
+        </nav>
+      </div>
+      <div className="pub-footer-base">
+        <p>© 2026 ClearTech team. A student project, not an official Memorial University service.</p>
+        <a href="#main">Back to top</a>
+      </div>
+    </footer>
+  );
+}
+
+/** Full footer inside the app, with links that work when you're logged in. */
+function AppFooter({ evaluator }: { evaluator: boolean }) {
+  return (
+    <footer className="pub-footer app-footer">
+      <div className="pub-footer-inner">
+        <div className="pub-footer-brand">
+          <span className="brand">
+            <BrandMark />
+            ClearTech
+          </span>
+          <p>Speak your answer. See every mark.</p>
+        </div>
+        <nav aria-label="Practice">
+          <h2>{evaluator ? 'Grading' : 'Practice'}</h2>
+          {evaluator ? (
+            <Link to="/grader">Answers to grade</Link>
+          ) : (
+            <>
+              <Link to="/">New interview</Link>
+              <Link to="/setup">Test your microphone</Link>
+            </>
+          )}
+        </nav>
+        <nav aria-label="Learn">
+          <h2>Learn</h2>
+          <Link to="/how-scoring-works">How scoring works</Link>
+          <Link to="/your-data">Your data</Link>
+        </nav>
+        <nav aria-label="Project">
+          <h2>Project</h2>
+          <span>ENGI 9837 capstone</span>
+          <span>Memorial University of Newfoundland</span>
+          <a href="mailto:kritis@mun.ca">Contact the team</a>
+        </nav>
+      </div>
+      <div className="pub-footer-base">
+        <p>© 2026 ClearTech team. A student project, not an official Memorial University service.</p>
+        <a href="#main">Back to top</a>
       </div>
     </footer>
   );
@@ -52,7 +127,7 @@ export function Layout() {
         <main id="main" className="content" tabIndex={-1}>
           <Outlet />
         </main>
-        <Footer />
+        <PublicFooter />
       </div>
     );
 
@@ -97,15 +172,20 @@ export function Layout() {
           </>
         )}
         <div className="side-foot">
-          <span className="muted">{evaluator ? 'Evaluator' : 'Participant code'}</span>
-          <span className="code">
-            {profile
-              ? evaluator
-                ? (profile.displayName ?? 'Evaluator')
-                : profile.participantCode
-              : '...'}
+          <span className="side-avatar" aria-hidden="true">
+            {evaluator ? 'EV' : (profile?.participantCode ?? '..').slice(0, 3)}
           </span>
-          <Button size="sm" onClick={() => void logout()}>
+          <div className="side-who">
+            <span className="muted">{evaluator ? 'Evaluator' : 'Participant code'}</span>
+            <span className="code">
+              {profile
+                ? evaluator
+                  ? (profile.displayName ?? 'Evaluator')
+                  : profile.participantCode
+                : '...'}
+            </span>
+          </div>
+          <Button size="sm" className="side-logout" onClick={() => void logout()}>
             Log out
           </Button>
         </div>
@@ -114,7 +194,7 @@ export function Layout() {
         <main id="main" className="content" tabIndex={-1}>
           <Outlet />
         </main>
-        <Footer />
+        <AppFooter evaluator={evaluator} />
       </div>
     </div>
   );

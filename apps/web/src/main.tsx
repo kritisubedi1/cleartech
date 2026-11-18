@@ -7,6 +7,7 @@ import { Layout } from './components/Layout.tsx';
 import { AuthProvider, RequireAuth } from './lib/auth.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
+import { LandingPage } from './pages/LandingPage.tsx';
 import { ConsentPage } from './pages/ConsentPage.tsx';
 import { SessionPage } from './pages/SessionPage.tsx';
 import { SetupPage } from './pages/SetupPage.tsx';
@@ -24,6 +25,7 @@ createRoot(document.getElementById('root')!).render(
       <AuthProvider>
         <Routes>
           <Route element={<Layout />}>
+            <Route path="welcome" element={<LandingPage />} />
             <Route path="login" element={<LoginPage />} />
             <Route
               path="consent"
