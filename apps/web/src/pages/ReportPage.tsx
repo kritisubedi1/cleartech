@@ -118,7 +118,14 @@ export function ReportPage() {
                 )}
                 {c.pointsAwarded < c.pointsPossible && c.example && (
                   <div className="crit-tip">
-                    <strong>To get {result.cls === 'none' ? 'this point' : 'full marks'}</strong>
+                    <strong>
+                      To get{' '}
+                      {result.cls !== 'none'
+                        ? 'full marks'
+                        : c.pointsPossible > 1
+                          ? 'these points'
+                          : 'this point'}
+                    </strong>
                     <p>You could say something like: "{c.example}"</p>
                   </div>
                 )}
