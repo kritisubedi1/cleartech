@@ -2,7 +2,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { AnswerReport } from '@cleartech/shared';
 import { api, errorMessage } from '../lib/api.ts';
-import { Badge, Card, ErrorState, LinkButton, Loading, Page } from '../components/ui/index.ts';
+import {
+  Badge,
+  Button,
+  Card,
+  ErrorState,
+  LinkButton,
+  Loading,
+  Page,
+} from '../components/ui/index.ts';
 import { ScoreMark } from '../components/ScoreMark.tsx';
 import { MarginMark } from '../components/MarginMark.tsx';
 import { splitByEvidence } from '../lib/evidence.ts';
@@ -108,11 +116,26 @@ export function ReportPage() {
                     Show where you said it
                   </button>
                 )}
+                {c.pointsAwarded < c.pointsPossible && c.example && (
+                  <div className="crit-tip">
+                    <strong>To get {result.cls === 'none' ? 'this point' : 'full marks'}</strong>
+                    <p>You could say something like: "{c.example}"</p>
+                  </div>
+                )}
               </li>
             );
           })}
         </ul>
       </section>
+
+      <details className="model-answer">
+        <summary>See a model answer</summary>
+        <p>{r.content.referenceAnswer}</p>
+        <p className="muted small">
+          One good way to answer, written by the team. Yours can use different words and still get
+          full marks.
+        </p>
+      </details>
 
       <section className="report-section delivery-section" aria-labelledby="delivery-h">
         <div className="section-head">
@@ -175,6 +198,21 @@ export function ReportPage() {
           </p>
         </section>
       </Card>
+
+      <div className="report-actions no-print">
+        <Button
+          onClick={() => {
+            // the model answer is folded away on screen, but belongs in the saved copy
+            document
+              .querySelectorAll('details.model-answer')
+              .forEach((d) => d.setAttribute('open', ''));
+            window.print();
+          }}
+        >
+          Save as PDF
+        </Button>
+        <span className="muted small">Opens the print window. Choose "Save as PDF".</span>
+      </div>
     </Page>
   );
 }

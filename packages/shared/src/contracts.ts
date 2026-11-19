@@ -94,6 +94,8 @@ export const CriterionResultSchema = z.object({
   pointsPossible: z.number(),
   justification: z.string(),
   evidenceQuote: z.string().nullable(),
+  /** one way to say this point, from the rubric, so a student can see how to earn it */
+  example: z.string().nullable(),
 });
 export type CriterionResult = z.infer<typeof CriterionResultSchema>;
 
@@ -102,6 +104,8 @@ export const ContentReportSchema = z.object({
   maxScore: z.number(),
   criteria: z.array(CriterionResultSchema),
   rubricVersion: z.number().int(),
+  /** the rubric's model answer, shown after the student has answered */
+  referenceAnswer: z.string(),
 });
 export type ContentReport = z.infer<typeof ContentReportSchema>;
 

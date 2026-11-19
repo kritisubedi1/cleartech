@@ -3,6 +3,8 @@ import type { AnswerStatus, QuestionSummary } from '@cleartech/shared';
 import { api, errorMessage } from '../lib/api.ts';
 import { mmss, stageIndex, timeCue } from '../lib/answer-progress.ts';
 import { useRecorder } from '../lib/useRecorder.ts';
+import { CAMERA_MIRROR } from '../lib/features.ts';
+import { CameraMirror } from './CameraMirror.tsx';
 import { MicHelp } from './MicHelp.tsx';
 import { ProcessingSteps } from './ProcessingSteps.tsx';
 import { Alert, Badge, Button, Card, LinkButton } from './ui/index.ts';
@@ -176,6 +178,10 @@ export function QuestionRecorder({
       </div>
       <h2 id={`q-${q.id}`}>{q.title}</h2>
       <p className="prompt">{q.prompt}</p>
+
+      {CAMERA_MIRROR && !answerId && (
+        <CameraMirror recording={recording} label={`question ${index + 1}`} />
+      )}
 
       {!answerId && (
         <div className="recorder">

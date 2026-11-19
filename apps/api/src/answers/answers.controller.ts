@@ -208,6 +208,7 @@ export class AnswersController {
         score: cg.totalScore,
         maxScore: cg.maxScore,
         rubricVersion: a.rubric.version,
+        referenceAnswer: a.rubric.referenceAnswer.trim(),
         criteria: cg.scores
           .sort((x, y) => x.criterion.sortOrder - y.criterion.sortOrder)
           .map((s) => ({
@@ -217,6 +218,7 @@ export class AnswersController {
             pointsPossible: s.criterion.points,
             justification: s.justification,
             evidenceQuote: s.evidenceQuote,
+            example: s.criterion.acceptablePhrasings[0] ?? null,
           })),
       },
       delivery: {
