@@ -8,7 +8,7 @@ Related: `docs/pilot-protocol.md`, issue #30.
 
 ## How to use
 
-1. Before each session day, note the pilot software version (git tag, e.g. `v1.0.4-pilot`).
+1. Before each session day, note the pilot software version (git tag, e.g. `v1.0.5-pilot`).
 2. During / after each session, add a row for anything that went wrong or needed a workaround.
 3. If nothing went wrong for a participant, you can skip a row or write “none”.
 4. Keep filling this through CT-30 until you have ≥30 COMPLETE answers.
