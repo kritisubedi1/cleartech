@@ -62,6 +62,9 @@ Never leave a participant alone with a failing system and no facilitator.
 
 ### Session log (paper or private team doc — **not** in git)
 
+Technical problems during CT-30 go in `docs/pilot-problem-log.md` (participant codes only).  
+Day-of run steps: `docs/CT-30-pilot-run-checklist.md`.
+
 For each participant record:
 
 - Date / time / facilitator / operator  
