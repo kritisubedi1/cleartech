@@ -98,7 +98,7 @@ export function SetupPage() {
       intro="This takes about a minute. You only need to do it once each time you visit."
     >
       <div className="setup">
-        <Card>
+        <Card className="setup-needs">
           <h2>What you need</h2>
           <ul>
             <li>

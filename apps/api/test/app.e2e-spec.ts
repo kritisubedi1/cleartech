@@ -103,6 +103,13 @@ describe('ClearTech flow (e2e)', () => {
 
     const report = await server.get(`/answers/${up.body.answerId}/report`).expect(200);
     expect(report.body.content.maxScore).toBeGreaterThan(0);
+    // coaching: a model answer and one example phrasing per point
+    expect(report.body.content.referenceAnswer.length).toBeGreaterThan(20);
+    expect(
+      report.body.content.criteria.every(
+        (c: { example: unknown }) => typeof c.example === 'string',
+      ),
+    ).toBe(true);
     expect(report.body.delivery.fillerCount).toBeGreaterThan(0);
     expect(Object.keys(report.body.delivery).some((k) => /score/i.test(k))).toBe(false);
   });
