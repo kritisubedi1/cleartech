@@ -1,0 +1,49 @@
+@startuml architecture
+' ClearTech architecture. Render: java -jar plantuml.jar docs/diagrams/architecture.puml
+!theme plain
+skinparam dpi 220
+skinparam defaultFontName Calibri
+skinparam defaultFontSize 13
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam nodesep 40
+skinparam ranksep 30
+skinparam ArrowColor #444444
+
+actor Student
+actor "Human grader" as Grader
+actor Facilitator
+
+node "Web app\n(React, TypeScript)" as Web
+
+node "API (NestJS, TypeScript)" {
+  component "Auth and consent" as Auth
+  component "Sessions and answers" as Answers
+  component "Human grading" as Human
+  component "Pipeline" as Pipe
+  component "Transcription" as STT
+  component "Content grading\n(technical score)" as Tech
+  component "Delivery metrics\n(not scored)" as Deliv
+}
+
+database "PostgreSQL" as DB
+cloud "AssemblyAI" as AAI
+cloud "Anthropic API\n(Claude Sonnet 5.5)" as Claude
+
+Student -down-> Web
+Grader -down-> Web
+Facilitator -down-> Answers : retry
+Web -down-> Auth : login, consent
+Web -down-> Answers : audio, status
+Web -down-> Human : blind scores
+Answers -down-> Pipe : start
+Pipe -down-> STT : 1. transcribe
+Pipe -down-> Tech : 2a. grade
+Pipe -down-> Deliv : 2b. measure
+Tech .right. Deliv : no dependency
+STT -down-> AAI
+Tech -down-> Claude
+STT -down-> DB
+Tech -down-> DB
+Deliv -down-> DB
+@enduml

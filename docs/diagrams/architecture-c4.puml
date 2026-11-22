@@ -1,0 +1,63 @@
+@startuml architecture-c4
+' ClearTech component view (C4). Render with: java -jar plantuml.jar docs/diagrams/architecture-c4.puml
+!include <C4/C4_Component>
+
+skinparam dpi 220
+skinparam defaultFontName Carlito
+skinparam nodesep 18
+skinparam ranksep 22
+LAYOUT_TOP_DOWN()
+HIDE_STEREOTYPE()
+
+UpdateElementStyle("person", $bgColor="#1F2A44", $borderColor="#1F2A44")
+UpdateElementStyle("container", $bgColor="#3A4A6B", $borderColor="#2B3852")
+UpdateElementStyle("component", $bgColor="#EEF1F7", $fontColor="#172033", $borderColor="#6B7A99")
+UpdateElementStyle("external_system", $bgColor="#7D838C", $borderColor="#6E737B")
+AddElementTag("technical", $bgColor="#DCE4FF", $fontColor="#172033", $borderColor="#2445C8")
+AddElementTag("delivery", $bgColor="#FFF0D6", $fontColor="#172033", $borderColor="#A25E00")
+
+Person(student, "Student")
+Person(grader, "Human grader")
+Person(admin, "Facilitator")
+
+  Container(web, "Web app", "React, TypeScript")
+
+  Container_Boundary(api, "API (NestJS, TypeScript)") {
+    Component(auth, "Auth and consent", "auth, participants")
+    Component(answers, "Sessions and answers", "sessions, answers")
+    Component(human, "Human grading", "human-grading")
+    Component(pipeline, "Pipeline orchestrator", "pipeline")
+    Component(deliv, "Delivery metrics", "delivery: rule-based", $tags="delivery")
+    Component(tech, "Technical grading", "content-grading: rubric only", $tags="technical")
+    Component(stt, "Transcription", "transcription")
+  }
+
+  ContainerDb(db, "Database", "PostgreSQL, Prisma")
+
+System_Ext(claude, "Anthropic API", "Claude Sonnet 5.5")
+System_Ext(aai, "AssemblyAI", "Speech-to-text")
+
+Rel_D(student, web, "Uses")
+Rel_D(grader, web, "Uses")
+Rel_D(admin, answers, "Retry, status")
+
+Rel_D(web, auth, "Login, consent")
+Rel_D(web, answers, "Audio, status")
+Rel_D(web, human, "Blind scores")
+
+Rel_D(answers, pipeline, "Starts")
+Rel_D(pipeline, stt, "1. Transcribe")
+Rel_D(pipeline, tech, "2a. Grade")
+Rel_D(pipeline, deliv, "2b. Measure")
+Rel_D(stt, aai, "HTTPS")
+Rel_D(tech, claude, "HTTPS")
+
+Rel_D(deliv, db, "Metrics")
+Rel_D(tech, db, "Grade")
+Rel_D(stt, db, "Transcript")
+
+Lay_R(deliv, tech)
+Lay_R(tech, stt)
+Lay_R(auth, human)
+Lay_R(human, answers)
+@enduml
