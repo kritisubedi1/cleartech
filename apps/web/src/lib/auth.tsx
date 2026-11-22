@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { startTransition, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api, UNAUTHORIZED_EVENT } from './api.ts';
 import { AuthContext, useAuth, type AuthStatus } from './auth-context.ts';
@@ -19,8 +19,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await api.logout().catch(() => undefined);
-    setStatus('out');
-    navigate('/login');
+    // one update for both: otherwise the home page sees "logged out" first and
+    // sends the visitor to /welcome before the move to /login happens
+    startTransition(() => {
+      setStatus('out');
+      navigate('/login');
+    });
   }, [navigate]);
 
   // check once on page load whether the login cookie is still valid
