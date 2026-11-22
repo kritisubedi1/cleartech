@@ -1,0 +1,30 @@
+@startgantt timeline
+' ClearTech remaining work. Render: java -jar plantuml.jar docs/diagrams/timeline.puml
+!theme plain
+skinparam dpi 220
+skinparam defaultFontName Calibri
+skinparam defaultFontSize 13
+printscale daily
+Label on first column and left aligned
+hide footbox
+Project starts 2026-10-22
+today is 2026-10-22 and is colored in #DDE6FF
+
+[Progress Report 1] happens 2026-10-23
+[Write and review remaining questions] starts 2026-10-23 and ends 2026-10-25
+[Lock all rubrics (CT-16)] happens 2026-10-25
+[Transcription, grading-quality and browser tests] starts 2026-10-25 and ends 2026-10-26
+[Ethics clearance (date to be confirmed)] happens 2026-10-26
+[Pilot sessions and blind human grading] starts 2026-10-27 and ends 2026-11-01
+[Agreement analysis (weighted kappa, ICC)] starts 2026-11-02 and ends 2026-11-05
+[Progress Report 2] happens 2026-11-08
+
+[Lock all rubrics (CT-16)] -> [Pilot sessions and blind human grading]
+[Transcription, grading-quality and browser tests] -> [Pilot sessions and blind human grading]
+[Ethics clearance (date to be confirmed)] -> [Pilot sessions and blind human grading]
+[Pilot sessions and blind human grading] -> [Agreement analysis (weighted kappa, ICC)]
+[Agreement analysis (weighted kappa, ICC)] -> [Progress Report 2]
+
+[Ethics clearance (date to be confirmed)] is colored in #C8352A
+[Pilot sessions and blind human grading] is colored in #F6D6A8/#A25E00
+@endgantt

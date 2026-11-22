@@ -103,6 +103,8 @@ After processing is complete, the frontend retrieves the result from the API and
 The main backend modules are located in `apps/api/src`.
 
 ```text
+auth/                 Email login codes, sessions and roles
+participants/         Consent and anonymous participant codes
 sessions/             Session management
 questions/            Interview questions
 answers/              Student answers and uploads
@@ -112,8 +114,53 @@ delivery/             Speaking delivery calculations
 human-grading/        Human evaluation used for comparison
 pipeline/             Coordinates answer processing
 prisma/               Database access
-common/               Shared backend utilities
+common/               Shared bits (errors, rate limits, security headers)
+config/               Checks the .env settings at startup
+health/               /health endpoint used by the smoke test
 ```
+
+## Login and Roles
+
+Students log in with a 6-digit code that's emailed to their @mun.ca address. The code is also
+printed in the API terminal in case the email doesn't arrive. We never store the email, the code or
+the login session as plain text, only as hashes made with `AUTH_SECRET`, and the session is kept in
+an httpOnly cookie.
+
+The first time a student accepts the consent form they get a participant code (P03, P04 and so on),
+and everything they do is saved under that code. The only thing that connects a code to a login is
+`login_accounts.userId`, and we delete that after the study (see
+[data-retention.md](data-retention.md)).
+
+There are three roles:
+
+- PARTICIPANT: can only see their own sessions, answers and reports. Checked by `SessionGuard`,
+  `ConsentGuard` and an owner check on each record.
+- GRADER: can open the blind grading queue. The AI scores are never sent to graders. Checked by
+  `GraderGuard`.
+- ADMIN: can do everything a grader can, plus the `/console` and `/results` pages. Checked by
+  `ResultsGuard`, which turns graders away so they can't see AI scores.
+
+We add graders and admins with `npm run grader:add` and `npm run admin:add`. The admin recovery
+endpoints, like retrying a failed answer, don't use a login. They need
+`Authorization: Bearer <ADMIN_TOKEN>` instead (`AdminGuard`).
+
+## Web App
+
+The web app lives in `apps/web/src`, and all the routes are set up in `main.tsx`:
+
+- public: `/welcome`, `/login`, `/how-scoring-works`, `/your-data`
+- students: `/consent`, `/` (home), `/setup` (mic check), `/session/:id`, `/session/:id/summary`,
+  `/report/:answerId`
+- graders: `/grader`, `/grader/:answerId`
+- admin: `/admin`, `/admin/participants`, `/admin/questions`, `/admin/exports`, `/results`
+
+The API and the web app use the same zod schemas from `packages/shared`, so both sides check the
+data the same way. The Playwright tests check their fake responses against these schemas too (see
+[testing.md](testing.md)).
+
+The diagrams are in [diagrams/](diagrams): `architecture.png` and a C4 version,
+`architecture-c4.png`, with the PlantUML files next to them. Our design decisions are written up in
+[decisions/](decisions).
 
 ## Keeping the Two Evaluations Separate
 

@@ -1,306 +1,169 @@
 # ClearTech
 
-ClearTech is our Software Engineering Capstone project for ENGI 9837 at Memorial University of Newfoundland.
+ClearTech is our ENGI 9837 capstone project (Memorial University, Fall 2026). It's a tool for
+practising technical interview questions out loud.
 
-## Team
+The student answers a question using their microphone and gets back two kinds of feedback:
 
-- Kriti Subedi
-- Swapnali Subhash Kudale
-- Yixuan Liu
+- how well the answer covers the rubric for that question (technical content)
+- how they spoke: pace, filler words and pauses (delivery)
 
-**Supervisor:** Dr. Jingrong Wang
+We keep these two completely separate. Saying "um" a lot or pausing to think should never cost
+someone technical marks, so the delivery numbers are never given to the grader.
 
-## About the Project
+Team: Kriti Subedi, Swapnali Subhash Kudale, Yixuan Liu
+Supervisor: Dr. Jingrong Wang
 
-ClearTech is a technical interview practice system for Computer Engineering and Software Engineering students.
+## What we're trying to find out
 
-The goal of the project is to help students understand their technical interview performance more clearly. A student answers a technical question using their microphone, and ClearTech provides two separate types of feedback:
+Our research question is how closely ClearTech's AI grading agrees with human graders. Two of us
+grade the pilot answers blind (without seeing the AI score), and then we compare human vs. human
+and AI vs. human. The plan is in [docs/analysis-plan.md](docs/analysis-plan.md).
 
-1. **Technical correctness** - evaluates how well the answer satisfies the question-specific grading rubric.
-2. **Speaking delivery** - provides feedback about speaking pace, filler words, and pauses.
+## How it works
 
-These two parts are handled separately. Speaking habits such as pauses or filler words should not reduce the student's technical correctness score.
+A student logs in with a one-time code that gets emailed to their @mun.ca address. After they
+accept the consent form they get a participant code like P07. All of their results are saved under
+that code, and their email is only kept as a hash.
 
-## How It Works
+They pick a topic, check their mic, and answer the questions. Each recording is sent to AssemblyAI
+for transcription and then deleted. From the transcript, two things happen separately:
 
-The basic flow of the application is:
+- Claude grades the answer against the question's rubric (filler words are taken out first)
+- our own code works out pace, fillers and pauses from the word timings
 
-1. The user enters a participant code.
-2. The user selects a technical topic.
-3. ClearTech provides a technical interview question.
-4. The user records their answer using the microphone.
-5. The audio is converted to text.
-6. The technical answer is evaluated using the question's rubric.
-7. Speaking delivery metrics are calculated separately.
-8. The user receives a report containing technical and delivery feedback.
+The report shows the score for each rubric point with a quote from what they said, a tip for each
+point they missed, a model answer, and the delivery feedback. They can save it as a PDF.
 
-## Technology
+There are two other kinds of users. Graders get a queue of answers to score by hand and never see
+the AI scores. The research admin (Kriti) can see the overview, participants, question bank,
+results and the CSV exports.
 
-### Frontend
+## What it's built with
 
-- React
-- TypeScript
-- Vite
+- Web app: React 19, TypeScript, Vite, React Router, and three.js for the robot on the landing page
+- API: NestJS with Prisma 7 and PostgreSQL 16 (in Docker)
+- `packages/shared`: zod schemas that the API and the web app both use, so they agree on the data
+- AssemblyAI for speech to text and Anthropic Claude for grading
+- Vitest and Playwright for tests, oxlint and Prettier, GitHub Actions for CI
+- Python for the agreement analysis
 
-### Backend
-
-- NestJS
-- TypeScript
-- Prisma
-- PostgreSQL
-
-### Other Tools and Services
-
-- AssemblyAI for speech-to-text
-- Anthropic Claude for rubric-based technical grading
-- Docker for local development
-- Git and GitHub for version control
-
-## Project Structure
+## Folders
 
 ```text
-cleartech/
-├── apps/
-│   ├── api/              Backend API
-│   └── web/              Frontend application
-├── packages/
-│   └── shared/           Shared types and validation
-├── question-bank/        Technical questions and rubrics
-├── analysis/             Pilot and grading analysis
-├── docs/                 Project documentation
-├── docker-compose.yml
-├── package.json
-└── README.md
+apps/api/         NestJS API, Prisma schema and migrations, admin scripts
+apps/web/         React app (browser tests are in apps/web/e2e)
+packages/shared/  schemas shared by the API and web app
+question-bank/    the 30 questions and their rubrics (YAML) and a validator
+analysis/         agreement analysis in Python
+scripts/          smoke test, backups, transcription check
+docs/             everything else (see the list at the bottom)
 ```
 
-## Question Bank
+## Running it on your laptop
 
-The technical questions are divided into four areas:
-
-- Data Structures and Algorithms
-- Complexity Analysis
-- Object-Oriented Design
-- Systems Basics
-
-Each question has its own grading rubric. The question bank is stored in the `question-bank` directory.
-
-The question bank is still being developed and will be expanded as the project progresses.
-
-## Running the Project Locally
-
-### Requirements
-
-Before running the project, install:
-
-- Node.js 22.22 or newer (check with `node -v`)
-- npm 11 (check with `npm -v`). If you have npm 10, update it with `npm i -g npm@11`, because npm 10 fails to install this project.
-- Docker Desktop. Make sure it is open and running before `npm run db:up`.
-- Git
-
-### 1. Install Dependencies
-
-From the project root, run:
+You'll need Node 22, npm 11, Docker Desktop (open and running) and Git. Then:
 
 ```bash
 npm install
-```
-
-### 2. Create the Environment File
-
-Copy the example environment file:
-
-```bash
 cp .env.example .env
-```
-
-The default development configuration uses fake providers, so external API keys are not required for basic local testing.
-
-Do not commit the `.env` file because it may contain API keys and other private configuration.
-
-### 3. Start PostgreSQL
-
-```bash
 npm run db:up
-```
-
-### 4. Run Database Migrations
-
-```bash
 npm run db:migrate
-```
-
-### 5. Seed the Database
-
-```bash
 npm run db:seed
-```
-
-This loads the current development questions and other required database data.
-
-### 6. Build the Shared Package
-
-```bash
 npm run build:shared
 ```
 
-This builds the shared types used by both the backend and the frontend. Run it again if you change anything in `packages/shared`.
-
-### 7. Start the Backend
+Start the API and the web app in two separate terminals:
 
 ```bash
 npm run dev:api
-```
-
-The backend API runs at:
-
-```text
-http://localhost:3000
-```
-
-You can check the API health endpoint at:
-
-```text
-http://localhost:3000/health
-```
-
-### 8. Start the Frontend
-
-Open another terminal and run:
-
-```bash
 npm run dev:web
 ```
 
-The frontend runs at:
+The API is on http://localhost:3000 and the app is on http://localhost:5173.
 
-```text
-http://localhost:5173
-```
+The example `.env` has `USE_FAKE_PROVIDERS=true`, so you don't need any API keys and nothing costs
+money. The fake transcriber always returns the same transcript, so don't be surprised when it
+doesn't match what you said. Login codes show up in the API terminal.
 
-## Development Mode
+One thing that catches people: the app has to be on port 5173 because that's the only address the
+API accepts (`CORS_ORIGIN`). If Vite says 5174, there's an old copy still running. Run
+`pkill -f vite` and start it again.
 
-During development, ClearTech can run without calling the external AI services.
+There's a longer walkthrough in [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md).
 
-When the following environment setting is enabled:
+## Running the pilot
 
-```env
-USE_FAKE_PROVIDERS=true
-```
+The pilot runs on one laptop with the real AssemblyAI and Claude keys. Never put keys or the email
+password in Git or paste them anywhere.
 
-the backend uses a fake transcription provider and a fake content grader.
+- first-time setup, `.env`, backups and restore: [docs/deployment.md](docs/deployment.md)
+- what to check before each session: [docs/CT-30-pilot-run-checklist.md](docs/CT-30-pilot-run-checklist.md)
+- the script for the session itself: [docs/pilot-protocol.md](docs/pilot-protocol.md)
+- for someone who can't come in person (shared link plus a video call):
+  [docs/remote-sessions.md](docs/remote-sessions.md)
 
-This is useful for testing the application flow without using external API credits.
+On the pilot database use `npm run db:deploy -w @cleartech/api`. Don't run `db:migrate` or `db:seed`
+there.
 
-The fake transcription provider returns a predefined transcript, so the transcript shown during this mode is not the actual microphone transcription.
-
-For the real system, ClearTech is configured to use AssemblyAI for speech-to-text and Anthropic Claude for technical grading. The real-provider integration will be tested separately.
-
-## Technical and Delivery Feedback
-
-ClearTech keeps technical correctness and speaking delivery separate.
-
-### Technical Correctness
-
-The technical grading pipeline uses:
-
-- the interview question
-- the question-specific rubric
-- the transcript of the student's answer
-
-Filler words are removed before the transcript is sent for technical grading.
-
-The technical grader evaluates the answer against the rubric criteria and returns the score for each criterion.
-
-### Speaking Delivery
-
-The delivery pipeline looks at speaking-related information such as:
-
-- speaking pace
-- filler words
-- pauses
-- long pauses
-
-These observations are calculated separately and do not change the technical correctness score.
-
-## Useful Commands
-
-Run the automated tests:
+## Tests
 
 ```bash
-npm test
-```
-
-Run TypeScript checks:
-
-```bash
+npm run lint
 npm run typecheck
-```
-
-Build the project:
-
-```bash
-npm run build
-```
-
-Validate the question bank:
-
-```bash
+npm test
+npm run test:e2e -w @cleartech/api   # needs the database running
+npm run test:e2e -w @cleartech/web   # browser tests
 npm run bank:validate
 ```
 
-Open Prisma Studio:
+CI runs all of these on every pull request. [docs/testing.md](docs/testing.md) explains what each
+one covers.
 
-```bash
-npm run db:studio
-```
+## Commands we use a lot
 
-## Current Development Status
+| Command                                                       | What it does                                                  |
+| ------------------------------------------------------------- | ------------------------------------------------------------- |
+| `npm run grader:add -- someone@mun.ca "Grader A"`             | make someone a grader                                         |
+| `npm run admin:add -- someone@mun.ca "Research lead"`         | make someone an admin                                         |
+| `npm run db:backup` / `npm run db:restore`                    | back up or restore the database                               |
+| `npm run smoke`                                               | quick read-only check that everything is running              |
+| `npm run transcribe:check -- recording.m4a script.txt "Name"` | test transcription on a recording                             |
+| `npm run export:research`                                     | export the research CSVs (participant codes only)             |
+| `npm run privacy:delete-participant -w @cleartech/api -- P07` | remove someone who withdraws (add `--yes` to actually delete) |
+| `npm run privacy:delete-logins -w @cleartech/api`             | delete all login data after the study                         |
+| `npm run db:studio`                                           | look around the database                                      |
 
-The basic local application flow is working with the development providers.
+## Camera mirror (off by default)
 
-So far we have tested:
+If you start the web app with `VITE_CAMERA_MIRROR=on npm run dev:web`, students see their own
+camera while they answer so they can practise looking at the interviewer. The video stays in the
+browser. They can download it if they want, but it's never uploaded or saved by us. We left it off
+for the pilot.
 
-- PostgreSQL connection
-- database migrations
-- database seed
-- backend startup
-- API health endpoint
-- question retrieval
-- session creation
-- audio upload
-- fake transcription
-- technical grading flow
-- delivery analysis
-- report generation
-- frontend startup
-- browser microphone recording and submission
-- TypeScript checks
-- backend automated tests
-- production build
+## Privacy
 
-The following work is still in progress:
+- results are stored under the participant code only, and emails, codes and logins are hashed
+- audio is deleted after transcription, both on our side and on AssemblyAI's
+- graders never see AI scores, and the exports only have participant codes
+- after the study we delete the login data, so after that nobody can tell who was who
+  ([docs/data-retention.md](docs/data-retention.md))
+- `.env`, audio, backups and analysis output are all in `.gitignore`
 
-- expanding the question bank
-- reviewing and finalizing rubrics
-- testing the real AssemblyAI transcription
-- testing the real Anthropic grading integration
-- adding more frontend tests
-- preparing the pilot and evaluation process
+## Docs
 
-## Documentation
+- Architecture: [architecture.md](docs/architecture.md), [diagrams](docs/diagrams), [design decisions](docs/decisions)
+- API and database: [api.md](docs/api.md), [database.md](docs/database.md)
+- Rubrics and grading: [rubric-guide.md](docs/rubric-guide.md), [grading-evaluation.md](docs/grading-evaluation.md), [delivery-rules.md](docs/delivery-rules.md)
+- Transcription: [transcription-acceptance.md](docs/transcription-acceptance.md), [ct21-accent-test.md](docs/ct21-accent-test.md)
+- Testing: [testing.md](docs/testing.md), [browser-qa.md](docs/browser-qa.md), [security-review.md](docs/security-review.md)
+- Pilot: [pilot-protocol.md](docs/pilot-protocol.md), [deployment.md](docs/deployment.md), [remote-sessions.md](docs/remote-sessions.md), [pilot-problem-log.md](docs/pilot-problem-log.md), [ct23-grader-calibration.md](docs/ct23-grader-calibration.md)
+- Data: [data-export.md](docs/data-export.md), [data-retention.md](docs/data-retention.md), [analysis-plan.md](docs/analysis-plan.md)
+- How we work as a team: [team-playbook.md](docs/team-playbook.md)
+- Release notes: [docs/releases](docs/releases)
 
-Additional project documentation is available in the `docs` directory.
+## Credits
 
-This includes information about the system architecture, database, rubrics, development workflow, and project setup.
-
-## Data and Privacy
-
-Participant information and research data must be handled carefully.
-
-The repository is configured so that local environment files, uploaded audio, stored participant data, and analysis output are not committed to Git.
-
-Pilot participant data will not be collected until the required research and ethics requirements have been confirmed with the project supervisor.
-
-## Project Status
-
-ClearTech is currently under development as part of the Fall 2026 ENGI 9837 Software Engineering Capstone.
+The 3D robot on the landing page is "NEXBOT - robot character concept" by bhavya.suri2004 from the
+Spline Community. We exported it as a GLB and show it with three.js. The small 2D robot is our own
+drawing. Transcription is done by AssemblyAI and grading by Anthropic's Claude.
