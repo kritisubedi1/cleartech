@@ -103,6 +103,9 @@ model Question {
   timeLimitSec Int      @default(180)
   /// Domain terms used for the transcription-accuracy check (e.g. "hash map", "O(n log n)")
   keyTerms     String[]
+  /// Team member who wrote the question (`author` in the YAML). CT-31: a grader whose
+  /// display name matches is never shown answers to this question.
+  author       String?
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt

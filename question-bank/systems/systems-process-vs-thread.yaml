@@ -7,7 +7,7 @@ prompt: >
   What is the difference between a process and a thread? When might you choose
   multiple threads over multiple processes?
 keyTerms: [process, thread, address space, memory, context switch, isolation, shared memory]
-author: ClearTech team
+author: Kriti Subedi
 rubrics:
   - version: 1
     status: LOCKED

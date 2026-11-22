@@ -29,7 +29,7 @@ interface YamlRubric {
 }
 interface YamlQuestion {
   slug: string; track: Track; title: string; prompt: string; difficulty: number;
-  timeLimitSec: number; keyTerms?: string[]; rubrics: YamlRubric[];
+  timeLimitSec: number; keyTerms?: string[]; author?: string; rubrics: YamlRubric[];
 }
 
 function loadBank(): YamlQuestion[] {
@@ -71,10 +71,12 @@ async function main() {
       create: {
         slug: q.slug, track: q.track, title: q.title, prompt: q.prompt.trim(),
         difficulty: q.difficulty, timeLimitSec: q.timeLimitSec, keyTerms: q.keyTerms ?? [],
+        author: q.author?.trim() || null,
       },
       update: {
         track: q.track, title: q.title, prompt: q.prompt.trim(),
         difficulty: q.difficulty, timeLimitSec: q.timeLimitSec, keyTerms: q.keyTerms ?? [], isActive: true,
+        author: q.author?.trim() || null,
       },
     });
 

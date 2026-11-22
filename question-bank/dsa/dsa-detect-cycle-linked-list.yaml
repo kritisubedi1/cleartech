@@ -7,7 +7,7 @@ prompt: >
   Given the head of a singly linked list, explain how you would determine whether
   the list contains a cycle. Describe your approach and its time and space complexity.
 keyTerms: [linked list, cycle, two pointers, fast pointer, slow pointer, hash set, Floyd]
-author: ClearTech team
+author: Kriti Subedi
 rubrics:
   - version: 1
     status: LOCKED

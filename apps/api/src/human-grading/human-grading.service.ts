@@ -16,6 +16,10 @@ import { PrismaService } from '../prisma/prisma.service.js';
  * Every query here selects fields explicitly, and none of them touch `contentGrade`
  * (the AI score) or other evaluators' `humanGrades`. The grader id always comes from
  * the login session, so an evaluator can only ever grade as themselves.
+ *
+ * CT-31: nobody grades a question they wrote. A question's `author` (from the YAML) is
+ * compared with the evaluator's display name, so each answer reaches exactly the two
+ * team members who did not write it.
  */
 @Injectable()
 export class HumanGradingService {
@@ -23,10 +27,11 @@ export class HumanGradingService {
 
   /** Finished answers this evaluator has not graded yet, oldest first, plus progress. */
   async queue(graderId: string): Promise<GraderQueueResponse> {
+    const name = await this.graderName(graderId);
     const [graded, answers] = await Promise.all([
       this.prisma.humanGrade.count({ where: { graderId } }),
       this.prisma.answer.findMany({
-        where: { status: 'COMPLETE', humanGrades: { none: { graderId } } },
+        where: { status: 'COMPLETE', humanGrades: { none: { graderId } }, ...notWrittenBy(name) },
         orderBy: { createdAt: 'asc' },
         select: {
           id: true,
@@ -55,7 +60,7 @@ export class HumanGradingService {
       where: { id: answerId, status: 'COMPLETE' },
       select: {
         id: true,
-        question: { select: { title: true, prompt: true, track: true, keyTerms: true } },
+        question: { select: { title: true, prompt: true, track: true, keyTerms: true, author: true } },
         session: { select: { user: { select: { participantCode: true } } } },
         transcript: { select: { text: true } },
         termAudit: { select: { missedTerms: true, notes: true } },
@@ -80,11 +85,13 @@ export class HumanGradingService {
       },
     });
     if (!a) throw new ApiException(404, 'NOT_FOUND', 'Answer not found');
+    const { author, ...question } = a.question;
+    if (isAuthor(author, await this.graderName(graderId))) throw ownQuestion();
     if (a.humanGrades.length) throw alreadyGraded();
     return {
       answerId: a.id,
       participantCode: a.session.user.participantCode ?? '—',
-      question: a.question,
+      question,
       transcript: a.transcript?.text ?? '',
       rubric: a.rubric,
       termAudit: a.termAudit,
@@ -96,10 +103,12 @@ export class HumanGradingService {
       where: { id: answerId, status: 'COMPLETE' },
       select: {
         rubricId: true,
+        question: { select: { author: true } },
         rubric: { select: { criteria: { select: { id: true, key: true, points: true } } } },
       },
     });
     if (!answer) throw new ApiException(404, 'NOT_FOUND', 'Answer not found');
+    if (isAuthor(answer.question.author, await this.graderName(graderId))) throw ownQuestion();
 
     const byKey = new Map(answer.rubric.criteria.map((c) => [c.key, c]));
     const problems = body.scores.flatMap((s, i) => {
@@ -149,9 +158,10 @@ export class HumanGradingService {
   async termAudit(graderId: string, answerId: string, body: TermAuditRequest): Promise<TermAuditResponse> {
     const a = await this.prisma.answer.findFirst({
       where: { id: answerId, status: 'COMPLETE' },
-      select: { question: { select: { keyTerms: true } } },
+      select: { question: { select: { keyTerms: true, author: true } } },
     });
     if (!a) throw new ApiException(404, 'NOT_FOUND', 'Answer not found');
+    if (isAuthor(a.question.author, await this.graderName(graderId))) throw ownQuestion();
     const data = {
       expectedTerms: a.question.keyTerms,
       missedTerms: [...new Set(body.missedTerms)],
@@ -165,6 +175,32 @@ export class HumanGradingService {
       select: { answerId: true, expectedTerms: true, missedTerms: true, notes: true },
     });
   }
+
+  private async graderName(graderId: string): Promise<string | null> {
+    const me = await this.prisma.user.findUnique({ where: { id: graderId }, select: { displayName: true } });
+    return me?.displayName ?? null;
+  }
+}
+
+/** Same person, ignoring case and spaces at the ends. An empty name or author never matches. */
+export function isAuthor(author: string | null | undefined, graderName: string | null | undefined): boolean {
+  const a = author?.trim().toLowerCase();
+  const g = graderName?.trim().toLowerCase();
+  return !!a && a === g;
+}
+
+/** Answer filter that leaves out questions this evaluator wrote. */
+function notWrittenBy(graderName: string | null) {
+  const name = graderName?.trim();
+  if (!name) return {};
+  // NOT alone would also drop questions with no author (SQL NULL), so keep those explicitly
+  return {
+    question: { OR: [{ author: null }, { NOT: { author: { equals: name, mode: 'insensitive' as const } } }] },
+  };
+}
+
+function ownQuestion() {
+  return new ApiException(403, 'OWN_QUESTION', 'You wrote this question, so the other two team members grade it.');
 }
 
 function alreadyGraded() {

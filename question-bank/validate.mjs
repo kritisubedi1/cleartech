@@ -28,7 +28,7 @@ for (const [dir, track] of Object.entries(TRACK_DIRS)) {
       err(`invalid YAML - ${e.message}`);
       continue;
     }
-    for (const f of ['slug', 'track', 'title', 'prompt', 'difficulty', 'timeLimitSec', 'rubrics'])
+    for (const f of ['slug', 'track', 'title', 'prompt', 'difficulty', 'timeLimitSec', 'author', 'rubrics'])
       if (q[f] === undefined || q[f] === null) err(`missing field "${f}"`);
     if (q.slug !== basename(file, '.yaml')) err(`slug "${q.slug}" must match file name`);
     if (slugs.has(q.slug)) err(`duplicate slug "${q.slug}"`);

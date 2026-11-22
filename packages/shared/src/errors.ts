@@ -25,6 +25,7 @@ export const ERROR_CODES = [
   'INVALID_LOGIN_CODE',
   'CONSENT_REQUIRED',
   'ALREADY_GRADED',
+  'OWN_QUESTION',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
