@@ -21,3 +21,7 @@ __pycache__/
 analysis/out/
 # database backups contain research data
 backups/
+
+# Playwright browser test output
+apps/web/test-results/
+apps/web/playwright-report/
