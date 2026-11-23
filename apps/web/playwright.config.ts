@@ -14,6 +14,10 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
+    // test machines have no graphics card, so the 3D robot on the welcome and login pages is
+    // drawn in software and can freeze the page for seconds. With reduced motion the app shows
+    // the 2D robot instead, which is what these tests need anyway.
+    reducedMotion: 'reduce',
     // a fake microphone that plays a tone, and no permission prompt
     permissions: ['microphone'],
     launchOptions: {
