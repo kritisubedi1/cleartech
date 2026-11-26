@@ -112,6 +112,7 @@ describe('ClearTech flow (e2e)', () => {
     ).toBe(true);
     expect(report.body.delivery.fillerCount).toBeGreaterThan(0);
     expect(Object.keys(report.body.delivery).some((k) => /score/i.test(k))).toBe(false);
+    expect(report.body.delivery.typicalPace).toEqual({ min: 110, max: 170 });
   });
 
   // ---- CT-19: blind evaluator screen ----

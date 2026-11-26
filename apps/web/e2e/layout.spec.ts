@@ -22,7 +22,7 @@ test.describe('layout on every screen size', () => {
 
   test('the student pages fit the screen and Log out is always reachable', async ({ page }) => {
     await new MockApi({ loggedIn: true, consented: true }).install(page);
-    for (const path of ['/', '/how-scoring-works', '/your-data', '/setup']) {
+    for (const path of ['/', '/progress', '/how-scoring-works', '/your-data', '/setup']) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expectNoSidewaysScroll(page);

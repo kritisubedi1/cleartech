@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import '@fontsource-variable/atkinson-hyperlegible-next';
@@ -13,16 +13,31 @@ import { SessionPage } from './pages/SessionPage.tsx';
 import { SetupPage } from './pages/SetupPage.tsx';
 import { SessionSummaryPage } from './pages/SessionSummaryPage.tsx';
 import { ReportPage } from './pages/ReportPage.tsx';
-import { GraderPage } from './pages/GraderPage.tsx';
-import { GradeAnswerPage } from './pages/GradeAnswerPage.tsx';
-import { ResultsPage } from './pages/ResultsPage.tsx';
-import { AdminOverviewPage } from './pages/AdminOverviewPage.tsx';
-import { AdminParticipantsPage } from './pages/AdminParticipantsPage.tsx';
-import { AdminQuestionsPage } from './pages/AdminQuestionsPage.tsx';
-import { AdminExportsPage } from './pages/AdminExportsPage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
-import { HowScoringWorksPage } from './pages/HowScoringWorksPage.tsx';
-import { YourDataPage } from './pages/YourDataPage.tsx';
+
+// Pages most students never open (or open later) are loaded only when visited, so the first
+// load stays small. Evaluator and admin screens never reach a student's browser at all.
+const page = <K extends string>(name: K, load: () => Promise<Record<K, React.ComponentType>>) =>
+  lazy(() => load().then((m) => ({ default: m[name] })));
+const ProgressPage = page('ProgressPage', () => import('./pages/ProgressPage.tsx'));
+const GraderPage = page('GraderPage', () => import('./pages/GraderPage.tsx'));
+const GradeAnswerPage = page('GradeAnswerPage', () => import('./pages/GradeAnswerPage.tsx'));
+const ResultsPage = page('ResultsPage', () => import('./pages/ResultsPage.tsx'));
+const AdminOverviewPage = page('AdminOverviewPage', () => import('./pages/AdminOverviewPage.tsx'));
+const AdminParticipantsPage = page(
+  'AdminParticipantsPage',
+  () => import('./pages/AdminParticipantsPage.tsx'),
+);
+const AdminQuestionsPage = page(
+  'AdminQuestionsPage',
+  () => import('./pages/AdminQuestionsPage.tsx'),
+);
+const AdminExportsPage = page('AdminExportsPage', () => import('./pages/AdminExportsPage.tsx'));
+const HowScoringWorksPage = page(
+  'HowScoringWorksPage',
+  () => import('./pages/HowScoringWorksPage.tsx'),
+);
+const YourDataPage = page('YourDataPage', () => import('./pages/YourDataPage.tsx'));
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -45,6 +60,14 @@ createRoot(document.getElementById('root')!).render(
               element={
                 <RequireAuth>
                   <HomePage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="progress"
+              element={
+                <RequireAuth>
+                  <ProgressPage />
                 </RequireAuth>
               }
             />

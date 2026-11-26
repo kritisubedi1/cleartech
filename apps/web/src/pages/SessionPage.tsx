@@ -5,6 +5,8 @@ import { api } from '../lib/api.ts';
 import { latestAnswerPerQuestion } from '../lib/answer-progress.ts';
 import { useLeaveWarning } from '../lib/useLeaveWarning.ts';
 import { QuestionRecorder, type SavedAnswer } from '../components/QuestionRecorder.tsx';
+import { InterviewCall } from '../components/InterviewCall.tsx';
+import { INTERVIEW_CALL } from '../lib/features.ts';
 import {
   Alert,
   Card,
@@ -69,7 +71,7 @@ function Session({ sessionId, session }: { sessionId: string; session: SessionRe
 
   return (
     <Page title={TRACK_LABELS[session.track]} eyebrow="Practice interview">
-      {total > 0 && (
+      {total > 0 && !INTERVIEW_CALL && (
         <div className="progress">
           <span>
             {done.size} of {total} answered
@@ -101,6 +103,13 @@ function Session({ sessionId, session }: { sessionId: string; session: SessionRe
       )}
       {saved === null && total > 0 ? (
         <Loading text="Loading your answers..." />
+      ) : INTERVIEW_CALL && saved && total > 0 ? (
+        <InterviewCall
+          sessionId={sessionId}
+          session={session}
+          saved={saved}
+          onUnsavedChange={markUnsaved}
+        />
       ) : (
         session.questions.map((q, i) => (
           <QuestionRecorder
@@ -115,7 +124,7 @@ function Session({ sessionId, session }: { sessionId: string; session: SessionRe
           />
         ))
       )}
-      {done.size > 0 && (
+      {done.size > 0 && !INTERVIEW_CALL && (
         <Card className="session-end">
           <div>
             <h2>{done.size === total ? 'All questions answered' : 'Your results so far'}</h2>

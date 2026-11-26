@@ -12,6 +12,10 @@ import {
   type ConsoleQuestion,
   type ErrorCode,
   type ErrorDetail,
+  type FollowUpQuestionResponse,
+  type FollowUpReplyResponse,
+  type InterviewerStyle,
+  type ProgressResponse,
   type GraderAnswer,
   type GraderQueueResponse,
   type HumanGradeRequest,
@@ -131,6 +135,21 @@ export const api = {
   retryAnswer: (answerId: string) =>
     http<AnswerStatusResponse>(`/answers/${answerId}/retry`, { method: 'POST' }),
   report: (answerId: string) => http<AnswerReport>(`/answers/${answerId}/report`),
+  progress: () => http<ProgressResponse>('/me/progress'),
+
+  // ---- interview call (practice only): one follow-up per answer, never stored or graded ----
+  followUp: (answerId: string, style: InterviewerStyle) =>
+    http<FollowUpQuestionResponse>(`/answers/${answerId}/follow-up`, json({ style })),
+  followUpReply(answerId: string, followUp: string, style: InterviewerStyle, audio: Blob) {
+    const fd = new FormData();
+    fd.append('followUp', followUp);
+    fd.append('style', style);
+    fd.append('audio', audio, `reply.${recordingExtension(audio.type)}`);
+    return http<FollowUpReplyResponse>(`/answers/${answerId}/follow-up/reply`, {
+      method: 'POST',
+      body: fd,
+    });
+  },
 
   // ---- evaluator screen (CT-19): same login cookie, GRADER accounts only ----
   graderQueue: () => http<GraderQueueResponse>('/grader/queue'),

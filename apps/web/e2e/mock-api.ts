@@ -10,6 +10,9 @@ import {
   ConsoleOverviewSchema,
   ConsoleParticipantSchema,
   ConsoleQuestionSchema,
+  FollowUpQuestionResponseSchema,
+  FollowUpReplyResponseSchema,
+  ProgressResponseSchema,
   GraderAnswerSchema,
   GraderQueueResponseSchema,
   HumanGradeRequestSchema,
@@ -57,6 +60,40 @@ export const QUESTIONS: QuestionSummary[] = [
   },
 ];
 
+const PROGRESS = {
+  answers: [
+    {
+      answerId: 'ans-1',
+      questionTitle: 'BFS vs DFS',
+      track: 'DSA' as const,
+      answeredAt: '2026-11-20T15:00:00.000Z',
+      score: 1.5,
+      maxScore: 4,
+      percent: 37.5,
+      wordsPerMinute: 95,
+    },
+    {
+      answerId: 'ans-1',
+      questionTitle: 'Stacks and queues',
+      track: 'DSA' as const,
+      answeredAt: '2026-11-24T15:00:00.000Z',
+      score: 3,
+      maxScore: 4,
+      percent: 75,
+      wordsPerMinute: 132,
+    },
+  ],
+  byTrack: [{ track: 'DSA' as const, answers: 2, averagePercent: 56.3 }],
+  averagePercent: 56.3,
+  sessions: 2,
+  typicalPace: { min: 110, max: 170 },
+};
+const EMPTY_PROGRESS = { ...PROGRESS, answers: [], byTrack: [], averagePercent: null, sessions: 0 };
+
+/** what the fake interviewer says in the interview call */
+export const FOLLOW_UP = 'Why does breadth-first search need a queue?';
+export const REACTION = 'Nice, the queue keeps the nodes in the order you found them.';
+
 const now = () => new Date().toISOString();
 
 function send<T>(route: Route, schema: ZodType<T>, body: T, status = 200) {
@@ -71,6 +108,10 @@ function fail(route: Route, status: number, code: ErrorCode, message: string) {
 }
 
 export interface MockOptions {
+  /** true: a student who hasn't finished any answers yet */
+  noProgress?: boolean;
+  /** false: the API has the interview call switched off, so follow-ups answer 404 */
+  followUps?: boolean;
   role?: Role;
   /** start already logged in (skips the login page) */
   loggedIn?: boolean;
@@ -90,9 +131,15 @@ export class MockApi {
   private statusPolls = 0;
   private queue: { answerId: string; participantCode: string; questionTitle: string }[];
   private graded = 0;
+  private followUps: boolean;
+  private noProgress: boolean;
+  /** the interviewer style sent with each follow-up request */
+  followUpStyles: string[] = [];
 
   constructor(opts: MockOptions = {}) {
     this.role = opts.role ?? 'PARTICIPANT';
+    this.followUps = opts.followUps ?? true;
+    this.noProgress = opts.noProgress ?? false;
     this.loggedIn = opts.loggedIn ?? false;
     this.consented = opts.consented ?? this.role !== 'PARTICIPANT';
     this.queue = Array.from({ length: opts.queue ?? 2 }, (_, i) => ({
@@ -185,6 +232,20 @@ export class MockApi {
       });
     }
     if (path === '/answers/ans-1/report') return send(route, AnswerReportSchema, REPORT);
+    if (path === '/me/progress')
+      return send(route, ProgressResponseSchema, this.noProgress ? EMPTY_PROGRESS : PROGRESS);
+    // interview call (practice only)
+    if (path.startsWith('/answers/ans-1/follow-up') && !this.followUps)
+      return fail(route, 404, 'NOT_FOUND', 'Not found');
+    if (path === '/answers/ans-1/follow-up' && method === 'POST') {
+      this.followUpStyles.push((route.request().postDataJSON() as { style?: string })?.style ?? '');
+      return send(route, FollowUpQuestionResponseSchema, { question: FOLLOW_UP });
+    }
+    if (path === '/answers/ans-1/follow-up/reply' && method === 'POST')
+      return send(route, FollowUpReplyResponseSchema, {
+        transcript: 'because it goes level by level',
+        reaction: REACTION,
+      });
 
     // ---- evaluator screen ----
     if (path.startsWith('/grader') && this.role === 'PARTICIPANT')
@@ -303,6 +364,7 @@ const REPORT = {
     speakingTimeSec: 42,
     observations: ['Your pace was in the usual range for technical explanations.'],
     rulesVersion: 'v3',
+    typicalPace: { min: 110, max: 170 },
   },
 };
 

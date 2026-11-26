@@ -99,3 +99,61 @@ export function DownloadIcon() {
     </svg>
   );
 }
+
+// ---- interview call controls ----
+export function SpeakerIcon({ off = false }: { off?: boolean }) {
+  return (
+    <svg {...base}>
+      <path d="M4 9v6h4l5 4V5L8 9H4z" />
+      {off ? (
+        <path d="M17 9l5 6M22 9l-5 6" />
+      ) : (
+        <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+      )}
+    </svg>
+  );
+}
+
+export function CaptionsIcon() {
+  return (
+    <svg {...base}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3" />
+    </svg>
+  );
+}
+
+export function CameraIcon({ off = false }: { off?: boolean }) {
+  return (
+    <svg {...base}>
+      <rect x="3" y="7" width="13" height="10" rx="2" />
+      <path d="M16 11l5-3v8l-5-3" />
+      {off && <path d="M3 4l18 16" />}
+    </svg>
+  );
+}
+
+export function PhoneEndIcon() {
+  return (
+    <svg {...base}>
+      <path d="M3 14.5c5-4.7 13-4.7 18 0l-2.3 2.6a1 1 0 0 1-1.3.2l-2.6-1.6a1 1 0 0 1-.5-.9v-1.9a12 12 0 0 0-4.6 0v1.9a1 1 0 0 1-.5.9l-2.6 1.6a1 1 0 0 1-1.3-.2L3 14.5z" />
+    </svg>
+  );
+}
+
+export function SkipIcon() {
+  return (
+    <svg {...base}>
+      <path d="M5 5l9 7-9 7V5zM18 5v14" />
+    </svg>
+  );
+}
+
+export function ClockIcon() {
+  return (
+    <svg {...base}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  );
+}

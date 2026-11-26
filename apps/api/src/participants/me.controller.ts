@@ -4,11 +4,13 @@ import {
   ConsentRequestSchema,
   type ConsentRequest,
   type ProfileResponse,
+  type ProgressResponse,
 } from '@cleartech/shared';
 import { SessionGuard, type AuthedRequest } from '../auth/session.guard.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { hasCurrentConsent } from './participant-codes.js';
+import { buildProgress } from './progress.js';
 
 @Controller('me')
 @UseGuards(SessionGuard)
@@ -19,6 +21,37 @@ export class MeController {
   async profile(@Req() req: AuthedRequest): Promise<ProfileResponse> {
     const u = await this.prisma.user.findUniqueOrThrow({ where: { id: req.auth!.userId } });
     return toProfile(u);
+  }
+
+  /** The student's own finished answers over time. Nobody else's, and nothing unfinished. */
+  @Get('progress')
+  async progress(@Req() req: AuthedRequest): Promise<ProgressResponse> {
+    const userId = req.auth!.userId;
+    const [answers, sessions] = await Promise.all([
+      this.prisma.answer.findMany({
+        where: { status: 'COMPLETE', session: { userId }, contentGrade: { isNot: null } },
+        select: {
+          id: true,
+          updatedAt: true,
+          question: { select: { title: true, track: true } },
+          contentGrade: { select: { totalScore: true, maxScore: true } },
+          deliveryMetrics: { select: { wordsPerMinute: true } },
+        },
+      }),
+      this.prisma.interviewSession.count({ where: { userId } }),
+    ]);
+    return buildProgress(
+      answers.map((a) => ({
+        answerId: a.id,
+        questionTitle: a.question.title,
+        track: a.question.track,
+        answeredAt: a.updatedAt,
+        score: a.contentGrade!.totalScore,
+        maxScore: a.contentGrade!.maxScore,
+        wordsPerMinute: a.deliveryMetrics?.wordsPerMinute ?? null,
+      })),
+      sessions,
+    );
   }
 
   @Post('consent')

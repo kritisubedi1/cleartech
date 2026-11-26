@@ -125,6 +125,7 @@ Rules:
 |---|---|---|---|---|
 | GET | `/me` 🔒 | — | `ProfileResponse` `{ role, displayName, participantCode, consentVersion, consentGivenAt, consentRequired }`. Evaluators (`role` GRADER/ADMIN) never need student consent. | `UNAUTHORIZED` |
 | POST | `/me/consent` 🔒 | `ConsentRequest` `{ version }` (must equal `CONSENT_VERSION`) | `ProfileResponse` | `UNAUTHORIZED`, `VALIDATION_FAILED` (old version) |
+| GET | `/me/progress` 🔒 | — | `ProgressResponse` `{ answers, byTrack, averagePercent, sessions, typicalPace }`: the caller's own finished answers, oldest first, with the technical score as a % and pace kept as a separate field | `UNAUTHORIZED` |
 
 ### Questions
 
@@ -147,7 +148,7 @@ Rules:
 | POST | `/sessions/:sessionId/questions/:questionId/answers` 🔒 | `multipart/form-data`, field `audio` (webm, ogg, wav, mp3, m4a; max 25 MB) | `201` `AnswerStatusResponse` `{ answerId, status, error }` | `CONSENT_REQUIRED`, `AUDIO_REQUIRED`, `AUDIO_EMPTY`, `AUDIO_INVALID`, `UNSUPPORTED_AUDIO_TYPE`, `PAYLOAD_TOO_LARGE`, `NOT_FOUND`, `FORBIDDEN`, `SESSION_NOT_IN_PROGRESS`, `ALREADY_ANSWERED`, `NO_USABLE_RUBRIC` |
 | GET | `/answers/:id/status` 🔒 | — | `AnswerStatusResponse`. `status` moves `UPLOADED → TRANSCRIBING → TRANSCRIBED → SCORING → COMPLETE`, or `FAILED`. When `FAILED`, `error` is a fixed plain-language message ("We could not process this recording…"); the technical cause stays in the database and log. `canRetry` is `true` when the failure was temporary (timeout, service busy, scoring or processing interrupted) and the student can press Try again. | `NOT_FOUND`, `FORBIDDEN` |
 | POST | `/answers/:id/retry` 🔒 | — | 202 `AnswerStatusResponse` with `status: "UPLOADED"`. Re-runs the student's own failed answer using the saved recording or transcript. Only allowed when `canRetry` is true. | `NOT_FOUND`, `FORBIDDEN`, `CONFLICT`, `ALREADY_ANSWERED`, `AUDIO_REQUIRED` |
-| GET | `/answers/:id/report` 🔒 | — | `AnswerReport` with two independent sections, `content` and `delivery` | `NOT_FOUND`, `FORBIDDEN`, `REPORT_NOT_READY` |
+| GET | `/answers/:id/report` 🔒 | — | `AnswerReport` with two independent sections, `content` and `delivery` (which also has `typicalPace`, the delivery rules' range, for the pace gauge) | `NOT_FOUND`, `FORBIDDEN`, `REPORT_NOT_READY` |
 
 Upload returns as soon as the file is stored; processing continues in the background. Poll
 `/answers/:id/status` about once a second until `COMPLETE` or `FAILED`, then fetch the report.
@@ -162,6 +163,16 @@ Upload rules:
 - Rejected uploads are deleted right away. Audio is also deleted after transcription (on by default, set
   `DELETE_AUDIO_AFTER_TRANSCRIPTION=false` to keep it) and when processing fails. AssemblyAI's hosted copy
   (transcript and uploaded audio) is deleted once our transcript is saved (`DELETE_PROVIDER_TRANSCRIPTS`).
+
+### Interview call (practice only, off unless `INTERVIEW_CALL=true`)
+
+When the switch is off, both routes answer `NOT_FOUND`, before any upload is saved. Nothing here is
+stored or graded. See [interview-call.md](interview-call.md).
+
+| Method | Path | Request | Response | Errors |
+|---|---|---|---|---|
+| POST | `/answers/:id/follow-up` 🔒 | — | `FollowUpQuestionResponse` `{ question }`: one short spoken follow-up about the student's own graded answer | `NOT_FOUND`, `FORBIDDEN`, `CONSENT_REQUIRED`, `REPORT_NOT_READY`, `RATE_LIMITED`, `INTERNAL_ERROR` |
+| POST | `/answers/:id/follow-up/reply` 🔒 | `multipart/form-data`: `audio` and `followUp` (the question that was asked) | `FollowUpReplyResponse` `{ transcript, reaction }`. The audio and AssemblyAI's copy are deleted straight away. | same as above, plus the upload errors |
 
 ### Evaluator screen (CT-19: blinded human grading)
 

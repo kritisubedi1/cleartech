@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { api } from '../lib/api.ts';
 import { useAuth } from '../lib/auth-context.ts';
@@ -15,7 +15,7 @@ import {
   ShieldIcon,
   UsersIcon,
 } from './icons.tsx';
-import { Button } from './ui/index.ts';
+import { Button, Loading } from './ui/index.ts';
 
 /** Full footer for visitors who aren't logged in (landing and login pages). */
 function PublicFooter() {
@@ -84,6 +84,7 @@ function AppFooter({ evaluator, admin }: { evaluator: boolean; admin: boolean })
           ) : (
             <>
               <Link to="/">New interview</Link>
+              <Link to="/progress">My progress</Link>
               <Link to="/setup">Test your microphone</Link>
             </>
           )}
@@ -144,7 +145,9 @@ export function Layout() {
           Skip to content
         </a>
         <main id="main" className="content" tabIndex={-1}>
-          <Outlet />
+          <Suspense fallback={<Loading />}>
+            <Outlet />
+          </Suspense>
         </main>
         <PublicFooter />
       </div>
@@ -211,6 +214,10 @@ export function Layout() {
                   <MicIcon />
                   New interview
                 </NavLink>
+                <NavLink to="/progress" className={linkClass}>
+                  <ChartIcon />
+                  My progress
+                </NavLink>
               </nav>
               <nav className="side-group" aria-label="Learn">
                 <span className="side-label">Learn</span>
@@ -249,7 +256,9 @@ export function Layout() {
       </aside>
       <div className="app-main">
         <main id="main" className="content" tabIndex={-1}>
-          <Outlet />
+          <Suspense fallback={<Loading />}>
+            <Outlet />
+          </Suspense>
         </main>
         <AppFooter evaluator={evaluator} admin={admin} />
       </div>

@@ -4,6 +4,8 @@ import { defineConfig, devices } from '@playwright/test';
 // (e2e/mock-api.ts), so these tests need no database, no API keys and no network.
 // The real API has its own end-to-end tests in apps/api/test.
 const PORT = 4173;
+// a second copy with the practice interview call switched on, for e2e/call.spec.ts
+const CALL_PORT = 4174;
 
 export default defineConfig({
   testDir: './e2e',
@@ -25,15 +27,34 @@ export default defineConfig({
     },
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'phone', use: { ...devices['Pixel 7'] } },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, testIgnore: 'call.spec.ts' },
+    { name: 'phone', use: { ...devices['Pixel 7'] }, testIgnore: 'call.spec.ts' },
+    {
+      name: 'call-desktop',
+      use: { ...devices['Desktop Chrome'], baseURL: `http://localhost:${CALL_PORT}` },
+      testMatch: 'call.spec.ts',
+    },
+    {
+      name: 'call-phone',
+      use: { ...devices['Pixel 7'], baseURL: `http://localhost:${CALL_PORT}` },
+      testMatch: 'call.spec.ts',
+    },
   ],
-  webServer: {
-    // same-origin /api, like `npm run dev:web:share`, so the mock needs no CORS handling
-    command: `npx vite --port ${PORT} --strictPort`,
-    env: { VITE_API_URL: '/api' },
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
-  },
+  webServer: [
+    {
+      // same-origin /api, like `npm run dev:web:share`, so the mock needs no CORS handling
+      command: `npx vite --port ${PORT} --strictPort`,
+      env: { VITE_API_URL: '/api' },
+      url: `http://localhost:${PORT}`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+    {
+      command: `npx vite --port ${CALL_PORT} --strictPort`,
+      env: { VITE_API_URL: '/api', VITE_INTERVIEW_CALL: 'on' },
+      url: `http://localhost:${CALL_PORT}`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+  ],
 });
