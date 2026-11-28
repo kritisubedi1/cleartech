@@ -7,3 +7,4 @@ export { Loading } from './Loading.tsx';
 export { Page } from './Page.tsx';
 export { usePageTitle } from './usePageTitle.ts';
 export { EmptyState, ErrorState } from './States.tsx';
+export { Skeleton } from './Skeleton.tsx';

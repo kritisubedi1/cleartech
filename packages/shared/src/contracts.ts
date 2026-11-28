@@ -119,6 +119,8 @@ export const DeliveryReportSchema = z.object({
   speakingTimeSec: z.number(),
   observations: z.array(z.string()),
   rulesVersion: z.string(),
+  /** the pace range the delivery rules call typical, so the report can draw it */
+  typicalPace: z.object({ min: z.number(), max: z.number() }),
 });
 export type DeliveryReport = z.infer<typeof DeliveryReportSchema>;
 
@@ -346,3 +348,68 @@ export const ConsoleQuestionSchema = z.object({
   answers: z.number().int(),
 });
 export type ConsoleQuestion = z.infer<typeof ConsoleQuestionSchema>;
+
+// ---- Interview call (practice only, off during the pilot) ----
+// The follow-up questions and replies are never stored or graded.
+
+// How the interviewer talks in the follow-ups. Only changes the wording, never a grade.
+export const INTERVIEWER_STYLES = ['friendly', 'neutral', 'tough'] as const;
+export const InterviewerStyleSchema = z.enum(INTERVIEWER_STYLES);
+export type InterviewerStyle = z.infer<typeof InterviewerStyleSchema>;
+
+// POST /answers/:id/follow-up  (JSON body, optional: { style })
+// an empty body (or none at all) means the friendly style
+export const FollowUpRequestSchema = z
+  .object({ style: InterviewerStyleSchema.default('friendly') })
+  .default({ style: 'friendly' });
+export type FollowUpRequest = z.infer<typeof FollowUpRequestSchema>;
+
+export const FollowUpQuestionResponseSchema = z.object({
+  question: z.string().min(1),
+});
+export type FollowUpQuestionResponse = z.infer<typeof FollowUpQuestionResponseSchema>;
+
+// POST /answers/:id/follow-up/reply (multipart: "audio", "followUp" (the question that was asked), "style")
+export const FollowUpReplyRequestSchema = z.object({
+  followUp: z.string().trim().min(1).max(400),
+  style: InterviewerStyleSchema.default('friendly'),
+});
+export type FollowUpReplyRequest = z.infer<typeof FollowUpReplyRequestSchema>;
+
+export const FollowUpReplyResponseSchema = z.object({
+  transcript: z.string(),
+  reaction: z.string().min(1),
+});
+export type FollowUpReplyResponse = z.infer<typeof FollowUpReplyResponseSchema>;
+
+// ---- My progress (a student's own finished answers over time) ----
+// GET /me/progress. Technical scores and pace are kept as separate fields, like in the report.
+export const ProgressAnswerSchema = z.object({
+  answerId: z.string(),
+  questionTitle: z.string(),
+  track: z.enum(TRACKS),
+  answeredAt: z.string(),
+  score: z.number(),
+  maxScore: z.number(),
+  /** score as a % of the question's maximum, so 4- and 10-point questions compare */
+  percent: z.number(),
+  wordsPerMinute: z.number().nullable(),
+});
+export type ProgressAnswer = z.infer<typeof ProgressAnswerSchema>;
+
+export const ProgressResponseSchema = z.object({
+  /** finished answers only, oldest first */
+  answers: z.array(ProgressAnswerSchema),
+  byTrack: z.array(
+    z.object({
+      track: z.enum(TRACKS),
+      answers: z.number().int(),
+      averagePercent: z.number(),
+    }),
+  ),
+  averagePercent: z.number().nullable(),
+  sessions: z.number().int(),
+  /** the delivery rules' typical pace range, for the pace chart */
+  typicalPace: z.object({ min: z.number(), max: z.number() }),
+});
+export type ProgressResponse = z.infer<typeof ProgressResponseSchema>;

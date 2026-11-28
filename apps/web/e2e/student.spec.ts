@@ -68,9 +68,21 @@ test.describe('student', () => {
     await page.getByRole('link', { name: 'View report, question 1' }).click({ timeout: 15_000 });
     await expect(page.getByRole('heading', { name: 'Technical correctness' })).toBeVisible();
 
+    // a summary of the technical part at the top: two points covered, one to work on
+    const glance = page.locator('.glance');
+    await expect(glance.getByRole('heading', { name: 'What you covered' })).toBeVisible();
+    await expect(glance.locator('li')).toHaveCount(3);
+    await expect(glance.getByRole('heading', { name: 'To work on' })).toBeVisible();
+    await glance.getByRole('button', { name: 'Says when to choose each one' }).click();
+    await expect(page.locator('#crit-when')).toBeFocused();
+
     // the two results stay separate: delivery is labelled as not scored
     await expect(page.getByRole('heading', { name: 'Delivery observations' })).toBeVisible();
     await expect(page.getByText('Not scored')).toBeVisible();
+    // the pace gauge agrees with the delivery rules' typical range
+    await expect(page.locator('.pace')).toContainText('132 wpm');
+    await expect(page.locator('.pace')).toContainText('within the typical range');
+    await expect(page.locator('.pace')).toContainText('110–170');
 
     // full marks get no tip; a partly met 2-point criterion gets one, with the right wording
     await expect(page.locator('.crit-tip')).toHaveCount(1);
@@ -81,6 +93,48 @@ test.describe('student', () => {
     const model = page.getByText('See a model answer');
     await model.click();
     await expect(page.getByText('Breadth-first search explores level by level')).toBeVisible();
+  });
+
+  test('my progress shows scores over time, by topic, and links to each report', async ({
+    page,
+  }) => {
+    await new MockApi({ loggedIn: true, consented: true }).install(page);
+    await page.goto('/');
+    await page.getByRole('link', { name: 'My progress' }).first().click();
+    await expect(page.getByRole('heading', { name: 'My progress' })).toBeVisible();
+    await expect(page.locator('.progress-stats')).toContainText('56%');
+    await expect(page.locator('.progress-stats')).toContainText('+38 pts');
+    await expect(page.getByRole('img', { name: /from 38% to 75%/ })).toBeVisible();
+    // pace is a separate chart, never mixed into the technical one
+    await expect(page.getByRole('heading', { name: 'Speaking pace over time' })).toBeVisible();
+    await expect(page.getByText('typical range, 110–170 words per minute')).toBeVisible();
+    // newest first in the table, and each row opens its report
+    await expect(page.locator('.progress-table tbody tr').first()).toContainText(
+      'Stacks and queues',
+    );
+    await page.getByRole('link', { name: 'View report, Stacks and queues' }).click();
+    await expect(page.getByRole('heading', { name: 'Technical correctness' })).toBeVisible();
+  });
+
+  test('a slow report shows a page-shaped placeholder, then the report', async ({ page }) => {
+    await new MockApi({ loggedIn: true, consented: true }).install(page);
+    // hold the report back for a moment, then let the mock answer it
+    await page.route('**/api/answers/ans-1/report', async (route) => {
+      await new Promise((r) => setTimeout(r, 1000));
+      await route.fallback();
+    });
+    await page.goto('/report/ans-1');
+    await expect(page.getByRole('status', { name: 'Loading report...' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Technical correctness' })).toBeVisible();
+    await expect(page.getByRole('status', { name: 'Loading report...' })).toHaveCount(0);
+    await expect(page.getByLabel('Score 2.5 out of 4')).toBeVisible();
+  });
+
+  test('my progress invites a first answer when there is nothing yet', async ({ page }) => {
+    await new MockApi({ loggedIn: true, consented: true, noProgress: true }).install(page);
+    await page.goto('/progress');
+    await expect(page.getByRole('heading', { name: 'Nothing here yet' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Start an interview' })).toBeVisible();
   });
 
   test('a student is sent away from the grading screen', async ({ page }) => {

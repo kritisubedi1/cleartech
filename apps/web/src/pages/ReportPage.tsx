@@ -8,12 +8,14 @@ import {
   Card,
   ErrorState,
   LinkButton,
-  Loading,
   Page,
+  Skeleton,
 } from '../components/ui/index.ts';
 import { ScoreMark } from '../components/ScoreMark.tsx';
 import { MarginMark } from '../components/MarginMark.tsx';
 import { splitByEvidence } from '../lib/evidence.ts';
+import { ContentGlance } from '../components/ContentGlance.tsx';
+import { PaceGauge } from '../components/PaceGauge.tsx';
 
 /**
  * The two sections look different on purpose (proposal section 3), so nobody reads the
@@ -38,6 +40,12 @@ export function ReportPage() {
   );
   const quoted = new Set(parts.filter((p) => p.key).map((p) => p.key));
 
+  function jumpTo(key: string) {
+    const el = document.getElementById(`crit-${key}`);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el?.focus({ preventScroll: true });
+  }
+
   function showInTranscript(key: string) {
     setLit(key);
     const el = document.getElementById(`said-${key}`);
@@ -60,7 +68,7 @@ export function ReportPage() {
         action={<LinkButton to="/">Go to home page</LinkButton>}
       />
     );
-  if (!r) return <Loading text="Loading report..." />;
+  if (!r) return <Skeleton shape="report" label="Loading report..." />;
 
   return (
     <Page
@@ -81,6 +89,7 @@ export function ReportPage() {
           Graded only against this question's rubric (v{r.content.rubricVersion}). Pace, pauses and
           filler words are not part of this score.
         </p>
+        <ContentGlance criteria={r.content.criteria} onJump={jumpTo} />
         <ul className="criteria marked">
           {r.content.criteria.map((c) => {
             // colour alone isn't enough for colour-blind readers, so say it in words too
@@ -91,7 +100,7 @@ export function ReportPage() {
                   ? { cls: 'partial', label: 'Partly met' }
                   : { cls: 'none', label: 'Not met' };
             return (
-              <li key={c.key} className={result.cls}>
+              <li key={c.key} id={`crit-${c.key}`} tabIndex={-1} className={result.cls}>
                 <MarginMark result={result.cls as 'full' | 'partial' | 'none'} />
                 <div className="crit-head">
                   <strong>{c.description}</strong>
@@ -149,11 +158,12 @@ export function ReportPage() {
           <h2 id="delivery-h">Delivery observations</h2>
           <Badge>Not scored</Badge>
         </div>
+        <PaceGauge
+          wpm={r.delivery.wordsPerMinute}
+          min={r.delivery.typicalPace.min}
+          max={r.delivery.typicalPace.max}
+        />
         <dl className="metrics">
-          <div>
-            <dt>Pace</dt>
-            <dd>{r.delivery.wordsPerMinute} wpm</dd>
-          </div>
           <div>
             <dt>Filler words</dt>
             <dd>{r.delivery.fillerCount}</dd>

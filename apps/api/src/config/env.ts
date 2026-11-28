@@ -56,6 +56,8 @@ export const EnvSchema = z
     ANTHROPIC_API_KEY: z.string().optional(),
     ANTHROPIC_MODEL: z.string().default('claude-sonnet-5-5'),
     GRADER_PROMPT_VERSION: z.string().default('v2'),
+    // practice "interview call" with AI follow-up questions. Off during the pilot.
+    INTERVIEW_CALL: bool,
     // Login (CT-06)
     AUTH_SECRET: z.string().optional(),
     AUTH_SESSION_HOURS: z.coerce.number().positive().default(8),

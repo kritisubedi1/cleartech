@@ -52,6 +52,9 @@ export function QuestionRecorder({
   saved,
   onDone,
   onUnsavedChange,
+  onSubmitted,
+  onComplete,
+  inCall = false,
 }: {
   sessionId: string;
   q: QuestionSummary;
@@ -61,6 +64,11 @@ export function QuestionRecorder({
   saved?: SavedAnswer;
   onDone?: (questionId: string) => void;
   onUnsavedChange?: (questionId: string, unsaved: boolean) => void;
+  /** the interview call uses these to know when to talk */
+  onSubmitted?: (answerId: string) => void;
+  onComplete?: (answerId: string) => void;
+  /** inside the interview call: the call has its own camera and moves on by itself */
+  inCall?: boolean;
 }) {
   const rec = useRecorder(q.timeLimitSec);
   const [answerId, setAnswerId] = useState<string | null>(saved?.answerId ?? null);
@@ -84,6 +92,10 @@ export function QuestionRecorder({
   useEffect(() => {
     if (status === 'COMPLETE') onDone?.(q.id);
   }, [status, onDone, q.id]);
+
+  useEffect(() => {
+    if (status === 'COMPLETE' && answerId) onComplete?.(answerId);
+  }, [status, answerId, onComplete]);
 
   useEffect(() => {
     if (!answerId || status === 'COMPLETE') return;
@@ -119,6 +131,7 @@ export function QuestionRecorder({
       setAnswerId(r.answerId);
       setStatus(r.status);
       rec.reset();
+      onSubmitted?.(r.answerId);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -179,7 +192,7 @@ export function QuestionRecorder({
       <h2 id={`q-${q.id}`}>{q.title}</h2>
       <p className="prompt">{q.prompt}</p>
 
-      {CAMERA_MIRROR && !answerId && (
+      {CAMERA_MIRROR && !inCall && !answerId && (
         <CameraMirror recording={recording} label={`question ${index + 1}`} />
       )}
 
@@ -257,7 +270,9 @@ export function QuestionRecorder({
         <>
           <ProcessingSteps current={stageIndex(phase)} />
           <p className="muted small">
-            This usually takes under a minute. You can start the next question while you wait.
+            {inCall
+              ? 'This usually takes under a minute. The interviewer will carry on when it is done.'
+              : 'This usually takes under a minute. You can start the next question while you wait.'}
           </p>
         </>
       )}
@@ -298,7 +313,7 @@ export function QuestionRecorder({
           </div>
         </>
       )}
-      {status === 'COMPLETE' && answerId && (
+      {status === 'COMPLETE' && answerId && !inCall && (
         <LinkButton
           variant="primary"
           to={`/report/${answerId}`}

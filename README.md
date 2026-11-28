@@ -32,8 +32,10 @@ for transcription and then deleted. From the transcript, two things happen separ
 - Claude grades the answer against the question's rubric (filler words are taken out first)
 - our own code works out pace, fillers and pauses from the word timings
 
-The report shows the score for each rubric point with a quote from what they said, a tip for each
-point they missed, a model answer, and the delivery feedback. They can save it as a PDF.
+The report starts with a short summary of what they covered and what to work on, then shows the
+score for each rubric point with a quote from what they said, a tip for each point they missed, a
+model answer, and the delivery feedback with a pace gauge. They can save it as a PDF. The "My
+progress" page shows their scores over time, by topic, with pace in a separate chart.
 
 There are two other kinds of users. Graders get a queue of answers to score by hand and never see
 the AI scores. The research admin (Kriti) can see the overview, participants, question bank,
@@ -140,6 +142,16 @@ If you start the web app with `VITE_CAMERA_MIRROR=on npm run dev:web`, students 
 camera while they answer so they can practise looking at the interviewer. The video stays in the
 browser. They can download it if they want, but it's never uploaded or saved by us. We left it off
 for the pilot.
+
+## Interview call (off by default)
+
+A practice mode that feels like a video interview. Alex, an AI interviewer, reads each question
+out loud, the student answers as usual, and then Alex asks one short follow-up about something
+they missed and reacts to the reply. The main answers are graded exactly the same way. The
+follow-ups are only for practice and are never saved or scored.
+
+Turn it on with `INTERVIEW_CALL=true` in `.env` (API) and `VITE_INTERVIEW_CALL=on npm run dev:web`
+(web). We kept it off for the pilot. Details are in [docs/interview-call.md](docs/interview-call.md).
 
 ## Privacy
 

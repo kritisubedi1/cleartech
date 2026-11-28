@@ -28,6 +28,7 @@ import {
   MAX_AUDIO_BYTES,
   removeFile,
 } from './audio-check.js';
+import { DELIVERY_THRESHOLDS } from '../delivery/delivery-metrics.js';
 import { ConsentGuard } from '../participants/consent.guard.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { lockSession } from '../common/lock-session.js';
@@ -230,6 +231,7 @@ export class AnswersController {
         speakingTimeSec: Math.round(dm.speakingTimeMs / 100) / 10,
         observations: dm.observations,
         rulesVersion: dm.rulesVersion,
+        typicalPace: { min: DELIVERY_THRESHOLDS.slowWpm, max: DELIVERY_THRESHOLDS.fastWpm },
       },
     };
   }

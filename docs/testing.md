@@ -71,18 +71,25 @@ These open the real web app in Chromium and click through it with a fake microph
 mocked in `e2e/mock-api.ts`, but every mocked response is checked against the shared zod schemas.
 So if the API and the web app stop agreeing on what a response looks like, the tests fail.
 
-There are 13 tests and each one runs twice, once on a laptop-size screen and once on a phone
-(Pixel 7), so 26 runs:
+There are 22 tests and each one runs twice, once on a laptop-size screen and once on a phone
+(Pixel 7), so 44 runs. They run with "reduce motion" on, because test machines have no graphics
+card and the 3D robot froze the login page in CI:
 
 - `student.spec.ts`: welcome page, logging in with a wrong code and then the right one, consent
-  first, the mic check, recording and submitting, and the report (tips only for missed points, the
-  model answer, delivery shown separately). Also that students can't open the grader pages.
+  first, the mic check, recording and submitting, and the report (the summary of what you covered
+  and what to work on, tips only for missed points, the model answer, delivery shown separately
+  with a pace gauge, and a page-shaped placeholder while a slow report loads). My progress: the stats, the score trend, the separate pace chart, the table
+  linking to each report, and the empty state. Also that students can't open the grader pages.
 - `grader.spec.ts`: blind grading. You can't save until every criterion has a score, then it moves
   on to the next answer. The grader pages never ask for AI scores, results or admin data, and
   graders can't open Results.
 - `admin.spec.ts`: overview, participants, question bank, results and the three CSV downloads
 - `layout.spec.ts`: nothing scrolls sideways on a phone, Log out is always visible, and logging out
   takes you to the login page
+- `call.spec.ts`: the interview call (see [interview-call.md](interview-call.md)). It runs against
+  a second copy of the app with `VITE_INTERVIEW_CALL=on`: the whole call with a follow-up and a
+  skipped one, choosing the interviewer and style, follow-ups switched off, the call controls,
+  the API having follow-ups switched off, and the phone layout
 
 The browser tests caught a real bug. Logging out was sending people to the Welcome page instead of
 Login, because two state updates were racing each other. We fixed it in `apps/web/src/lib/auth.tsx`

@@ -18,6 +18,7 @@ import { ProviderCleanupService } from './provider-cleanup.service.js';
         env().USE_FAKE_TRANSCRIPTION ? new FakeTranscriptionProvider() : new AssemblyAiProvider(),
     },
   ],
-  exports: [TranscriptionService, AudioRetentionService],
+  // the provider is also used by the interview call, which transcribes follow-up replies without saving them
+  exports: [TranscriptionService, AudioRetentionService, TRANSCRIPTION_PROVIDER],
 })
 export class TranscriptionModule {}
