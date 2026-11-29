@@ -6,15 +6,18 @@ import { clipFor } from '../lib/interviewer-clips.ts';
 import { INTERVIEWERS, STYLE_LABELS, type Interviewer } from '../lib/interviewers.ts';
 import { speak, warmUpVoices } from '../lib/speech.ts';
 import { useRecorder } from '../lib/useRecorder.ts';
+import { useCamera, useSelfRecording } from '../lib/useSelfVideo.ts';
 import {
   CameraIcon,
   CaptionsIcon,
   ClockIcon,
+  DownloadIcon,
   PhoneEndIcon,
+  RecordIcon,
   SkipIcon,
   SpeakerIcon,
 } from './icons.tsx';
-import { MarkerBot } from './MarkerBot.tsx';
+import { InterviewerFace } from './InterviewerFace.tsx';
 import { MicHelp } from './MicHelp.tsx';
 import { QuestionRecorder, type SavedAnswer } from './QuestionRecorder.tsx';
 import { Alert, Button, Card, Checkbox, LinkButton } from './ui/index.ts';
@@ -34,6 +37,14 @@ const LINES = {
   outro:
     "That's the end of the interview. Thanks for your time, and nice work today. Your results are ready.",
 };
+
+// how the student wants to practise: voice only, on camera, or on camera and recorded for them
+type PracticeMode = 'voice' | 'video' | 'record';
+const PRACTICE_MODES: { id: PracticeMode; label: string; hint: string }[] = [
+  { id: 'voice', label: 'Voice only', hint: 'No camera' },
+  { id: 'video', label: 'Camera on', hint: 'Only you see yourself' },
+  { id: 'record', label: 'Camera and recording', hint: 'Download your video at the end' },
+];
 
 type Phase =
   | { kind: 'lobby' }
@@ -58,11 +69,14 @@ export function InterviewCall({
   session,
   saved,
   onUnsavedChange,
+  onPlain,
 }: {
   sessionId: string;
   session: SessionResponse;
   saved: Map<string, SavedAnswer>;
   onUnsavedChange: (questionId: string, unsaved: boolean) => void;
+  /** the student would rather answer with the plain recorder, without an interviewer */
+  onPlain?: () => void;
 }) {
   const questions = session.questions;
   // after a refresh, carry on from the first question that isn't finished yet
@@ -77,6 +91,12 @@ export function InterviewCall({
   const [style, setStyle] = useState<InterviewerStyle>('friendly');
   const [askFollowUps, setAskFollowUps] = useState(true);
   const [cameraOn, setCameraOn] = useState(false);
+  const [recordMe, setRecordMe] = useState(false);
+  const camera = useCamera(cameraOn);
+  const selfRec = useSelfRecording(camera.stream);
+  const stopSelfRec = selfRec.stop;
+  // the student asked to leave while a video of them was recording or waiting to be downloaded
+  const [leaving, setLeaving] = useState(false);
   const [captions, setCaptions] = useState(true);
   const [muted, setMuted] = useState(false);
 
@@ -134,6 +154,7 @@ export function InterviewCall({
       if (i >= questions.length) {
         setPhase({ kind: 'outro' });
         say(LINES.outro, clipFor('outro'), () => setPhase({ kind: 'done' }));
+        stopSelfRec();
         return;
       }
       const q = questions[i];
@@ -142,10 +163,25 @@ export function InterviewCall({
         if (phaseRef.current.kind === 'ask') setPhase({ kind: 'answer', i });
       });
     },
-    [questions, say, setPhase],
+    [questions, say, setPhase, stopSelfRec],
   );
 
+  // "record myself" was ticked in the lobby: start as soon as the camera is ready
+  const wantsRecording = useRef(false);
+  const startSelfRec = selfRec.start;
+  useEffect(() => {
+    if (wantsRecording.current && camera.stream) {
+      wantsRecording.current = false;
+      void startSelfRec();
+    }
+  }, [camera.stream, startSelfRec]);
+
   function join() {
+    if (cameraOn && recordMe) {
+      // the camera is usually on already from the lobby; if not, start once it is
+      if (camera.stream) void startSelfRec();
+      else wantsRecording.current = true;
+    }
     setStartedAt(Date.now());
     setNow(Date.now());
     setPhase({ kind: 'intro' });
@@ -207,6 +243,12 @@ export function InterviewCall({
         <span className={inCall ? 'call-live is-on' : 'call-live'} aria-hidden="true" />
         <strong>Interview with {who.name}</strong>
         <span className="call-tag">AI interviewer</span>
+        {selfRec.recording && (
+          <span className="call-rec">
+            <span className="rec-dot" aria-hidden="true" />
+            Recording you, on this device only
+          </span>
+        )}
         {startedAt && (
           <span className="call-timer" role="timer" aria-label={`Call time ${mmss(elapsed)}`}>
             <ClockIcon />
@@ -225,7 +267,14 @@ export function InterviewCall({
           askFollowUps={askFollowUps}
           setAskFollowUps={setAskFollowUps}
           cameraOn={cameraOn}
-          setCameraOn={setCameraOn}
+          recordMe={recordMe}
+          setPractice={(m) => {
+            setCameraOn(m !== 'voice');
+            setRecordMe(m === 'record');
+          }}
+          onPlain={onPlain}
+          cameraStream={camera.stream}
+          cameraProblem={camera.problem}
           onJoin={join}
         />
       ) : (
@@ -238,7 +287,12 @@ export function InterviewCall({
               captions={captions}
               onDone={lineDone}
             />
-            <SelfTile on={cameraOn} />
+            <SelfTile
+              on={cameraOn}
+              stream={camera.stream}
+              problem={camera.problem}
+              recording={selfRec.recording}
+            />
           </div>
 
           <div className="call-dock" role="toolbar" aria-label="Call controls">
@@ -252,7 +306,22 @@ export function InterviewCall({
             <DockButton label="Captions" pressed={captions} onClick={() => setCaptions((c) => !c)}>
               <CaptionsIcon />
             </DockButton>
-            {phase.kind !== 'done' ? (
+            {phase.kind !== 'done' && (selfRec.recording || selfRec.video) ? (
+              // leaving would lose the student's video, so offer the download first
+              <Button
+                className="dock-end"
+                variant="danger"
+                aria-label="End call"
+                onClick={() => {
+                  interrupt();
+                  selfRec.stop();
+                  setLeaving(true);
+                }}
+              >
+                <PhoneEndIcon />
+                <span>End call</span>
+              </Button>
+            ) : phase.kind !== 'done' ? (
               <LinkButton
                 className="dock-end"
                 variant="danger"
@@ -272,12 +341,43 @@ export function InterviewCall({
             >
               <CameraIcon off={!cameraOn} />
             </DockButton>
+            {cameraOn && camera.stream && (
+              <DockButton
+                label={selfRec.recording ? 'Stop recording me' : 'Record me'}
+                pressed={selfRec.recording}
+                onClick={() => (selfRec.recording ? selfRec.stop() : void selfRec.start())}
+              >
+                <RecordIcon on={selfRec.recording} />
+              </DockButton>
+            )}
             <DockButton label="Skip" disabled={!line} onClick={lineDone}>
               <SkipIcon />
             </DockButton>
           </div>
 
           <div className="call-panel">
+            {selfRec.problem && <Alert tone="warning">{selfRec.problem}</Alert>}
+            {selfRec.url && !selfRec.recording && (
+              <Card className="call-download">
+                <div>
+                  <h2>Your video is ready</h2>
+                  <p className="muted">
+                    It is only on this device. ClearTech never uploads or keeps it, so download it
+                    now if you want to watch yourself back.
+                  </p>
+                </div>
+                <div className="call-download-actions">
+                  <a className="btn btn-primary" href={selfRec.url} download={selfRec.fileName}>
+                    <DownloadIcon />
+                    Download my video
+                  </a>
+                  {leaving && (
+                    <LinkButton to={`/session/${sessionId}/summary`}>Leave the call</LinkButton>
+                  )}
+                </div>
+              </Card>
+            )}
+            {leaving && !selfRec.url && <p className="muted">Finishing your video...</p>}
             {current !== null && current < questions.length && phase.kind !== 'answer' && (
               <p className="call-progress">
                 Question {current + 1} of {questions.length}
@@ -352,7 +452,7 @@ export function InterviewCall({
             )}
 
             {phase.kind === 'done' && (
-              <Card className="call-lobby">
+              <Card className="call-done">
                 <h2>Interview finished</h2>
                 <p>See your scores for every answer, with tips and a model answer for each one.</p>
                 <LinkButton variant="primary" to={`/session/${sessionId}/summary`}>
@@ -367,7 +467,7 @@ export function InterviewCall({
   );
 }
 
-/** Before the call: who interviews you, how strict they are, and camera and follow-ups. */
+/** Before the call, like the "ready to join?" screen of a video call. */
 function Lobby({
   left,
   who,
@@ -377,7 +477,11 @@ function Lobby({
   askFollowUps,
   setAskFollowUps,
   cameraOn,
-  setCameraOn,
+  recordMe,
+  setPractice,
+  onPlain,
+  cameraStream,
+  cameraProblem,
   onJoin,
 }: {
   left: number;
@@ -388,104 +492,144 @@ function Lobby({
   askFollowUps: boolean;
   setAskFollowUps: (v: boolean) => void;
   cameraOn: boolean;
-  setCameraOn: (v: boolean) => void;
+  recordMe: boolean;
+  setPractice: (m: PracticeMode) => void;
+  onPlain?: () => void;
+  cameraStream: MediaStream | null;
+  cameraProblem: string | null;
   onJoin: () => void;
 }) {
+  const practice: PracticeMode = !cameraOn ? 'voice' : recordMe ? 'record' : 'video';
   const stopSample = useRef<(() => void) | null>(null);
+  const [sampling, setSampling] = useState<string | null>(null);
   useEffect(() => () => stopSample.current?.(), []);
 
   function hear(i: Interviewer) {
     stopSample.current?.();
+    setSampling(i.id);
     stopSample.current = speak(LINES.sample(i.name), {
       muted: false,
       voices: i.voices,
-      onEnd: () => undefined,
+      onEnd: () => setSampling(null),
     });
   }
 
   return (
     <div className="call-lobby-wrap">
-      <Card className="call-lobby">
-        <h2>Set up your interview</h2>
-        <p>
-          {who.name}, an AI interviewer, will ask you {left} question{left === 1 ? '' : 's'} out
-          loud.
-          {askFollowUps ? ' After each answer, there is one short follow-up.' : ''}
-        </p>
-
-        <fieldset className="call-choice">
-          <legend>Interviewer</legend>
-          <div className="call-people">
-            {INTERVIEWERS.map((i) => (
-              <label key={i.id} className={i.id === who.id ? 'call-person is-on' : 'call-person'}>
-                <input
-                  type="radio"
-                  name="interviewer"
-                  value={i.id}
-                  checked={i.id === who.id}
-                  onChange={() => setWho(i)}
-                />
-                <span className="call-person-face" aria-hidden="true">
-                  {i.name[0]}
-                </span>
-                <span className="call-person-name">{i.name}</span>
-                <button
-                  type="button"
-                  className="call-hear"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    hear(i);
-                  }}
-                  aria-label={`Hear ${i.name}'s voice`}
-                >
-                  <SpeakerIcon />
-                </button>
-              </label>
-            ))}
+      <div className="call-lobby-grid">
+        <div className="call-preview">
+          <div className={sampling === who.id ? 'call-tile is-speaking' : 'call-tile'}>
+            <InterviewerFace look={who.look} speaking={sampling === who.id} />
+            <span className="call-plate">
+              <span>{`${who.name}, AI interviewer`}</span>
+            </span>
+            <button type="button" className="call-preview-hear" onClick={() => hear(who)}>
+              <SpeakerIcon />
+              {`Hear ${who.name}`}
+            </button>
           </div>
-        </fieldset>
-
-        <fieldset className="call-choice">
-          <legend>Style</legend>
-          <div className="call-styles">
-            {INTERVIEWER_STYLES.map((s) => (
-              <label key={s} className={s === style ? 'call-style is-on' : 'call-style'}>
-                <input
-                  type="radio"
-                  name="style"
-                  value={s}
-                  checked={s === style}
-                  onChange={() => setStyle(s)}
-                />
-                <strong>{STYLE_LABELS[s].label}</strong>
-                <span>{STYLE_LABELS[s].hint}</span>
-              </label>
-            ))}
+          <div className="call-tile call-self call-preview-self">
+            <SelfView stream={cameraOn ? cameraStream : null} />
+            {!cameraOn && <span className="call-self-hint">Camera off</span>}
           </div>
-        </fieldset>
-
-        <div className="call-toggles">
-          <Checkbox
-            label="Ask me a follow-up after each answer"
-            checked={askFollowUps}
-            onChange={(e) => setAskFollowUps(e.target.checked)}
-          />
-          <Checkbox
-            label="Show my camera (it is never recorded)"
-            checked={cameraOn}
-            onChange={(e) => setCameraOn(e.target.checked)}
-          />
+          {cameraProblem && cameraOn && <p className="muted small">{cameraProblem}</p>}
         </div>
 
-        <ul className="call-notes">
-          <li>Your main answers are scored the same way as always.</li>
-          <li>The follow-ups are only for practice. They are not saved or scored.</li>
-          <li>The interviewer is an AI, not a real person. The voice comes from your browser.</li>
-        </ul>
-        <Button variant="primary" onClick={onJoin}>
-          Join the interview
-        </Button>
-      </Card>
+        <div className="call-lobby">
+          <h2>Ready to join?</h2>
+          <p className="muted">
+            {who.name} will ask you {left} question{left === 1 ? '' : 's'} out loud.
+            {askFollowUps ? ' After each answer there is one short follow-up.' : ''}
+          </p>
+
+          <fieldset className="call-choice">
+            <legend>Interviewer</legend>
+            <div className="call-people">
+              {INTERVIEWERS.map((i) => (
+                <label key={i.id} className={i.id === who.id ? 'call-person is-on' : 'call-person'}>
+                  <input
+                    type="radio"
+                    name="interviewer"
+                    value={i.id}
+                    checked={i.id === who.id}
+                    onChange={() => setWho(i)}
+                  />
+                  <span className="call-person-face">
+                    <InterviewerFace look={i.look} scene={false} />
+                  </span>
+                  <span className="call-person-name">{i.name}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="call-choice">
+            <legend>How do you want to practise?</legend>
+            <div className="call-styles">
+              {PRACTICE_MODES.map((m) => (
+                <label key={m.id} className={m.id === practice ? 'call-style is-on' : 'call-style'}>
+                  <input
+                    type="radio"
+                    name="practice"
+                    value={m.id}
+                    checked={m.id === practice}
+                    disabled={m.id === 'record' && !!cameraProblem}
+                    onChange={() => setPractice(m.id)}
+                  />
+                  <strong>{m.label}</strong>
+                  <span>{m.hint}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="call-choice">
+            <legend>Style</legend>
+            <div className="call-styles">
+              {INTERVIEWER_STYLES.map((s) => (
+                <label key={s} className={s === style ? 'call-style is-on' : 'call-style'}>
+                  <input
+                    type="radio"
+                    name="style"
+                    value={s}
+                    checked={s === style}
+                    onChange={() => setStyle(s)}
+                  />
+                  <strong>{STYLE_LABELS[s].label}</strong>
+                  <span>{STYLE_LABELS[s].hint}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="call-toggles">
+            <Checkbox
+              label="Ask me a follow-up after each answer"
+              checked={askFollowUps}
+              onChange={(e) => setAskFollowUps(e.target.checked)}
+            />
+          </div>
+
+          <ul className="call-notes">
+            <li>Your main answers are scored the same way as always.</li>
+            <li>The follow-ups are only for practice. They are not saved or scored.</li>
+            <li>
+              Your camera and any video of you stay on this device. ClearTech never uploads them.
+            </li>
+            <li>The interviewer is an AI, not a real person. The voice comes from your browser.</li>
+          </ul>
+          <div className="call-join-row">
+            <Button variant="primary" className="call-join" onClick={onJoin}>
+              Join the interview
+            </Button>
+            {onPlain && (
+              <button type="button" className="link-button" onClick={onPlain}>
+                Just record my answers, no interviewer
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -517,7 +661,18 @@ function DockButton({
   );
 }
 
-/** The interviewer: a recorded video if we have one for this line, otherwise the robot. */
+/** Three little bars that move while someone is talking, like the speaker icon in a video call. */
+function TalkingBars() {
+  return (
+    <span className="call-bars" aria-hidden="true">
+      <span />
+      <span />
+      <span />
+    </span>
+  );
+}
+
+/** The interviewer: a recorded video if we have one for this line, otherwise the drawn person. */
 function InterviewerTile({
   who,
   line,
@@ -545,6 +700,8 @@ function InterviewerTile({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [line?.key, clip]);
 
+  const speaking = !!line && !muted;
+
   return (
     <div className={line ? 'call-tile is-speaking' : 'call-tile'}>
       {line && clip ? (
@@ -560,57 +717,63 @@ function InterviewerTile({
           aria-hidden="true"
         />
       ) : (
-        <div className="call-avatar">
-          <span className="call-ring" aria-hidden="true" />
-          <MarkerBot />
-        </div>
+        <InterviewerFace look={who.look} speaking={speaking} />
       )}
-      <span className="call-name">{who.name} · AI interviewer</span>
       <p className={captions ? 'call-caption' : 'call-caption sr-only'} aria-live="polite">
         {line?.text ?? ''}
       </p>
+      <span className="call-plate">
+        {speaking ? <TalkingBars /> : muted ? <SpeakerIcon off /> : null}
+        <span>{`${who.name}, AI interviewer`}</span>
+      </span>
     </div>
   );
 }
 
-/** The student's own camera, like a video call. Never recorded or sent anywhere. */
-function SelfTile({ on }: { on: boolean }) {
-  const [problem, setProblem] = useState<string | null>(null);
+/** The live camera picture, mirrored like every video call. */
+function SelfView({ stream }: { stream: MediaStream | null }) {
   const video = useRef<HTMLVideoElement | null>(null);
-
   useEffect(() => {
-    if (!on) return;
-    let stream: MediaStream | null = null;
-    let cancelled = false;
-    navigator.mediaDevices
-      ?.getUserMedia({ video: { facingMode: 'user' }, audio: false })
-      .then((s) => {
-        if (cancelled) return s.getTracks().forEach((t) => t.stop());
-        stream = s;
-        setProblem(null);
-        if (video.current) video.current.srcObject = s;
-      })
-      .catch(() => setProblem("We couldn't open your camera. You can still answer without it."));
-    return () => {
-      cancelled = true;
-      stream?.getTracks().forEach((t) => t.stop());
-    };
-  }, [on]);
+    if (video.current) video.current.srcObject = stream;
+  }, [stream]);
+  if (!stream)
+    return (
+      <div className="call-self-off">
+        <span className="call-self-face" aria-hidden="true">
+          You
+        </span>
+      </div>
+    );
+  return <video ref={video} autoPlay muted playsInline aria-label="Your camera" />;
+}
 
+/** The student's own tile. The picture never leaves the browser. */
+function SelfTile({
+  on,
+  stream,
+  problem,
+  recording,
+}: {
+  on: boolean;
+  stream: MediaStream | null;
+  problem: string | null;
+  recording: boolean;
+}) {
   return (
     <div className="call-tile call-self">
-      {on && !problem ? (
-        <video ref={video} autoPlay muted playsInline aria-label="Your camera" />
+      <SelfView stream={on && !problem ? stream : null} />
+      {(!on || problem) && <span className="call-self-hint">{problem ?? 'Camera off'}</span>}
+      {recording ? (
+        <span className="call-rec-badge">
+          <span className="rec-dot" aria-hidden="true" />
+          REC, this device only
+        </span>
       ) : (
-        <div className="call-self-off">
-          <span className="call-self-face" aria-hidden="true">
-            You
-          </span>
-          <span>{problem ?? 'Camera off'}</span>
-        </div>
+        on && stream && <span className="call-private">Not recorded</span>
       )}
-      <span className="call-name">You</span>
-      {on && !problem && <span className="call-private">Not recorded</span>}
+      <span className="call-plate">
+        <span>You</span>
+      </span>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { Page } from '../components/ui/index.ts';
-import { CAMERA_MIRROR } from '../lib/features.ts';
+import { CAMERA_MIRROR, INTERVIEW_CALL } from '../lib/features.ts';
 
 export function YourDataPage() {
   return (
@@ -52,13 +52,13 @@ export function YourDataPage() {
             team, can tell which results are yours.
           </p>
         </section>
-        {CAMERA_MIRROR && (
+        {(CAMERA_MIRROR || INTERVIEW_CALL) && (
           <section className="ip-wide">
             <h2>Your camera (optional)</h2>
             <p>
-              If you turn on the camera mirror, the picture stays in your browser. ClearTech never
-              records or uploads it. A video of your answer is only saved if you choose to download
-              it yourself.
+              If you turn on your camera, the picture stays in your browser. ClearTech never records
+              or uploads it. A video of your answer is only saved if you choose to download it
+              yourself.
             </p>
           </section>
         )}
