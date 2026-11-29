@@ -34,7 +34,8 @@
     "grade:consistency": "tsx src/content-grading/grade-consistency.ts",
     "grader:add": "tsx prisma/add-grader.ts",
     "admin:add": "tsx prisma/add-admin.ts",
-    "transcribe:check": "tsx src/transcription/term-check-cli.ts"
+    "transcribe:check": "tsx src/transcription/term-check-cli.ts",
+    "grade:ct23": "tsx src/content-grading/grade-ct23.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.128.0",

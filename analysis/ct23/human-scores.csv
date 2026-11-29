@@ -1,0 +1,16 @@
+answer_id,criterion_key,max_points,grader_a,grader_b
+a1,tcp-reliable,2,2,2
+a1,udp-lightweight,1,0.5,1
+a1,examples,1,0.5,1
+a2,memory-model,2,2,2
+a2,cost,1,1,1
+a2,when-to-use,1,1,1
+a3,mutex,1,1,1
+a3,semaphore,2,1,1
+a3,use-cases,1,0.5,0.5
+a4,definition,1,1,1
+a4,four-conditions,3,2,2
+a4,prevention,2,1.5,2
+a5,definition,2,2,2
+a5,example,1,1,1
+a5,prevention,1,0.5,1

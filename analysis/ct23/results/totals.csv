@@ -1,0 +1,6 @@
+answer_id,question,max,grader_a,grader_b,ai
+a1,TCP vs UDP,4,3.0,4.0,3.0
+a2,Processes vs threads,4,4.0,4.0,4.0
+a3,Mutex vs semaphore,4,2.5,2.5,2.5
+a4,Deadlock,6,4.5,5.0,4.5
+a5,Race conditions,4,3.5,4.0,4.0

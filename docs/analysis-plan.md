@@ -68,4 +68,4 @@ For kappa and ICC we report a **95% confidence interval** by resampling answers 
 
 | Date | Change | Reason |
 |---|---|---|
-| | | |
+| 2026-11-29 | The pilot (CT-30) was not run. The analysis uses the five CT-23 practice answers instead: the two human grades from CT-23 plus the AI grader (prompt v2, locked rubrics, 5 runs per answer, median used). With 5 answers, ICC, kappa and confidence intervals are not meaningful, so we report exact match, within-0.5 match and mean differences only. No transcription or delivery data (the answers are text, not recordings). Results: `docs/ct33-results.md`. | No time left in the term to run pilot sessions and grade them. |

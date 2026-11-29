@@ -1,0 +1,16 @@
+answer_id,question,criterion_key,max_points,grader_a,grader_b,ai
+a1,TCP vs UDP,tcp-reliable,2,2.0,2.0,1.5
+a1,TCP vs UDP,udp-lightweight,1,0.5,1.0,1.0
+a1,TCP vs UDP,examples,1,0.5,1.0,0.5
+a2,Processes vs threads,memory-model,2,2.0,2.0,2.0
+a2,Processes vs threads,cost,1,1.0,1.0,1.0
+a2,Processes vs threads,when-to-use,1,1.0,1.0,1.0
+a3,Mutex vs semaphore,mutex,1,1.0,1.0,1.0
+a3,Mutex vs semaphore,semaphore,2,1.0,1.0,1.0
+a3,Mutex vs semaphore,use-cases,1,0.5,0.5,0.5
+a4,Deadlock,definition,1,1.0,1.0,1.0
+a4,Deadlock,four-conditions,3,2.0,2.0,2.0
+a4,Deadlock,prevention,2,1.5,2.0,1.5
+a5,Race conditions,definition,2,2.0,2.0,2.0
+a5,Race conditions,example,1,1.0,1.0,1.0
+a5,Race conditions,prevention,1,0.5,1.0,1.0

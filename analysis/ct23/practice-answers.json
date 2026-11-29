@@ -1,0 +1,35 @@
+{
+  "notes": "CT-23 practice answers (Systems track). Written with AI help to look like spoken answers; no participant data. Graded by Kriti Subedi (2026-11-11) and Swapnali Subhash Kudale (2026-11-16) on their own.",
+  "answers": [
+    {
+      "id": "a1",
+      "questionSlug": "systems-tcp-vs-udp",
+      "title": "TCP vs UDP",
+      "transcript": "So TCP is the reliable one. Um, when you send data with TCP it makes sure everything gets there and in the right order, and if a packet gets lost it sends it again. UDP doesn't do any of that, it just sends the packets and doesn't check, so it's faster, but it's also less secure because there's no checking. Um, for an example, UDP is used a lot for video calls or online games, because if you lose a frame it doesn't really matter, you just want it fast. And TCP is for, like, most other things on the internet."
+    },
+    {
+      "id": "a2",
+      "questionSlug": "systems-process-vs-thread",
+      "title": "Processes vs threads",
+      "transcript": "A process is basically a running program, and each process gets its own address space, so its own memory. A thread is like a smaller unit of execution inside a process. All the threads in the same process share that process's memory, like the heap and global variables, but each thread has its own stack and its own registers. Threads are lighter, so creating a thread or switching between threads is cheaper than doing it with processes. I'd pick threads when the tasks need to work on a lot of the same data, for example a web server where worker threads share a cache. Um, but if I need isolation, like one part crashing shouldn't bring down everything, I'd use separate processes."
+    },
+    {
+      "id": "a3",
+      "questionSlug": "systems-mutex-vs-semaphore",
+      "title": "Mutex vs semaphore",
+      "transcript": "Um, so a mutex and a semaphore are both used for, like, synchronization between threads. A mutex is a lock, so one thread locks it and the other threads have to wait. A semaphore is kind of the same idea, but it can let more than one thread in, um, depending on the number you give it. So they're pretty similar really. You would use a mutex when you have something shared, and a semaphore when you need, um, more threads to go in at the same time. I think semaphores are also a bit safer because they handle the counting for you."
+    },
+    {
+      "id": "a4",
+      "questionSlug": "systems-deadlock-conditions",
+      "title": "Deadlock",
+      "transcript": "A deadlock is when two threads are stuck waiting for each other forever. Like, thread A holds lock one and wants lock two, and thread B holds lock two and wants lock one, so neither of them can continue. For the conditions, um, the first one is mutual exclusion, so a resource can only be used by one thread at a time. Then there's hold and wait, where a thread is holding something and waiting for something else. And circular wait, where the threads are waiting in a cycle. And, um, I think the fourth one is a race condition, where the threads are racing for the same resource. To prevent it, you can make all the threads take the locks in the same order."
+    },
+    {
+      "id": "a5",
+      "questionSlug": "systems-race-condition",
+      "title": "Race conditions",
+      "transcript": "A race condition is when two threads use the same variable at the same time and you get the wrong result depending on which one goes first. For example, if two threads both do count plus plus on a shared counter, you might end up with a smaller number than you expected. Um, the reason is that count plus plus isn't really one step. To prevent it, you can mark the counter as volatile so every thread sees the newest value, or you can put a lock around the code that changes it."
+    }
+  ]
+}
