@@ -5,12 +5,17 @@ was off for the whole pilot, so every participant used the same app.
 
 ## What the student sees
 
-1. A short setup before the call. They pick an interviewer (Alex, Maya or Sam, each with a
-   different browser voice they can listen to first), a style (friendly, neutral or tough), and
-   whether they want follow-ups and their camera on.
-2. A call screen laid out like a video call: the interviewer on the left, their own camera on the
-   right (on a phone it floats in the corner), a call timer, and round controls under the tiles:
-   Mute, Captions, End call, Start camera and Skip.
+1. A "Ready to join?" screen before the call, with a preview of the interviewer and their own
+   camera. They pick an interviewer (Alex, Maya or Sam, each drawn differently and with a different
+   browser voice they can hear first), a style (friendly, neutral or tough), whether they want
+   follow-ups, and how they want to practise: voice only, camera on, or camera and recording.
+   They can also skip the interviewer and just record their answers with the plain recorder.
+2. A call screen laid out like a video call: the interviewer large on the left, their own camera on
+   the right (on a phone it floats in the corner), a call timer, and round controls under the
+   tiles: Mute, Captions, End call, Start camera, Record me and Skip. The interviewer is a drawn
+   person in a blurred office who blinks and moves their mouth while talking, with a glow and
+   moving bars on the name plate while they speak. All of it stops when the computer asks for
+   reduced motion.
 3. The interviewer says hello and reads the first question out loud. The question is also shown as text, and
    everything they say is shown as captions.
 4. The student records their answer with the normal recorder. It's uploaded, transcribed and graded
@@ -19,6 +24,12 @@ was off for the whole pilot, so every participant used the same app.
    touched on. The student can answer it or skip it.
 6. The interviewer reacts in a sentence or two, then moves on to the next question.
 7. At the end the interviewer says goodbye and the student opens their results as usual.
+
+**Recording yourself.** If the student picks "Camera and recording" (or presses Record me during the call), their camera and microphone are
+recorded in the browser so they can watch themselves back. A red REC badge shows while it runs.
+When they end the call, or the interview finishes, they get a "Download my video" button. The
+video is never uploaded or saved by ClearTech: if they don't download it, it's gone when they
+leave the page. The browser test checks that no request ever carries video.
 
 The interviewer is clearly labelled as an AI. The voice comes from the student's own browser, so it costs
 nothing and nothing is sent anywhere to make it. Students can mute the interviewer and read the captions.

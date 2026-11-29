@@ -77,7 +77,8 @@ test.describe('interview call', () => {
     await page.waitForTimeout(1200);
     await page.getByRole('button', { name: 'Stop' }).click();
     await page.getByRole('button', { name: 'Send reply' }).click();
-    await expect(page.getByText(REACTION).first()).toBeVisible();
+    // the fake voice finishes in 20 ms, so the reaction is on screen only briefly: check it was said
+    await expect.poll(() => spoken(page)).toContain(REACTION);
 
     // then on to question 2, and this time the student skips the follow-up
     await expect(page.getByRole('heading', { name: 'Stacks and queues' })).toBeVisible();
@@ -149,6 +150,57 @@ test.describe('interview call', () => {
       timeout: 15_000,
     });
     expect(api.calls).toContain('POST /answers/ans-1/follow-up');
+  });
+
+  test('the student can record themselves and download it, and the video is never uploaded', async ({
+    page,
+  }) => {
+    await page.context().grantPermissions(['microphone', 'camera']);
+    // anything sent to a server that looks like video would be an upload we promised not to do
+    const videoSent: string[] = [];
+    page.on('request', (r) => {
+      const body = r.postDataBuffer()?.toString('latin1') ?? '';
+      if (/video\//.test(r.headers()['content-type'] ?? '') || body.includes('video/')) {
+        videoSent.push(r.url());
+      }
+    });
+    await startCall(page, new MockApi({ loggedIn: true, consented: true }), async (p) => {
+      await p.getByText('Camera and recording', { exact: true }).click();
+    });
+    await expect(page.getByText('REC, this device only')).toBeVisible();
+    await page.waitForTimeout(1500);
+
+    // ending the call offers the video first, so it isn't lost
+    await page
+      .getByRole('toolbar', { name: 'Call controls' })
+      .getByRole('button', { name: 'End call' })
+      .click();
+    await expect(page.getByRole('heading', { name: 'Your video is ready' })).toBeVisible();
+    const download = page.getByRole('link', { name: 'Download my video' });
+    await expect(download).toHaveAttribute('href', /^blob:/);
+    await expect(download).toHaveAttribute('download', /^cleartech-interview-.+\.(webm|mp4)$/);
+    expect(videoSent).toEqual([]);
+
+    await page.getByRole('link', { name: 'Leave the call' }).click();
+    await expect(page).toHaveURL(/\/summary$/);
+  });
+
+  test('the student can skip the interviewer and just record their answers', async ({ page }) => {
+    await fakeVoice(page);
+    await new MockApi({ loggedIn: true, consented: true }).install(page);
+    await page.goto('/');
+    await page.getByRole('button', { name: /Data Structures & Algorithms/ }).click();
+    await page.getByRole('button', { name: 'Allow microphone' }).click();
+    await expect(page.getByText('We can hear you.')).toBeVisible();
+    await page.getByRole('button', { name: 'Start Data Structures & Algorithms' }).click();
+    await expect(page.getByText('How do you want to practise?')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Just record my answers, no interviewer' }).click();
+    // the plain recorder: every question on the page, and no call
+    await expect(page.getByRole('button', { name: 'Start recording, question 1' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Start recording, question 2' })).toBeVisible();
+    await expect(page.getByRole('toolbar', { name: 'Call controls' })).toHaveCount(0);
+    expect(await spoken(page)).toBe('');
   });
 
   test('the call screen fits the screen', async ({ page }) => {
