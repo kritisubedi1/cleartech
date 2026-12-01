@@ -38,6 +38,12 @@ The rest cover:
 - the answer pipeline: each step from upload to complete, failures, and the admin retry
 - login and security: hashing, the mailer, rate limits, security headers, error format, and the
   `.env` checks at startup
+- the interview call and résumé interview: résumé cleaning (name, email, phone, links), dropping a
+  made-up résumé question, follow-up limits, practice feedback with no score, and audio deleted
+  even when a request is rejected
+- in the web app: the interviewer's voice (`speech.test.ts`: sentence by sentence, never cut off
+  in the middle, a frozen Chrome voice is reset once, muted calls keep their rhythm), reading a
+  résumé file, and the résumé history kept per student in the browser
 - roles: students can't open grader or admin pages, and graders can't open admin pages
 - human grading: the grader never gets the AI score, one grade per grader, results and agreement
 - privacy: the CSV exports only have participant codes and no emails
@@ -71,8 +77,8 @@ These open the real web app in Chromium and click through it with a fake microph
 mocked in `e2e/mock-api.ts`, but every mocked response is checked against the shared zod schemas.
 So if the API and the web app stop agreeing on what a response looks like, the tests fail.
 
-There are 22 tests and each one runs twice, once on a laptop-size screen and once on a phone
-(Pixel 7), so 44 runs. They run with "reduce motion" on, because test machines have no graphics
+There are 35 tests and each one runs twice, once on a laptop-size screen and once on a phone
+(Pixel 7), so 70 runs. They run with "reduce motion" on, because test machines have no graphics
 card and the 3D robot froze the login page in CI:
 
 - `student.spec.ts`: welcome page, logging in with a wrong code and then the right one, consent
@@ -89,7 +95,14 @@ card and the 3D robot froze the login page in CI:
 - `call.spec.ts`: the interview call (see [interview-call.md](interview-call.md)). It runs against
   a second copy of the app with `VITE_INTERVIEW_CALL=on`: the whole call with a follow-up and a
   skipped one, choosing the interviewer and style, follow-ups switched off, the call controls,
-  the API having follow-ups switched off, and the phone layout
+  the API having follow-ups switched off, and the phone layout. Also full screen, the downloaded
+  video not being empty, and the résumé interview from the home page to the feedback and My
+  progress, including ending it early
+- `a11y.spec.ts` and the accessibility test in `call.spec.ts`: axe-core checks every main page
+  against WCAG 2.1 A and AA (welcome, login, consent, home, mic check, My progress, a report, How
+  scoring works, Your data, the call, the résumé interview and its feedback), also in dark mode.
+  Any serious or critical problem fails the test. It found two real problems, now fixed: the
+  score circle and the chart points had labels screen readers were told to ignore
 
 The browser tests caught a real bug. Logging out was sending people to the Welcome page instead of
 Login, because two state updates were racing each other. We fixed it in `apps/web/src/lib/auth.tsx`

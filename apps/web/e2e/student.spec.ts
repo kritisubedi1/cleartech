@@ -104,7 +104,7 @@ test.describe('student', () => {
     await expect(page.getByRole('heading', { name: 'My progress' })).toBeVisible();
     await expect(page.locator('.progress-stats')).toContainText('56%');
     await expect(page.locator('.progress-stats')).toContainText('+38 pts');
-    await expect(page.getByRole('img', { name: /from 38% to 75%/ })).toBeVisible();
+    await expect(page.getByRole('group', { name: /from 38% to 75%/ })).toBeVisible();
     // pace is a separate chart, never mixed into the technical one
     await expect(page.getByRole('heading', { name: 'Speaking pace over time' })).toBeVisible();
     await expect(page.getByText('typical range, 110–170 words per minute')).toBeVisible();

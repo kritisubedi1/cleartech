@@ -68,10 +68,11 @@ function Session({ sessionId, session }: { sessionId: string; session: SessionRe
   }, [sessionId]);
 
   const total = session.questions.length;
+  const callOn = INTERVIEW_CALL;
 
   return (
     <Page title={TRACK_LABELS[session.track]} eyebrow="Practice interview">
-      {total > 0 && !INTERVIEW_CALL && (
+      {total > 0 && !callOn && (
         <div className="progress">
           <span>
             {done.size} of {total} answered
@@ -103,7 +104,7 @@ function Session({ sessionId, session }: { sessionId: string; session: SessionRe
       )}
       {saved === null && total > 0 ? (
         <Loading text="Loading your answers..." />
-      ) : INTERVIEW_CALL && saved && total > 0 ? (
+      ) : callOn && saved && total > 0 ? (
         <InterviewCall
           sessionId={sessionId}
           session={session}
@@ -124,7 +125,7 @@ function Session({ sessionId, session }: { sessionId: string; session: SessionRe
           />
         ))
       )}
-      {done.size > 0 && !INTERVIEW_CALL && (
+      {done.size > 0 && !callOn && (
         <Card className="session-end">
           <div>
             <h2>{done.size === total ? 'All questions answered' : 'Your results so far'}</h2>

@@ -7,6 +7,7 @@ import { OtpInput } from '../components/OtpInput.tsx';
 import { RobotScene } from '../components/RobotScene.tsx';
 import { robotCue } from '../lib/robotCue.ts';
 import { Alert, Button, Input, usePageTitle } from '../components/ui/index.ts';
+import { INTERVIEW_CALL } from '../lib/features.ts';
 
 export function LoginPage() {
   usePageTitle('Log in');
@@ -168,11 +169,15 @@ export function LoginPage() {
         <div className="auth-glow" aria-hidden="true" />
         <RobotScene />
         <div className="auth-panel-text">
-          <p className="auth-panel-line">Four questions. About 30 minutes. Every mark explained.</p>
+          <p className="auth-panel-line">
+            {INTERVIEW_CALL
+              ? 'Talk to an AI interviewer. Every mark explained.'
+              : 'Four questions. About 30 minutes. Every mark explained.'}
+          </p>
           <ol className="auth-panel-steps">
             <li>Accept the consent form</li>
             <li>Check your microphone</li>
-            <li>Answer out loud</li>
+            <li>{INTERVIEW_CALL ? 'Answer, voice or video' : 'Answer out loud'}</li>
           </ol>
         </div>
       </aside>

@@ -12,6 +12,9 @@ import {
   ConsoleQuestionSchema,
   FollowUpQuestionResponseSchema,
   FollowUpReplyResponseSchema,
+  ResumeQuestionsResponseSchema,
+  ResumeFeedbackResponseSchema,
+  ResumeReplyResponseSchema,
   ProgressResponseSchema,
   GraderAnswerSchema,
   GraderQueueResponseSchema,
@@ -93,6 +96,14 @@ const EMPTY_PROGRESS = { ...PROGRESS, answers: [], byTrack: [], averagePercent: 
 /** what the fake interviewer says in the interview call */
 export const FOLLOW_UP = 'Why does breadth-first search need a queue?';
 export const REACTION = 'Nice, the queue keeps the nodes in the order you found them.';
+export const RESUME_QUESTIONS = [
+  'Your chat app used Redis for presence. Why Redis and not the database?',
+  'How did you test the Kafka services in your internship?',
+];
+export const RESUME_REACTION = 'Good, keeping presence in memory makes sense.';
+export const RESUME_FOLLOW_UP = 'How did the app handle a user who lost their connection?';
+export const RESUME_STRENGTH = 'You explained why Redis suited presence.';
+export const RESUME_LAST_REACTION = 'Clear, retrying with a backoff is the right call.';
 
 const now = () => new Date().toISOString();
 
@@ -135,6 +146,12 @@ export class MockApi {
   private noProgress: boolean;
   /** the interviewer style sent with each follow-up request */
   followUpStyles: string[] = [];
+  /** what the app sent for resume questions (the cleaned text), so tests can check it */
+  readonly resumesSent: { resumeText: string; track?: string; style: string }[] = [];
+  /** what the app sent for the end-of-interview feedback */
+  readonly feedbackSent: { items: { turns: { question: string; reply: string }[] }[] }[] = [];
+  /** raw multipart bodies of the resume replies */
+  readonly resumeReplies: string[] = [];
 
   constructor(opts: MockOptions = {}) {
     this.role = opts.role ?? 'PARTICIPANT';
@@ -246,6 +263,54 @@ export class MockApi {
         transcript: 'because it goes level by level',
         reaction: REACTION,
       });
+
+    if (path === '/interview-call/resume/questions' && method === 'POST') {
+      this.resumesSent.push(route.request().postDataJSON());
+      return send(route, ResumeQuestionsResponseSchema, { questions: RESUME_QUESTIONS });
+    }
+    if (path === '/interview-call/resume/reply' && method === 'POST') {
+      // the first reply on an item gets a follow-up, like a real interviewer digging in
+      const body = route.request().postDataBuffer()?.toString('utf8') ?? '';
+      this.resumeReplies.push(body);
+      const first = /name="turns"\r\n\r\n\[\]/.test(body);
+      return send(route, ResumeReplyResponseSchema, {
+        transcript: 'we used Redis for presence',
+        reaction: first ? RESUME_REACTION : RESUME_LAST_REACTION,
+        followUp: first ? RESUME_FOLLOW_UP : null,
+        delivery: {
+          wordCount: 40,
+          speakingTimeMs: 20_000,
+          wordsPerMinute: 120,
+          fillerCount: 1,
+          longPauseCount: 0,
+          hedges: ['i think'],
+        },
+      });
+    }
+
+    if (path === '/interview-call/resume/feedback' && method === 'POST') {
+      const body = route.request().postDataJSON();
+      this.feedbackSent.push(body);
+      return send(route, ResumeFeedbackResponseSchema, {
+        delivery: {
+          wordsPerMinute: 120,
+          pace: 'typical',
+          slowWpm: 110,
+          fastWpm: 170,
+          fillerCount: 2,
+          longPauseCount: 0,
+          hedgeCount: 2,
+          topHedges: ['I think'],
+          notes: ['Your pace, about 120 words per minute, was in the usual range.'],
+        },
+        items: body.items.map((i: { turns: { question: string }[] }) => ({
+          question: i.turns[0].question,
+          strength: RESUME_STRENGTH,
+          improve: 'Add how many users it had.',
+        })),
+        overall: 'End each answer with the result.',
+      });
+    }
 
     // ---- evaluator screen ----
     if (path.startsWith('/grader') && this.role === 'PARTICIPANT')

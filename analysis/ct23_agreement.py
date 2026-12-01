@@ -1,6 +1,7 @@
 """CT-33: AI vs human agreement on the five CT-23 practice answers.
 
-The pilot was not run, so this is the fallback analysis (see docs/analysis-plan.md, Changes).
+A small extra check on the CT-23 practice answers. The main result comes from agreement.py
+on the pilot data (see docs/analysis-plan.md, Changes).
 Five Systems answers, 15 criteria, two human graders and the AI grader (5 runs per answer).
 
   python analysis/ct23_agreement.py

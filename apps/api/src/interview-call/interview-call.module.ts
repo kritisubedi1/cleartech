@@ -5,10 +5,11 @@ import { ClaudeCoach } from './claude.coach.js';
 import { FakeCoach } from './fake.coach.js';
 import { FOLLOW_UP_COACH } from './follow-up.types.js';
 import { InterviewCallController, InterviewCallEnabledGuard } from './interview-call.controller.js';
+import { ResumeController } from './resume.controller.js';
 
 @Module({
   imports: [TranscriptionModule],
-  controllers: [InterviewCallController],
+  controllers: [InterviewCallController, ResumeController],
   providers: [
     InterviewCallEnabledGuard,
     {

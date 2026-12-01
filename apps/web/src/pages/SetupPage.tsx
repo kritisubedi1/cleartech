@@ -23,6 +23,8 @@ export function SetupPage() {
   const nav = useNavigate();
   const [params] = useSearchParams();
   const track = TRACKS.find((t) => t === params.get('track')) ?? null;
+  // /setup?next=resume goes to the resume interview after the mic check
+  const forResume = !track && params.get('next') === 'resume';
 
   const [problem, setProblem] = useState<MicProblem | null>(() => micSupportProblem());
   const [step, setStep] = useState<Step>(() => (micSupportProblem() ? 'problem' : 'intro'));
@@ -94,7 +96,7 @@ export function SetupPage() {
   return (
     <Page
       title="Check your microphone"
-      eyebrow={track ? TRACK_LABELS[track] : 'Before you start'}
+      eyebrow={track ? TRACK_LABELS[track] : forResume ? 'Resume interview' : 'Before you start'}
       intro="This takes about a minute. You only need to do it once each time you visit."
     >
       <div className="setup">
@@ -198,6 +200,16 @@ export function SetupPage() {
             >
               Start {TRACK_LABELS[track]}
             </Button>
+          ) : forResume ? (
+            step === 'ready' && (
+              <LinkButton
+                variant="primary"
+                to="/resume-interview"
+                onClick={() => sessionStorage.setItem(MIC_CHECKED_KEY, '1')}
+              >
+                Start resume interview
+              </LinkButton>
+            )
           ) : (
             step === 'ready' && (
               <LinkButton
@@ -209,7 +221,9 @@ export function SetupPage() {
               </LinkButton>
             )
           )}
-          {(track || step !== 'ready') && <LinkButton to="/">Back to topics</LinkButton>}
+          {(track || forResume || step !== 'ready') && (
+            <LinkButton to="/">Back to topics</LinkButton>
+          )}
           {step !== 'ready' && (
             <span className="muted small">Turn on your microphone to continue.</span>
           )}

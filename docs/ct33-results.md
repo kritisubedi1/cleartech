@@ -1,6 +1,9 @@
-# CT-33: agreement results (draft for the final report)
+# CT-33: extra check on the CT-23 practice answers
 
-**Issue:** #33 · **Data:** the five CT-23 practice answers (Systems track)
+**Issue:** part of #33 · **Data:** the five CT-23 practice answers (Systems track)
+
+This is a small extra check, done before pilot grading was finished. The main CT-33 result
+comes from the pilot answers (`analysis/agreement.py`).
 
 ## How to regenerate
 
@@ -20,8 +23,8 @@ Inputs (no participant data, safe in git):
 
 ## What we did
 
-The pilot (CT-30) could not be run in time, so we answered the research question on the
-five CT-23 calibration answers instead (see "Changes" in `analysis-plan.md`). The answers
+Before the pilot grading was finished, we ran a quick check on the five CT-23 calibration
+answers (see "Changes" in `analysis-plan.md`). The answers
 were written to sound like spoken student answers, with typical mistakes mixed in. Two team
 members graded them on their own against the locked rubrics. The AI grader then graded the
 same answers with the same rubrics, the production prompt (v2) and model
@@ -87,8 +90,8 @@ or delivery data. Earlier transcription checks are in `ct21-accent-test.md` and
 - **Very small sample.** Five answers and 15 criteria, all from one track (Systems). One
   changed score moves the match rate by about 7 points. ICC, kappa and confidence intervals
   are not meaningful at this size, so we did not report them.
-- **No pilot.** The answers are practice answers, not real participants. They were written
-  with AI help, so they may be cleaner and more predictable than real spoken answers.
+- **Practice answers, not participants.** They were written with AI help, so they may be
+  cleaner and more predictable than real spoken answers. The pilot answers are the main test.
 - **No speech.** Without recordings we could not test the full pipeline: accents,
   transcription errors of technical terms, and delivery feedback were not part of this test.
 - **Graders are team members.** Both human graders helped build the project and knew the

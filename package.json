@@ -35,6 +35,7 @@
     "admin:add": "npm run admin:add -w @cleartech/api --",
     "transcribe:check": "npm run transcribe:check -w @cleartech/api --",
     "export:research": "npm run export:research -w @cleartech/api --",
+    "export:transcripts": "npm run export:transcripts -w @cleartech/api --",
     "grade:ct23": "npm run grade:ct23 -w @cleartech/api"
   },
   "devDependencies": {

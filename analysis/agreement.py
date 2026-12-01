@@ -9,8 +9,10 @@ Input: the long-format CSV from GET /admin/export/criterion-scores.csv
 Usage:
   python agreement.py data/criterion-scores.csv          # real pilot data
   python agreement.py --demo                             # synthetic data, to test the pipeline
+  python agreement.py data/criterion-scores.csv --exclude P01,P02   # drop team test sessions
 
-Outputs (to analysis/out/): summary.csv, per_track.csv, per_criterion.csv, bland_altman_*.png
+Outputs (to analysis/out/): summary.csv, per_track.csv, per_criterion.csv, disagreements.csv,
+verdict.txt, bland_altman_*.png
 Totals are % of each question's maximum. The plan behind these numbers is docs/analysis-plan.md.
 """
 from __future__ import annotations
@@ -116,10 +118,68 @@ def bland_altman(totals: pd.DataFrame, r1: str, r2: str) -> None:
     plt.close(fig)
 
 
+def verdict(summary: pd.DataFrame, humans: list[str]) -> str:
+    """The main comparison from docs/analysis-plan.md: the AI counts as comparable to a human
+    grader if its ICC and kappa with EACH human are no more than 0.10 below the human-vs-human values."""
+    if len(humans) < 2:
+        return "Not enough human graders for a verdict."
+    base = summary[summary.pair == f"{humans[0]} vs {humans[1]}"].iloc[0]
+    lines = [f"Human baseline ({base.pair}): ICC {base.icc_2_1_total:.2f}, kappa {base.weighted_kappa_criterion:.2f}"]
+    ok = True
+    for h in humans:
+        row = summary[summary.pair == f"ai vs {h}"].iloc[0]
+        icc_gap = base.icc_2_1_total - row.icc_2_1_total
+        kap_gap = base.weighted_kappa_criterion - row.weighted_kappa_criterion
+        good = icc_gap <= 0.10 and kap_gap <= 0.10
+        ok = ok and good
+        lines.append(
+            f"ai vs {h}: ICC {row.icc_2_1_total:.2f} ({icc_gap:+.2f} below baseline), "
+            f"kappa {row.weighted_kappa_criterion:.2f} ({kap_gap:+.2f} below baseline) -> {'within 0.10' if good else 'more than 0.10 below'}"
+        )
+    lines.append("VERDICT: " + ("comparable to a human grader" if ok else "not comparable by the 0.10 rule (report how far below)"))
+    return "\n".join(lines)
+
+
+def disagreements(crit: pd.DataFrame, df: pd.DataFrame, humans: list[str], top: int = 10) -> pd.DataFrame:
+    """Criteria where the AI is furthest from the humans' average. For the discussion section only;
+    nothing is dropped from the analysis because of this list."""
+    c = crit.dropna(subset=["ai", *humans]).copy()
+    c["human_mean"] = c[humans].mean(axis=1)
+    c["ai_minus_humans"] = c["ai"] - c["human_mean"]
+    info = df.drop_duplicates(["answer_id", "criterion_key"]).set_index(["answer_id", "criterion_key"])
+    c = c.join(info[["question_slug", "track", "max_points"]])
+    c = c.reindex(c.ai_minus_humans.abs().sort_values(ascending=False).index)
+    return c.head(top).reset_index()[["answer_id", "track", "question_slug", "criterion_key", "max_points", "ai", *humans, "ai_minus_humans"]]
+
+
+def pool_humans(df: pd.DataFrame) -> pd.DataFrame:
+    """CT-31 uses three graders and each answer gets two of them (nobody grades their own question).
+    Per-grader pairs would then share only a few answers, so we relabel the two human grades of each
+    answer as human_1 and human_2 (in grader-id order) and compare those, as the plan does for A and B."""
+    humans = df[df.rater != "ai"]
+    order = humans.drop_duplicates(["answer_id", "rater"]).sort_values(["answer_id", "rater"])
+    order["slot"] = order.groupby("answer_id").cumcount() + 1
+    extra = order[order.slot > 2]
+    if len(extra):
+        print(f"WARNING: {extra.answer_id.nunique()} answers have more than two human grades; only the first two are used")
+    label = order[order.slot <= 2].set_index(["answer_id", "rater"]).slot.map(lambda k: f"human_{k}")
+    h = humans.join(label, on=["answer_id", "rater"], how="inner")
+    h["rater"] = h["slot"]
+    return pd.concat([df[df.rater == "ai"], h.drop(columns="slot")], ignore_index=True)
+
+
 def analyse(df: pd.DataFrame) -> None:
     OUT.mkdir(exist_ok=True)
+    if df.loc[df.rater != "ai", "rater"].nunique() > 2:
+        print("More than two human graders: pooling into human_1 / human_2 per answer (see pool_humans)")
+        df = pool_humans(df)
     raters = sorted(df.rater.unique(), key=lambda r: (r != "ai", r))
     humans = [r for r in raters if r != "ai"]
+    if not humans:
+        n = df.answer_id.nunique()
+        print(f"No human grades yet ({n} answers have AI scores only). Nothing to compare.")
+        print("Finish human grading on the Grader page, export again, then re-run this script.")
+        return
     if len(humans) < 2:
         print("WARNING: fewer than 2 human raters - human-human agreement cannot be computed.")
 
@@ -155,6 +215,16 @@ def analyse(df: pd.DataFrame) -> None:
     )
     per_crit.to_csv(OUT / "per_criterion.csv")
 
+    if len(humans) >= 2 and "ai" in crit:
+        v = verdict(summary, humans)
+        (OUT / "verdict.txt").write_text(v + "\n")
+        print("\n=== Main comparison (analysis plan) ===")
+        print(v)
+        worst = disagreements(crit, df, humans)
+        worst.to_csv(OUT / "disagreements.csv", index=False)
+        print("\n=== Biggest AI vs human differences (criterion level) ===")
+        print(worst.round(2).to_string(index=False))
+
     for a, b in pairs:
         bland_altman(totals, a, b)
     print(f"\nWrote results to {OUT}/")
@@ -180,10 +250,17 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("csv", nargs="?")
     ap.add_argument("--demo", action="store_true")
+    ap.add_argument("--exclude", default="", help="participant codes to drop, e.g. P01,P02 (team tests)")
     args = ap.parse_args()
+    drop = [c.strip() for c in args.exclude.split(",") if c.strip()]
     if args.demo:
         analyse(synthetic())
     elif args.csv:
-        analyse(pd.read_csv(args.csv))
+        data = pd.read_csv(args.csv)
+        if drop:
+            before = data["answer_id"].nunique()
+            data = data[~data["participant"].isin(drop)]
+            print(f"Excluded {', '.join(drop)}: {before - data['answer_id'].nunique()} answers dropped")
+        analyse(data)
     else:
         ap.error("pass a CSV path or --demo")
