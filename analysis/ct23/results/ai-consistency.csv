@@ -1,0 +1,6 @@
+answer_id,question,runs,min,max,same_every_run
+a1,TCP vs UDP,"3, 3, 3, 3.5, 3",3.0,3.5,False
+a2,Processes vs threads,"4, 4, 4, 4, 4",4.0,4.0,True
+a3,Mutex vs semaphore,"2.5, 2.5, 2.5, 2.5, 2",2.0,2.5,False
+a4,Deadlock,"4.5, 4.5, 4.5, 4.5, 4.5",4.5,4.5,True
+a5,Race conditions,"4, 4, 4, 4, 4",4.0,4.0,True

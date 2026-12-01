@@ -1,0 +1,4 @@
+pair,criteria,exact_match,exact_match_pct,within_0_5_pct,mean_abs_diff_points,total_diff_points,mean_abs_diff_total_pct
+Grader A (Kriti) vs Grader B (Swapnali),15,11 / 15,73,100,0.13,-2.0,9.2
+AI vs Grader A (Kriti),15,12 / 15,80,100,0.1,0.5,2.5
+AI vs Grader B (Swapnali),15,12 / 15,80,100,0.1,-1.5,6.7
