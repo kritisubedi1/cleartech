@@ -28,7 +28,10 @@ Related: `docs/pilot-protocol.md`, issue #30.
 
 | Date | Time | Participant code | Track | Question slug (if known) | What happened | What we did | Blocking? (Y/N) | Follow-up issue # |
 |---|---|---|---|---|---|---|---|---|
-| | | | | | | | | |
+| Nov 23 | morning | P01, P02 | | | Team test sessions were saved in the pilot database. | Dropped from the analysis with `--exclude P01,P02`. Not graded. | N | |
+| Nov 28–29 | | | | | Participant on a phone was locked out ("Too many attempts", 15 min): the page reloaded when they switched to Gmail for the code, so they asked for a new code several times. | Waited out the lock. Advised a laptop with Gmail in a second tab and pressing Send code once; the operator can read the code from the API terminal. | N | |
+| Nov 28–29 | | | | | The welcome page showed the 2D robot instead of the 3D one: the 4.1 MB model loads slowly through the tunnel. | No action during the pilot. Fixed in PR #106 (model cut to 1.57 MB), merged Nov 28, not deployed to the pilot laptop until the pilot closes. | N | #106 |
+| | | | DSA | | One answer ended as FAILED. | Not included in the analysis (the plan excludes FAILED answers). | N | |
 
 ## Running totals (update after each day)
 
