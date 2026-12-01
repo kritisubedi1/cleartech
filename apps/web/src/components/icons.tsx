@@ -157,3 +157,12 @@ export function ClockIcon() {
     </svg>
   );
 }
+
+export function RecordIcon({ on = false }: { on?: boolean }) {
+  return (
+    <svg {...base}>
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r={on ? 3.5 : 4} fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
