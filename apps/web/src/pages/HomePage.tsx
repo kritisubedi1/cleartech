@@ -3,6 +3,10 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { TRACK_LABELS, TRACKS, type ProfileResponse, type Track } from '@cleartech/shared';
 import { api, errorMessage } from '../lib/api.ts';
 import { MIC_CHECKED_KEY } from '../lib/microphone.ts';
+import { INTERVIEW_CALL } from '../lib/features.ts';
+import { INTERVIEWERS } from '../lib/interviewers.ts';
+import { InterviewerFace } from '../components/InterviewerFace.tsx';
+import { ClipboardIcon, DownloadIcon, MicIcon } from '../components/icons.tsx';
 import { Alert, Button, ErrorState, Loading, usePageTitle } from '../components/ui/index.ts';
 
 // one line about each topic, and a marker-style picture
@@ -81,6 +85,10 @@ export function HomePage() {
     }
   }
 
+  function startResume() {
+    nav(sessionStorage.getItem(MIC_CHECKED_KEY) ? '/resume-interview' : '/setup?next=resume');
+  }
+
   // evaluators don't practise; their home is the grading list (the admin's is the overview)
   if (profile?.role === 'ADMIN') return <Navigate to="/admin" replace />;
   if (profile && profile.role !== 'PARTICIPANT') return <Navigate to="/grader" replace />;
@@ -88,31 +96,90 @@ export function HomePage() {
 
   return (
     <>
-      <section className="home-stage" aria-labelledby="home-title">
-        <div className="home-stage-text">
-          <h1 id="home-title">Ready for a practice round?</h1>
-          <p className="home-lede">
-            Pick a topic and answer four questions out loud. Each answer gets two separate results:
-            what you said is marked, how you said it is noted but never scored.
-          </p>
-        </div>
-        <ol className="home-flow" aria-label="How a round goes">
-          <li>
-            <strong>Mic check</strong>
-            <span>About a minute</span>
-          </li>
-          <li>
-            <strong>Four questions</strong>
-            <span>Answer out loud</span>
-          </li>
-          <li>
-            <strong>Your report</strong>
-            <span>Every mark explained</span>
-          </li>
-        </ol>
-      </section>
+      {INTERVIEW_CALL ? (
+        <section className="home-stage home-stage-call" aria-labelledby="home-title">
+          <div className="home-stage-text">
+            <h1 id="home-title">Practise your interview out loud.</h1>
+            <p className="home-lede">Answer like it's the real thing, then see what to work on.</p>
+            <div className="home-cta">
+              <Button
+                variant="primary"
+                onClick={() =>
+                  document.getElementById('topics')?.scrollIntoView({ behavior: 'smooth' })
+                }
+              >
+                Choose a topic
+              </Button>
+              <Button onClick={startResume}>Resume interview</Button>
+            </div>
+            <ul className="home-perks">
+              <li>
+                <MicIcon />
+                Voice or video
+              </li>
+              <li>
+                <DownloadIcon />
+                Download your recording
+              </li>
+              <li>
+                <ClipboardIcon />
+                Feedback on every answer
+              </li>
+            </ul>
+          </div>
+          <div className="home-call-preview" aria-hidden="true">
+            <InterviewerFace look={INTERVIEWERS[0].look} />
+            <span className="home-call-plate">Alex, AI interviewer</span>
+            <span className="home-call-self">You</span>
+          </div>
+        </section>
+      ) : (
+        <section className="home-stage" aria-labelledby="home-title">
+          <div className="home-stage-text">
+            <h1 id="home-title">Ready for a practice round?</h1>
+            <p className="home-lede">
+              Pick a topic and answer four questions out loud. Each answer gets two separate
+              results: what you said is marked, how you said it is noted but never scored.
+            </p>
+          </div>
+          <ol className="home-flow" aria-label="How a round goes">
+            <li>
+              <strong>Mic check</strong>
+              <span>About a minute</span>
+            </li>
+            <li>
+              <strong>Four questions</strong>
+              <span>Answer out loud</span>
+            </li>
+            <li>
+              <strong>Your report</strong>
+              <span>Every mark explained</span>
+            </li>
+          </ol>
+        </section>
+      )}
 
-      <div className="home-head">
+      {profile && INTERVIEW_CALL && (
+        <section className="home-resume" aria-labelledby="home-resume-title">
+          <span className="home-resume-icon" aria-hidden="true">
+            <ClipboardIcon />
+          </span>
+          <div>
+            <h2 id="home-resume-title">Resume interview</h2>
+            <p>Questions about your own projects, with follow-ups. Feedback at the end.</p>
+          </div>
+          <Button
+            variant="primary"
+            onClick={startResume}
+            disabled={starting !== null}
+            aria-label="Start resume interview"
+          >
+            Start
+          </Button>
+        </section>
+      )}
+
+      <div className="home-head" id="topics">
         <h2>Choose a topic</h2>
         <p>Four questions, each with its own time limit.</p>
       </div>

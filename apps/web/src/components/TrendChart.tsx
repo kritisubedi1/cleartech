@@ -45,7 +45,8 @@ export function TrendChart({
     <div className="trend">
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        role="img"
+        // group (not img) so each point can get keyboard focus
+        role="group"
         aria-labelledby={`${id}-t`}
         className="trend-svg"
         onMouseLeave={() => setActive(null)}
@@ -93,6 +94,7 @@ export function TrendChart({
               cy={y(p.value)}
               r={14}
               tabIndex={0}
+              role="img"
               aria-label={`${p.label}, ${p.note}: ${Math.round(p.value)}${unit}`}
               onMouseEnter={() => setActive(i)}
               onFocus={() => setActive(i)}

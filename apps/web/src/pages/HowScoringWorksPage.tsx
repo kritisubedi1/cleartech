@@ -18,7 +18,7 @@ export function HowScoringWorksPage() {
         <article className="ip-panel ip-content">
           <header>
             <h2>What you said</h2>
-            <span className="ip-tag">Scored</span>
+            <span className="ip-tag">Counts toward your score</span>
           </header>
           <ol className="ip-steps">
             {CONTENT_STEPS.map((step) => (
@@ -44,17 +44,26 @@ export function HowScoringWorksPage() {
         <article className="ip-panel ip-delivery">
           <header>
             <h2>How you said it</h2>
-            <span className="ip-tag">Not scored</span>
+            <span className="ip-tag">Notes only, never scored</span>
           </header>
           <p>
             We measure your pace, filler words like "um" and "uh", and pauses. These are shown as
             notes to help you practise. They are not part of your score.
           </p>
-          <ul className="ip-chips" aria-label="What we measure">
-            <li>Pace</li>
-            <li>Filler words</li>
-            <li>Long pauses</li>
-          </ul>
+          <dl className="ip-measures">
+            <div>
+              <dt>Pace</dt>
+              <dd>How many words you say a minute.</dd>
+            </div>
+            <div>
+              <dt>Filler words</dt>
+              <dd>Words like "um", "uh" and "like".</dd>
+            </div>
+            <div>
+              <dt>Long pauses</dt>
+              <dd>Silences long enough to break up an answer.</dd>
+            </div>
+          </dl>
         </article>
       </section>
 
@@ -70,8 +79,8 @@ export function HowScoringWorksPage() {
         <article>
           <h2>Who checks the scores?</h2>
           <p>
-            During the pilot, team members also grade some answers by hand, without seeing the AI
-            score. This lets us check how closely the tool agrees with people.
+            In the pilot, two team members also graded the answers by hand, without seeing the AI
+            score. This shows how closely the tool agrees with people.
           </p>
         </article>
       </section>

@@ -6801,6 +6801,17 @@ html:has(.lp) {
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.25);
   z-index: 2;
 }
+/* the small "you" box in the lobby: put "Camera off" under the circle, not on top of it */
+.call-preview .call-preview-self .call-self-hint {
+  bottom: 6px;
+  font-size: var(--text-xs, 0.75rem);
+}
+.call-preview .call-preview-self .call-self-face {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 14px;
+  font-size: var(--text-sm);
+}
 .call-preview-hear {
   position: absolute;
   right: var(--space-3);
@@ -7207,7 +7218,8 @@ html:has(.lp) {
 }
 .dock-btn.is-on .dock-icon {
   background: #e8eeff;
-  color: var(--primary);
+  /* a fixed dark blue: var(--primary) is light in dark mode and the icon disappeared */
+  color: #2346d3;
 }
 .dock-btn:disabled {
   opacity: 0.45;
@@ -7708,4 +7720,717 @@ html:has(.lp) {
   .sk {
     animation: none;
   }
+}
+
+/* ---------- Interview call, layout v2 ----------
+   One big stage with your camera in the corner (like a video call), a status line that always
+   says whose turn it is, and a shorter lobby. Later in the file on purpose, so it wins. */
+
+/* lobby */
+.call-lobby-grid {
+  align-items: start;
+}
+.call-preview {
+  position: sticky;
+  top: var(--space-4);
+}
+.call-choice {
+  margin-top: var(--space-4);
+}
+.call-style {
+  padding: 10px var(--space-3);
+  min-height: 0;
+}
+.call-style strong {
+  font-size: 0.95rem;
+}
+.call-style span {
+  line-height: 1.35;
+}
+.call-toggles {
+  gap: 4px;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.call-toggle-hint {
+  margin: 0 0 0 30px;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.call-notes {
+  margin: var(--space-3) 0 var(--space-4);
+  padding: 0;
+  line-height: 1.5;
+}
+.call-join {
+  min-width: 240px;
+}
+
+/* stage: interviewer big, you in the corner */
+@media (min-width: 861px) {
+  .call-tiles {
+    display: block;
+    position: relative;
+    padding: var(--space-4) var(--space-4) var(--space-2);
+  }
+  .call-tiles > .call-tile:not(.call-self) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+  .call-tiles .call-self {
+    position: absolute;
+    right: calc(var(--space-4) + 14px);
+    bottom: calc(var(--space-2) + 14px);
+    width: 23%;
+    min-width: 150px;
+    aspect-ratio: 4 / 3;
+    z-index: 2;
+    border: 2px solid rgb(255 255 255 / 0.7);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  }
+  .call-tiles .call-self .call-self-hint {
+    bottom: 8px;
+  }
+}
+
+/* "what is happening now" */
+.call-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: 12px var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.call-status-now {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-weight: 600;
+}
+.call-status-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--speak);
+}
+.call-status.is-you {
+  border-color: #2f9e6b;
+  background: color-mix(in srgb, #2f9e6b 12%, var(--surface));
+}
+.call-status.is-you .call-status-dot {
+  background: #2f9e6b;
+  box-shadow: 0 0 0 4px rgb(47 158 107 / 0.25);
+}
+.call-status.is-done .call-status-dot {
+  background: var(--muted);
+}
+.call-steps {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.call-steps ol {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.call-steps li {
+  width: 22px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+}
+.call-steps li.is-done {
+  background: var(--primary);
+}
+.call-steps li.is-now {
+  background: color-mix(in srgb, var(--primary) 50%, var(--border));
+}
+.call-done .call-download-actions {
+  margin-top: var(--space-2);
+}
+
+/* ---------- Interview call lobby, v3: choices are plain buttons, one hint line each ---------- */
+.call-how {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: how;
+}
+.call-how li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  counter-increment: how;
+}
+.call-how li::before {
+  content: counter(how);
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--primary) 22%, var(--surface));
+  font-size: 0.75rem;
+}
+.call-choice legend {
+  font-size: var(--text-sm);
+  text-transform: none;
+  color: var(--muted);
+  font-weight: 600;
+}
+.call-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.call-seg-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.call-seg-btn:hover {
+  border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+}
+.call-seg-btn input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.call-seg-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.call-seg-btn.is-on {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-text, #fff);
+}
+.call-seg-btn:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.call-seg-btn:has(input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.call-seg-hint {
+  margin: 8px 0 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.call-person.is-on {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-text, #fff);
+  box-shadow: none;
+}
+
+/* follow-up on/off switch */
+.call-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+  padding: 12px var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.call-switch {
+  position: relative;
+}
+/* the real checkbox covers the whole row, invisible, so a click anywhere toggles it */
+.call-switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.call-switch-track {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--border);
+  transition: background 0.15s;
+}
+.call-switch-track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  transition: transform 0.15s;
+}
+.call-switch input:checked + .call-switch-track {
+  background: var(--primary);
+}
+.call-switch input:checked + .call-switch-track::after {
+  transform: translateX(18px);
+}
+.call-switch input:focus-visible + .call-switch-track {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.call-switch-text {
+  display: grid;
+}
+.call-switch-text span {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .call-switch-track::after {
+    transition: none;
+  }
+}
+
+/* lobby v4: camera toggle under the preview, like a video-call app */
+.call-preview-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+.pv-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pv-btn svg {
+  width: 20px;
+  height: 20px;
+}
+.pv-btn.is-on {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-text, #fff);
+}
+.pv-btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.call-switch + .call-switch {
+  margin-top: calc(-1 * var(--space-2));
+}
+.call-switch.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.call-lobby .call-join {
+  width: 100%;
+  min-height: 52px;
+  font-size: 1.05rem;
+}
+/* "on" is green with a white knob, readable in light and dark mode */
+.call-switch input:checked + .call-switch-track {
+  background: #2f9e6b;
+}
+
+/* ---------- How scoring works, calmer: thin borders, plain labels, no gradients ---------- */
+.ip-panel {
+  border-width: 1px;
+  border-radius: var(--radius-sm);
+  gap: var(--space-3);
+}
+.ip-panel header {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.ip-panel h2 {
+  font-size: 1.2rem;
+}
+.ip-tag,
+.ip-content .ip-tag,
+.ip-delivery .ip-tag {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.ip-content {
+  border: 1px solid color-mix(in srgb, var(--content) 55%, var(--border));
+  border-top: 3px solid var(--content);
+}
+.ip-delivery {
+  border: 1px dashed color-mix(in srgb, var(--delivery) 70%, var(--border));
+  border-top: 3px solid var(--delivery);
+}
+.ip-steps li {
+  grid-template-columns: 1.2rem 1fr;
+}
+.ip-steps li::before {
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  color: var(--content);
+  font-size: 1rem;
+  font-weight: 700;
+  place-items: start;
+}
+.ip-measures {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+.ip-measures dt {
+  font-weight: 700;
+}
+.ip-measures dd {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.ip-faq article {
+  padding: var(--space-4) 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+}
+.ip-cta {
+  padding: var(--space-4) 0 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+}
+.ip-cta .btn {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-text, #fff);
+}
+
+/* ---- resume questions in the call lobby (practice only) ---- */
+.call-resume {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px var(--space-3);
+  margin: 10px 0 var(--space-4);
+  padding: 12px var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.call-resume-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.call-resume-text > span:not(.call-seg-hint) {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.call-resume-text .call-seg-hint {
+  margin: 2px 0 0;
+}
+.call-resume .call-resume-file {
+  overflow: hidden;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.call-resume-pick {
+  position: relative;
+  cursor: pointer;
+}
+.call-resume-pick:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.call-resume-pick.is-busy {
+  cursor: progress;
+  opacity: 0.7;
+}
+.call-resume-problem {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--danger);
+}
+.call-join-hint {
+  margin: 0 0 8px;
+  text-align: center;
+}
+
+.call-lobby .call-choice + .call-join {
+  margin-top: 12px;
+}
+
+/* ---- home with the interview call: a short hero with Alex, resume interview right below ---- */
+.home-stage-call {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3rem);
+}
+.home-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: var(--space-5);
+}
+.home-stage-call .home-cta .btn {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #fff;
+}
+.home-stage-call .home-cta .btn-primary {
+  background: #fff;
+  border-color: #fff;
+  color: #111a3a;
+}
+.home-stage-call .home-cta .btn:hover {
+  border-color: #fff;
+}
+.home-perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: rgba(226, 232, 255, 0.8);
+}
+.home-perks li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.home-perks svg {
+  width: 17px;
+  height: 17px;
+  opacity: 0.85;
+}
+.home-call-preview {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.6);
+}
+.home-call-preview .iv-face {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.home-call-plate {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(17, 26, 58, 0.78);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.home-call-self {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 26%;
+  aspect-ratio: 4 / 3;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 10px;
+  background: #1c2550;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+@media (max-width: 860px) {
+  .home-stage-call {
+    grid-template-columns: 1fr;
+  }
+  .home-call-preview {
+    display: none;
+  }
+}
+
+.home-resume {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-5) 0 0;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid color-mix(in srgb, var(--content) 45%, var(--border));
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--content) 6%, transparent);
+}
+.home-resume-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--content) 16%, transparent);
+  color: var(--content);
+}
+.home-resume-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.home-resume h2 {
+  margin: 0 0 2px;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.home-resume p {
+  margin: 0;
+  color: var(--muted);
+}
+@media (max-width: 600px) {
+  .home-resume {
+    grid-template-columns: auto 1fr;
+  }
+  .home-resume .btn {
+    grid-column: 1 / -1;
+  }
+}
+
+.resume-feedback {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+.resume-feedback-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rf;
+}
+.resume-feedback-list > li {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.resume-feedback-list h3 {
+  margin: 0 0 var(--space-3);
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+.resume-feedback-list dl {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 8px var(--space-3);
+  margin: 0;
+}
+.resume-feedback-list dt {
+  font-weight: 700;
+  color: var(--muted);
+}
+.resume-feedback-list dd {
+  margin: 0;
+}
+.resume-feedback-overall {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+.resume-feedback-overall h3 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+.resume-feedback-overall p {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .resume-feedback-list dl {
+    grid-template-columns: 1fr;
+  }
+}
+
+.resume-progress .metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 700px) {
+  .resume-progress .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* the call in full screen: the call fills the screen, the page around it is hidden */
+.call:fullscreen {
+  overflow-y: auto;
+  padding: clamp(12px, 2vw, 24px);
+  background: var(--bg);
+}
+.call:fullscreen .call-tiles {
+  max-width: min(100%, calc((100vh - 260px) * 16 / 9));
+  margin-inline: auto;
+}
+
+.call-resume-name {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.call-resume-name .input {
+  flex: 1;
+  max-width: 14rem;
+  min-height: 2.25rem;
+  padding-block: 4px;
 }

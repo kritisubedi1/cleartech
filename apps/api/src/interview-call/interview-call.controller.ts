@@ -19,7 +19,6 @@ import {
   FollowUpRequestSchema,
   type FollowUpQuestionResponse,
   type FollowUpRequest,
-  type FollowUpReplyRequest,
   type FollowUpReplyResponse,
 } from '@cleartech/shared';
 import { mkdirSync } from 'node:fs';
@@ -58,7 +57,7 @@ export class InterviewCallEnabledGuard implements CanActivate {
 }
 
 // follow-up replies get their own folder and are deleted as soon as they're transcribed
-const storage = diskStorage({
+export const replyStorage = diskStorage({
   destination: (_req, _file, cb) => {
     const dir = join(env().AUDIO_STORAGE_DIR, 'follow-ups');
     mkdirSync(dir, { recursive: true });
@@ -68,7 +67,7 @@ const storage = diskStorage({
 });
 
 const HOUR = 60 * 60 * 1000;
-const NO_REPLY = "I couldn't hear an answer there, but that's okay. Let's keep going.";
+export const NO_REPLY = "I couldn't hear an answer there, but that's okay. Let's keep going.";
 
 @Controller('answers/:id/follow-up')
 @UseGuards(InterviewCallEnabledGuard, SessionGuard, ConsentGuard)
@@ -120,7 +119,7 @@ export class InterviewCallController {
   @HttpCode(200)
   @UseInterceptors(
     FileInterceptor('audio', {
-      storage,
+      storage: replyStorage,
       limits: { fileSize: MAX_AUDIO_BYTES, files: 1 },
       fileFilter: (_req, file, cb) =>
         ALLOWED_AUDIO_TYPES.has(baseMimeType(file.mimetype))
@@ -134,13 +133,15 @@ export class InterviewCallController {
   async reply(
     @Param('id') id: string,
     @Req() req: AuthedRequest,
-    @Body(new ZodValidationPipe(FollowUpReplyRequestSchema)) body: FollowUpReplyRequest,
+    // checked inside, so the uploaded audio is still deleted when the fields are wrong
+    @Body() raw: unknown,
     @UploadedFile() file?: Express.Multer.File,
   ): Promise<FollowUpReplyResponse> {
     let jobId: string | null = null;
     try {
       if (!file)
         throw new ApiException(400, 'AUDIO_REQUIRED', 'Attach the recording in the "audio" field');
+      const body = new ZodValidationPipe(FollowUpReplyRequestSchema).transform(raw);
       const a = await this.gradedAnswer(id, req.auth!.userId);
       this.checkLimit(req.auth!.userId);
       await checkAudioFile(file.path, file.size);

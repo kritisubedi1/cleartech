@@ -14,6 +14,11 @@ import {
   type ErrorDetail,
   type FollowUpQuestionResponse,
   type FollowUpReplyResponse,
+  type ResumeQuestionsResponse,
+  type ResumeReplyResponse,
+  type ResumeFeedbackRequest,
+  type ResumeFeedbackResponse,
+  type ResumeTurn,
   type InterviewerStyle,
   type ProgressResponse,
   type GraderAnswer,
@@ -150,6 +155,35 @@ export const api = {
       body: fd,
     });
   },
+
+  // resume questions at the end of the call: the cleaned text is sent once and never stored
+  resumeQuestions: (resumeText: string, track: Track | undefined, style: InterviewerStyle) =>
+    http<ResumeQuestionsResponse>(
+      '/interview-call/resume/questions',
+      json({ resumeText, track, style }),
+    ),
+  resumeReply(
+    reply: {
+      question: string;
+      resumeText: string;
+      turns: ResumeTurn[];
+      canFollowUp: boolean;
+      style: InterviewerStyle;
+    },
+    audio: Blob,
+  ) {
+    const fd = new FormData();
+    fd.append('question', reply.question);
+    fd.append('resumeText', reply.resumeText);
+    fd.append('turns', JSON.stringify(reply.turns));
+    fd.append('canFollowUp', String(reply.canFollowUp));
+    fd.append('style', reply.style);
+    fd.append('audio', audio, `reply.${recordingExtension(audio.type)}`);
+    return http<ResumeReplyResponse>('/interview-call/resume/reply', { method: 'POST', body: fd });
+  },
+
+  resumeFeedback: (body: ResumeFeedbackRequest) =>
+    http<ResumeFeedbackResponse>('/interview-call/resume/feedback', json(body)),
 
   // ---- evaluator screen (CT-19): same login cookie, GRADER accounts only ----
   graderQueue: () => http<GraderQueueResponse>('/grader/queue'),
