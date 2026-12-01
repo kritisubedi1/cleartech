@@ -58,3 +58,20 @@ Only answers that finished processing (`COMPLETE`) are included.
 | Audio deleted, never shared                  | Yes, no audio or file names                           |
 | Data kept on the approved secure drive       | Script saves outside the repo, to a folder you choose |
 | Never in git                                 | Script refuses folders inside the repo                |
+
+## Transcripts (separate, de-identified)
+
+Transcripts stay out of the research export above. When a de-identified copy is needed (for the
+supervisor or for quoting in the report), save it the same way:
+
+```bash
+npm run export:transcripts -- "/Volumes/SecureDrive/cleartech" --exclude P01,P02
+```
+
+It writes `transcripts-<date>.csv` and `transcripts-<date>.md` with the participant code, track,
+question and transcript of every COMPLETE answer. It replaces emails, MUN student numbers, phone
+numbers, links and "my name is ..." with `[email]`, `[student number]`, `[phone]`, `[link]` and
+`[name]`, and prints any line like "I'm Sam" or "this is Sam" for a person to check. It also
+refuses to save inside the repo.
+
+Pattern matching can't catch every name or detail, so read the file once before sharing it.

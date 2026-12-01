@@ -68,4 +68,7 @@ For kappa and ICC we report a **95% confidence interval** by resampling answers 
 
 | Date | Change | Reason |
 |---|---|---|
-| | | |
+| 2026-11-29 | Pilot reopened on Nov 28–29, after the planned end, to collect Complexity Analysis answers. | That topic had 0 COMPLETE answers, so per-topic results would have had a gap. |
+| 2026-11-29 | P01 and P02 are dropped with `agreement.py --exclude P01,P02`. | They were team test sessions. The plan excludes team dry runs, but these two are in the pilot database, so they are removed in the script where the step is visible. |
+| 2026-11-30 | The CT-31 change to three graders (PR #107) was not used. Grading stays as planned: Grader A and Grader B each grade every included answer, including questions they wrote. | #107 was not merged before grading started. |
+| 2026-11-30 | The pilot database also holds a separate `assisted_review` schema (AI-assisted reviews, added outside the app on Nov 30). It is not part of the analysis: human grades come only from the Grader page (`human_grades`). | Those scores were produced with AI help, so they are not independent human grades. |
