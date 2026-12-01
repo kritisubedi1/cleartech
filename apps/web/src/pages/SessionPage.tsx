@@ -68,9 +68,7 @@ function Session({ sessionId, session }: { sessionId: string; session: SessionRe
   }, [sessionId]);
 
   const total = session.questions.length;
-  // with the interview call switched on, students can still choose the plain recorder
-  const [plain, setPlain] = useState(false);
-  const callOn = INTERVIEW_CALL && !plain;
+  const callOn = INTERVIEW_CALL;
 
   return (
     <Page title={TRACK_LABELS[session.track]} eyebrow="Practice interview">
@@ -112,7 +110,6 @@ function Session({ sessionId, session }: { sessionId: string; session: SessionRe
           session={session}
           saved={saved}
           onUnsavedChange={markUnsaved}
-          onPlain={() => setPlain(true)}
         />
       ) : (
         session.questions.map((q, i) => (

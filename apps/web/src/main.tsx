@@ -10,6 +10,7 @@ import { LoginPage } from './pages/LoginPage.tsx';
 import { LandingPage } from './pages/LandingPage.tsx';
 import { ConsentPage } from './pages/ConsentPage.tsx';
 import { SessionPage } from './pages/SessionPage.tsx';
+import { ResumeInterviewPage } from './pages/ResumeInterviewPage.tsx';
 import { SetupPage } from './pages/SetupPage.tsx';
 import { SessionSummaryPage } from './pages/SessionSummaryPage.tsx';
 import { ReportPage } from './pages/ReportPage.tsx';
@@ -76,6 +77,14 @@ createRoot(document.getElementById('root')!).render(
               element={
                 <RequireAuth>
                   <SetupPage />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="resume-interview"
+              element={
+                <RequireAuth>
+                  <ResumeInterviewPage />
                 </RequireAuth>
               }
             />

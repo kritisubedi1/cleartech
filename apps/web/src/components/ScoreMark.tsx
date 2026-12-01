@@ -12,7 +12,7 @@ const DURATION_MS = 700;
 export function ScoreMark({ score, max }: { score: number; max: number }) {
   const shown = useCountUp(score);
   return (
-    <p className="score-mark" aria-label={`Score ${score} out of ${max}`}>
+    <p className="score-mark" role="img" aria-label={`Score ${score} out of ${max}`}>
       <span aria-hidden="true">
         {shown} <small>/ {max}</small>
       </span>

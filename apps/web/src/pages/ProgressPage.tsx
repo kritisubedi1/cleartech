@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { TRACK_LABELS, type ProgressResponse } from '@cleartech/shared';
 import { api, errorMessage } from '../lib/api.ts';
 import { TrendChart } from '../components/TrendChart.tsx';
+import { ResumeProgress } from '../components/ResumeProgress.tsx';
+import { loadResumeRuns, type ResumeRun } from '../lib/resumeHistory.ts';
 import { Card, ErrorState, LinkButton, Page, Skeleton } from '../components/ui/index.ts';
 
 const date = (iso: string) =>
@@ -11,8 +13,15 @@ export function ProgressPage() {
   const [p, setP] = useState<ProgressResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const [runs, setRuns] = useState<ResumeRun[]>([]);
+
   useEffect(() => {
     api.progress().then(setP, (e) => setError(errorMessage(e)));
+    // resume results are saved in this browser
+    api.profile().then(
+      (me) => setRuns(loadResumeRuns(me.participantCode)),
+      () => setRuns([]),
+    );
   }, []);
 
   if (error) return <ErrorState title="We couldn't load your progress" message={error} />;
@@ -21,6 +30,7 @@ export function ProgressPage() {
   if (p.answers.length === 0)
     return (
       <Page title="My progress" eyebrow="Practice">
+        {runs.length > 0 && <ResumeProgress runs={runs} typical={p.typicalPace} />}
         <Card className="empty-progress">
           <h2>Nothing here yet</h2>
           <p>Answer your first question and your scores will show up here over time.</p>
@@ -126,6 +136,8 @@ export function ProgressPage() {
           />
         </section>
       )}
+
+      {runs.length > 0 && <ResumeProgress runs={runs} typical={p.typicalPace} />}
 
       <Card>
         <h2>All your answers</h2>

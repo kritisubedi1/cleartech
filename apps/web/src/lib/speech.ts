@@ -4,14 +4,18 @@
 
 /** Turns written maths into words, so "O(m + n)" is read as "O of m plus n". */
 export function speakable(text: string): string {
-  return text
-    .replace(/O\(([^)]*)\)/g, (_m, inner: string) => `O of ${inner}`)
-    .replace(/<=/g, ' less than or equal to ')
-    .replace(/>=/g, ' greater than or equal to ')
-    .replace(/\s\+\s/g, ' plus ')
-    .replace(/\^2\b/g, ' squared')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return (
+    text
+      .replace(/O\(([^)]*)\)/g, (_m, inner: string) => `O of ${inner}`)
+      .replace(/<=/g, ' less than or equal to ')
+      .replace(/>=/g, ' greater than or equal to ')
+      .replace(/\s\+\s/g, ' plus ')
+      .replace(/\^2\b/g, ' squared')
+      // "resume" on its own is read as the verb, so say the noun
+      .replace(/\bresumes?\b/gi, (w) => (w.toLowerCase().endsWith('s') ? 'résumés' : 'résumé'))
+      .replace(/\s+/g, ' ')
+      .trim()
+  );
 }
 
 /** Roughly how long a line takes to say, in ms (about 160 words a minute, plus a breath). */
@@ -64,37 +68,72 @@ export function speak(
   { muted, onEnd, voices = [] }: { muted: boolean; onEnd: () => void; voices?: RegExp[] },
 ) {
   let finished = false;
+  let safety = 0;
   const done = () => {
     if (finished) return;
     finished = true;
     window.clearTimeout(safety);
+    window.clearTimeout(watchdog);
     onEnd();
+  };
+  // safety timer in case "end" never fires. It resets on each sentence so a slow voice isn't cut off
+  const arm = (ms: number) => {
+    window.clearTimeout(safety);
+    safety = window.setTimeout(done, ms);
   };
   const s = synth();
   const said = speakable(text);
-  // a safety net: some browsers never fire "end", and the call must not get stuck
-  const safety = window.setTimeout(done, speakingTime(said) * (s && !muted ? 1.6 : 1) + 1500);
+  arm(speakingTime(said) * (s && !muted ? 1.6 : 1) + 1500);
 
-  if (s && !muted) {
-    s.cancel();
-    const voice = pickVoice(s.getVoices(), voices);
+  // Chrome on a Mac can freeze its voice after a line is cut off: "speaking" stays true and
+  // nothing is heard. If a line has not started after a moment, reset and try once more with
+  // the default voice. If that fails too, the call carries on with captions.
+  let watchdog = 0;
+  const say = (voice: SpeechSynthesisVoice | null, retry: boolean) => {
+    if (!s || finished) return;
     const parts = said.match(/[^.!?]+[.!?]*/g) ?? [said];
+    let started = false;
     parts.forEach((part, i) => {
       const u = new SpeechSynthesisUtterance(part.trim());
       if (voice) u.voice = voice;
+      u.lang = voice?.lang ?? 'en-US';
       u.rate = 1;
       u.pitch = 1;
+      u.onstart = () => {
+        started = true;
+        arm(speakingTime(part) * 2 + 2500);
+      };
       if (i === parts.length - 1) {
         u.onend = done;
-        u.onerror = done;
+        u.onerror = (e) => {
+          // "interrupted" and "canceled" are our own cancel(); anything else, just move on
+          if (e.error !== 'interrupted' && e.error !== 'canceled') done();
+        };
       }
       s.speak(u);
     });
+    if (typeof s.resume === 'function') s.resume();
+    watchdog = window.setTimeout(() => {
+      if (started || finished) return;
+      s.cancel();
+      if (retry) {
+        arm(speakingTime(said) * 1.6 + 1500);
+        say(null, false);
+      }
+    }, 2000);
+  };
+
+  if (s && !muted) {
+    // only clear the queue when something is playing: cancelling while idle can also jam Chrome
+    if (s.speaking || s.pending) s.cancel();
+    say(pickVoice(s.getVoices(), voices), true);
   }
 
   return () => {
     finished = true;
     window.clearTimeout(safety);
-    synth()?.cancel();
+    window.clearTimeout(watchdog);
+    const sy = synth();
+    if (sy && (sy.speaking || sy.pending)) sy.cancel();
   };
 }

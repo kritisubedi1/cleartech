@@ -6,6 +6,7 @@ import { BrandMark } from '../components/BrandMark.tsx';
 import { MarginMark } from '../components/MarginMark.tsx';
 import { RobotScene } from '../components/RobotScene.tsx';
 import { LinkButton, usePageTitle } from '../components/ui/index.ts';
+import { INTERVIEW_CALL } from '../lib/features.ts';
 
 // bar heights (0 to 1) for the recording wave
 const WAVE = [0.35, 0.6, 0.45, 0.85, 0.5, 1, 0.7, 0.4, 0.9, 0.55, 0.75, 0.35, 0.65, 0.95, 0.5, 0.3, 0.8, 0.6];
@@ -63,6 +64,47 @@ const FEATURES = [
         <rect x="23" y="23" width="13" height="13" rx="2" />
       </>
     ),
+  },
+];
+
+// with the interview call on: the same short tiles, showing the call features too
+const CALL_FEATURES = [
+  {
+    title: 'AI interviewer',
+    text: 'Questions asked out loud, like a video call.',
+    icon: (
+      <>
+        <circle cx="21" cy="15" r="7" />
+        <path d="M8 37c2-8 7-12 13-12s11 4 13 12" />
+      </>
+    ),
+  },
+  {
+    title: 'Resume interview',
+    text: 'Questions about your own projects, with follow-ups.',
+    icon: (
+      <>
+        <rect x="9" y="5" width="24" height="32" rx="3" />
+        <path d="M15 14h12M15 21h12M15 28h7" />
+      </>
+    ),
+  },
+  {
+    title: 'Voice or video',
+    text: 'Record yourself and download the video.',
+    icon: (
+      <>
+        <rect x="5" y="12" width="22" height="18" rx="3" />
+        <path d="M27 18l10-6v18l-10-6z" />
+      </>
+    ),
+  },
+  FEATURES[3],
+  FEATURES[4],
+  {
+    title: 'My progress',
+    text: 'See your scores and pace change over time.',
+    icon: <path d="M7 35V7M7 35h28M12 28l7-8 6 5 9-12" />,
   },
 ];
 
@@ -134,7 +176,9 @@ const STEPS = [
   },
   {
     label: 'Answer out loud',
-    desc: 'Record your answer right in the browser.',
+    desc: INTERVIEW_CALL
+      ? 'Talk to the AI interviewer, voice or video.'
+      : 'Record your answer right in the browser.',
     icon: (
       <>
         <rect x="15" y="4" width="12" height="21" rx="6" />
@@ -188,7 +232,11 @@ export function LandingPage() {
       <section className="lp-hero" aria-labelledby="lp-title">
         <div>
           <h1 id="lp-title">Speak your answer. See every mark.</h1>
-          <p className="lp-lede">Technical interview practice for MUN engineering students.</p>
+          <p className="lp-lede">
+            {INTERVIEW_CALL
+              ? 'Technical and resume interview practice for MUN engineering students.'
+              : 'Technical interview practice for MUN engineering students.'}
+          </p>
           <div className="lp-actions">
             <LinkButton to="/login" variant="primary">
               Start practising
@@ -202,6 +250,7 @@ export function LandingPage() {
             {TRACKS.map((t) => (
               <li key={t}>{TRACK_LABELS[t]}</li>
             ))}
+            {INTERVIEW_CALL && <li>Resume interview</li>}
           </ul>
         </div>
 
@@ -288,10 +337,14 @@ export function LandingPage() {
       >
         <header className="lp-head">
           <h2 id="feat-h">What you get</h2>
-          <p>Everything you need to practise a technical answer out loud.</p>
+          <p>
+            {INTERVIEW_CALL
+              ? 'Everything you need to practise an interview out loud.'
+              : 'Everything you need to practise a technical answer out loud.'}
+          </p>
         </header>
         <ul>
-          {FEATURES.map((f, i) => (
+          {(INTERVIEW_CALL ? CALL_FEATURES : FEATURES).map((f, i) => (
             <li key={f.title} className={`lp-feat-${i + 1}`}>
               <svg viewBox="0 0 42 42" aria-hidden="true">
                 {f.icon}

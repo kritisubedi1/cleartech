@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ANSWER_STATUSES, TRACKS } from './enums.js';
+import { RESUME_MAX_CHARS, RESUME_MAX_FOLLOW_UPS, RESUME_QUESTION_COUNT } from './resume.js';
 
 // ---------- Health ----------
 export const HealthResponseSchema = z.object({ status: z.literal('ok') });
@@ -381,6 +382,116 @@ export const FollowUpReplyResponseSchema = z.object({
   reaction: z.string().min(1),
 });
 export type FollowUpReplyResponse = z.infer<typeof FollowUpReplyResponseSchema>;
+
+// POST /interview-call/resume/questions. Text is cleaned first and never saved.
+export const ResumeQuestionsRequestSchema = z.object({
+  resumeText: z.string().trim().min(80).max(RESUME_MAX_CHARS),
+  /** left out for the resume interview */
+  track: z.enum(TRACKS).optional(),
+  style: InterviewerStyleSchema.default('friendly'),
+});
+export type ResumeQuestionsRequest = z.infer<typeof ResumeQuestionsRequestSchema>;
+
+export const ResumeQuestionsResponseSchema = z.object({
+  questions: z.array(z.string().min(1)).min(1).max(RESUME_QUESTION_COUNT),
+});
+export type ResumeQuestionsResponse = z.infer<typeof ResumeQuestionsResponseSchema>;
+
+/** An earlier question and reply on the same resume item. */
+export const ResumeTurnSchema = z.object({
+  question: z.string().trim().min(1).max(400),
+  reply: z.string().trim().max(4000),
+});
+export type ResumeTurn = z.infer<typeof ResumeTurnSchema>;
+
+// multipart fields are text, so turns come as JSON
+const jsonField = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((v) => {
+    if (typeof v !== 'string') return v;
+    try {
+      return JSON.parse(v);
+    } catch {
+      return v;
+    }
+  }, schema);
+const boolField = z.preprocess(
+  (v) => (v === 'true' ? true : v === 'false' ? false : v),
+  z.boolean(),
+);
+
+// POST /interview-call/resume/reply (multipart). The audio is thrown away after. We send the
+// resume and earlier turns again so the follow-up makes sense.
+export const ResumeReplyRequestSchema = z.object({
+  /** the question being answered */
+  question: z.string().trim().min(1).max(400),
+  resumeText: z.string().trim().min(80).max(RESUME_MAX_CHARS),
+  turns: jsonField(z.array(ResumeTurnSchema).max(RESUME_MAX_FOLLOW_UPS)).default([]),
+  /** false once the follow-ups are used up */
+  canFollowUp: boolField.default(true),
+  style: InterviewerStyleSchema.default('friendly'),
+});
+export type ResumeReplyRequest = z.infer<typeof ResumeReplyRequestSchema>;
+
+/** How one reply was said. Plain counts from the word timings, the same rules as the report. */
+export const ReplyDeliverySchema = z.object({
+  wordCount: z.number().int().min(0),
+  speakingTimeMs: z.number().int().min(0),
+  wordsPerMinute: z.number().min(0),
+  fillerCount: z.number().int().min(0),
+  longPauseCount: z.number().int().min(0),
+  /** phrases like "I think" or "maybe" */
+  hedges: z.array(z.string().max(40)).max(50),
+});
+export type ReplyDelivery = z.infer<typeof ReplyDeliverySchema>;
+
+export const ResumeReplyResponseSchema = z.object({
+  transcript: z.string(),
+  reaction: z.string(),
+  /** next question, or null to move on */
+  followUp: z.string().nullable(),
+  delivery: ReplyDeliverySchema,
+});
+export type ResumeReplyResponse = z.infer<typeof ResumeReplyResponseSchema>;
+
+// POST /interview-call/resume/feedback. Feedback at the end. Not a score, not saved.
+export const ResumeFeedbackRequestSchema = z.object({
+  resumeText: z.string().trim().min(80).max(RESUME_MAX_CHARS),
+  style: InterviewerStyleSchema.default('friendly'),
+  items: z
+    .array(
+      z.object({
+        turns: z
+          .array(ResumeTurnSchema.extend({ delivery: ReplyDeliverySchema.optional() }))
+          .min(1)
+          .max(RESUME_MAX_FOLLOW_UPS + 1),
+      }),
+    )
+    .min(1)
+    .max(RESUME_QUESTION_COUNT),
+});
+export type ResumeFeedbackRequest = z.infer<typeof ResumeFeedbackRequestSchema>;
+
+export const ResumeFeedbackResponseSchema = z.object({
+  /** delivery over all replies (plain rules, no AI) */
+  delivery: z.object({
+    wordsPerMinute: z.number().min(0),
+    pace: z.enum(['slow', 'typical', 'fast', 'none']),
+    slowWpm: z.number(),
+    fastWpm: z.number(),
+    fillerCount: z.number().int().min(0),
+    longPauseCount: z.number().int().min(0),
+    hedgeCount: z.number().int().min(0),
+    /** most used unsure phrases */
+    topHedges: z.array(z.string()),
+    notes: z.array(z.string()),
+  }),
+  /** per question, or null if the AI was busy */
+  items: z
+    .array(z.object({ question: z.string(), strength: z.string(), improve: z.string() }))
+    .nullable(),
+  overall: z.string().nullable(),
+});
+export type ResumeFeedbackResponse = z.infer<typeof ResumeFeedbackResponseSchema>;
 
 // ---- My progress (a student's own finished answers over time) ----
 // GET /me/progress. Technical scores and pace are kept as separate fields, like in the report.
