@@ -22,6 +22,7 @@ import {
   CaptionsIcon,
   ClockIcon,
   DownloadIcon,
+  ListIcon,
   MicIcon,
   PhoneEndIcon,
   RecordIcon,
@@ -453,6 +454,20 @@ export function InterviewCall({
   useEffect(() => {
     if (ended && document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
   }, [ended]);
+
+  // the feedback sits under the call, so bring it into view when the call ends
+  function showResults() {
+    const card = callRef.current?.querySelector('.call-done');
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    card?.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  }
+  const isDone = phase.kind === 'done';
+  useEffect(() => {
+    if (!isDone) return;
+    // wait a moment for full screen to close first
+    const t = window.setTimeout(showResults, 300);
+    return () => window.clearTimeout(t);
+  }, [isDone]);
   const canFullscreen = typeof document !== 'undefined' && !!document.fullscreenEnabled;
   function toggleFullscreen() {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
@@ -564,7 +579,16 @@ export function InterviewCall({
                 <span>End call</span>
               </LinkButton>
             ) : (
-              <span className="dock-end-spacer" />
+              // the call is over: point to the feedback below
+              <Button
+                className="dock-end"
+                variant="primary"
+                aria-label={resumeOnly ? 'See feedback' : 'See results'}
+                onClick={showResults}
+              >
+                <ListIcon />
+                <span>{resumeOnly ? 'See feedback' : 'See results'}</span>
+              </Button>
             )}
             {canFullscreen && phase.kind !== 'done' && (
               <DockButton
