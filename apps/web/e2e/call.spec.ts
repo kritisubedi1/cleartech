@@ -357,6 +357,10 @@ test.describe('interview call', () => {
     await expect(page.getByRole('heading', { name: 'Interview finished' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'How you spoke' })).toBeVisible();
     expect(api.feedbackSent[0].items).toHaveLength(1);
+    // the call stays on screen, so the dock points to the feedback below it
+    await expect(page.getByRole('button', { name: 'End call' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'See feedback' }).click();
+    await expect(page.getByRole('heading', { name: 'Interview finished' })).toBeInViewport();
   });
 
   test('accessibility: home, call lobby, the call, resume lobby and feedback', async ({ page }) => {
